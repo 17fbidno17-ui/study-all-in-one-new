@@ -115,11 +115,12 @@ function sumProgress(mods: QuizModuleMeta[], statsByQuiz: Record<QuizId, QuizPro
   };
 }
 
-function formatClock(now: Date): string {
+function formatClockParts(now: Date): { hour: string; minute: string; meridiem: string } {
   const h = now.getHours();
-  const m = now.getMinutes().toString().padStart(2, '0');
-  const h12 = h % 12 || 12;
-  return `${h12}:${m} ${h >= 12 ? 'PM' : 'AM'}`;
+  const minute = now.getMinutes().toString().padStart(2, '0');
+  const hour = String(h % 12 || 12);
+  const meridiem = h >= 12 ? 'PM' : 'AM';
+  return { hour, minute, meridiem };
 }
 
 function formatShortDate(now: Date): string {
@@ -155,6 +156,7 @@ export const Nokia2700Workspace: React.FC<Nokia2700WorkspaceProps> = ({
 }) => {
   const isOnline = useOnlineStatus();
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [selectedMenuIdx, setSelectedMenuIdx] = useState<number>(0);
   const [now, setNow] = useState(() => new Date());
 
   useEffect(() => {
@@ -318,7 +320,7 @@ export const Nokia2700Workspace: React.FC<Nokia2700WorkspaceProps> = ({
     ]
   );
 
-  // Keypad 1-9 shortcut when viewing Nokia 2700 3x3 Menu + Ctrl/Cmd+K Search
+  // Keypad 1-9 + Arrow/Enter D-Pad navigation when viewing Nokia 2700 3x3 Menu + Ctrl/Cmd+K Search
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -337,13 +339,32 @@ export const Nokia2700Workspace: React.FC<Nokia2700WorkspaceProps> = ({
         const idx = Number(e.key) - 1;
         if (idx >= 0 && idx < menuGridItems.length) {
           e.preventDefault();
+          setSelectedMenuIdx(idx);
           menuGridItems[idx].onClick();
+          return;
+        }
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          setSelectedMenuIdx((prev) => (prev + 1) % menuGridItems.length);
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          setSelectedMenuIdx((prev) => (prev - 1 + menuGridItems.length) % menuGridItems.length);
+        } else if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          setSelectedMenuIdx((prev) => (prev + 3) % menuGridItems.length);
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          setSelectedMenuIdx((prev) => (prev - 3 + menuGridItems.length) % menuGridItems.length);
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          const focused = menuGridItems[selectedMenuIdx];
+          if (focused) focused.onClick();
         }
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activeScreen, activeViewer, menuGridItems, paletteOpen]);
+  }, [activeScreen, activeViewer, menuGridItems, paletteOpen, selectedMenuIdx]);
 
   const subjectContent = useMemo<{
     heading: string;
@@ -1048,35 +1069,77 @@ export const Nokia2700Workspace: React.FC<Nokia2700WorkspaceProps> = ({
                 : subjectContent?.heading || 'Study';
 
   const batterySegments = Math.max(1, Math.min(4, Math.ceil((overallPercent || 1) / 25)));
+  const clock = formatClockParts(now);
+  const ringRadius = 26;
+  const ringCircumference = 2 * Math.PI * ringRadius;
+  const ringOffset = ringCircumference - (overallPercent / 100) * ringCircumference;
+  const subjectFolder =
+    activeScreen === 'english' ||
+    activeScreen === 'bangla' ||
+    activeScreen === 'math' ||
+    activeScreen === 'mental'
+      ? `${folderBySubject[activeScreen].part ?? ''}:${folderBySubject[activeScreen].topic ?? ''}`
+      : '';
+  const screenAnimKey = `${activeScreen}:${subjectFolder}:${p2aSubjectId ?? ''}:${selectedModelTestNumber ?? ''}`;
+  const focusedMenuItem = menuGridItems[selectedMenuIdx] ?? menuGridItems[0];
 
   return (
     <div className="flex min-h-dvh w-full flex-col bg-[var(--s40-bg)] text-[var(--s40-ink)] pt-safe px-safe">
       {/* Classic Nokia 2700 Top Hardware & Series 40 Status Strip */}
       {!isInsideDeep && (
-        <header className="sticky top-0 z-30 border-b border-[var(--s40-border)] bg-[var(--s40-lcd)]">
+        <header className="sticky top-0 z-30 border-b border-[var(--s40-border)] bg-[var(--s40-lcd)] shadow-xs">
           <div className="mx-auto max-w-6xl">
             {/* Micro Signal + Carrier + Battery Status Strip */}
             <div className="flex items-center justify-between gap-3 border-b border-[var(--s40-border)] bg-[var(--s40-surface)] px-3 py-1 text-[11px] font-semibold text-[var(--s40-muted)] sm:px-5">
               <div className="flex items-center gap-2">
-                {/* Classic 4-bar antenna strength */}
+                {/* Classic 4-bar antenna strength with smooth mount animation */}
                 <svg
                   width="18"
                   height="12"
                   viewBox="0 0 18 12"
                   aria-hidden="true"
-                  className="text-[var(--s40-blue)]"
+                  className="text-[var(--s40-blue)] dark:text-blue-400"
                 >
-                  <rect x="0" y="9" width="3" height="3" rx="0.5" fill="currentColor" />
-                  <rect x="4" y="6" width="3" height="6" rx="0.5" fill="currentColor" />
-                  <rect x="8" y="3" width="3" height="9" rx="0.5" fill="currentColor" />
                   <rect
-                    x="12"
+                    x="0"
+                    y="9"
+                    width="3"
+                    height="3"
+                    rx="0.6"
+                    fill="currentColor"
+                    className="s40-signal-bar"
+                    style={{ animationDelay: '40ms' }}
+                  />
+                  <rect
+                    x="4.5"
+                    y="6"
+                    width="3"
+                    height="6"
+                    rx="0.6"
+                    fill="currentColor"
+                    className="s40-signal-bar"
+                    style={{ animationDelay: '100ms' }}
+                  />
+                  <rect
+                    x="9"
+                    y="3"
+                    width="3"
+                    height="9"
+                    rx="0.6"
+                    fill="currentColor"
+                    className="s40-signal-bar"
+                    style={{ animationDelay: '160ms' }}
+                  />
+                  <rect
+                    x="13.5"
                     y="0"
                     width="3"
                     height="12"
-                    rx="0.5"
+                    rx="0.6"
                     fill="currentColor"
-                    opacity={isOnline ? 1 : 0.35}
+                    opacity={isOnline ? 1 : 0.3}
+                    className="s40-signal-bar"
+                    style={{ animationDelay: '220ms' }}
                   />
                 </svg>
                 <span className="tracking-wide text-[var(--s40-ink)]">
@@ -1084,10 +1147,14 @@ export const Nokia2700Workspace: React.FC<Nokia2700WorkspaceProps> = ({
                 </span>
               </div>
 
-              <span className="hidden text-[var(--s40-muted)] sm:inline">Study All in 1 · S40</span>
+              <span className="hidden text-[var(--s40-muted)] sm:inline">Study All in 1</span>
 
               <div className="flex items-center gap-2.5 tabular-nums">
-                <span>{formatClock(now)}</span>
+                <span>
+                  {clock.hour}
+                  <span className="s40-colon-blink">:</span>
+                  {clock.minute} {clock.meridiem}
+                </span>
                 {/* Classic Nokia Battery Indicator reflecting overall study % */}
                 <div
                   className="flex items-center gap-1"
@@ -1097,7 +1164,7 @@ export const Nokia2700Workspace: React.FC<Nokia2700WorkspaceProps> = ({
                     {[1, 2, 3, 4].map((seg) => (
                       <span
                         key={seg}
-                        className={`h-full flex-1 rounded-[0.5px] ${
+                        className={`h-full flex-1 rounded-[0.5px] transition-colors duration-300 ${
                           seg <= batterySegments
                             ? 'bg-emerald-600 dark:bg-emerald-400'
                             : 'bg-transparent'
@@ -1110,31 +1177,34 @@ export const Nokia2700Workspace: React.FC<Nokia2700WorkspaceProps> = ({
               </div>
             </div>
 
-            {/* Signature Royal Nokia Blue Header Strip */}
+            {/* Signature Glossy Royal Nokia Blue Header Strip */}
             <div className="s40-header-bar flex items-center justify-between gap-3 px-3 py-2 sm:px-5">
-              <div className="flex min-w-0 items-center gap-2">
+              <div className="relative z-10 flex min-w-0 items-center gap-2">
                 {activeScreen !== 'home' && (
                   <button
                     type="button"
                     onClick={handleSoftkeyBack}
                     aria-label="Back"
-                    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded border border-white/25 bg-white/10 text-white hover:bg-white/20"
+                    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-white/30 bg-white/12 text-white transition-transform hover:bg-white/22 active:scale-95"
                   >
                     <ArrowLeft className="h-4 w-4" />
                   </button>
                 )}
                 <div className="min-w-0">
-                  <h1 className="truncate text-sm font-bold tracking-tight text-white sm:text-base">
+                  <h1
+                    key={currentTitle}
+                    className="s40-row-enter truncate text-sm font-bold tracking-tight text-white drop-shadow-xs sm:text-base"
+                  >
                     {currentTitle}
                   </h1>
                 </div>
               </div>
 
-              <div className="flex shrink-0 items-center gap-1.5">
+              <div className="relative z-10 flex shrink-0 items-center gap-1.5">
                 <button
                   type="button"
                   onClick={() => handleScreenTap(activeScreen === 'menu' ? 'home' : 'menu')}
-                  className="inline-flex min-h-[34px] items-center gap-1.5 rounded border border-white/25 bg-white/10 px-2.5 text-xs font-semibold text-white hover:bg-white/20 whitespace-nowrap"
+                  className="inline-flex min-h-[34px] items-center gap-1.5 rounded-md border border-white/30 bg-white/12 px-2.5 text-xs font-semibold text-white transition-all hover:bg-white/22 active:scale-95 whitespace-nowrap"
                 >
                   {activeScreen === 'menu' ? (
                     <>
@@ -1152,7 +1222,7 @@ export const Nokia2700Workspace: React.FC<Nokia2700WorkspaceProps> = ({
                   type="button"
                   onClick={() => setPaletteOpen(true)}
                   aria-label="Quick search"
-                  className="inline-flex h-[34px] w-[34px] items-center justify-center rounded border border-white/25 bg-white/10 text-white hover:bg-white/20"
+                  className="inline-flex h-[34px] w-[34px] items-center justify-center rounded-md border border-white/30 bg-white/12 text-white transition-all hover:bg-white/22 active:scale-95"
                 >
                   <Search className="h-4 w-4" />
                 </button>
@@ -1164,7 +1234,8 @@ export const Nokia2700Workspace: React.FC<Nokia2700WorkspaceProps> = ({
 
       {/* Main Series 40 LCD Content Area */}
       <main
-        className={`mx-auto flex w-full max-w-6xl flex-1 flex-col ${
+        key={screenAnimKey}
+        className={`s40-screen-enter mx-auto flex w-full max-w-6xl flex-1 flex-col ${
           isInsideDeep ? '' : 'px-3 pt-4 pb-20 sm:px-5 sm:pt-5'
         }`}
       >
@@ -1196,37 +1267,53 @@ export const Nokia2700Workspace: React.FC<Nokia2700WorkspaceProps> = ({
           />
         ) : activeScreen === 'menu' ? (
           /* AUTHENTIC NOKIA 2700 CLASSIC 3x3 ICON MENU GRID */
-          <div className="space-y-4">
-            <div className="flex items-center justify-between border border-[var(--s40-border)] bg-[var(--s40-lcd)] px-3.5 py-2 text-xs text-[var(--s40-muted)]">
-              <span>Select an app or press 1–9</span>
-              <span className="font-semibold tabular-nums text-[var(--s40-ink)]">
-                {totalAnswered}/{totalQuestions} Qs
+          <div className="space-y-3.5">
+            <div className="s40-card flex items-center justify-between gap-2 rounded-lg px-3.5 py-2.5 text-xs">
+              <div className="min-w-0 truncate text-[var(--s40-muted)]">
+                <span className="font-bold text-[var(--s40-ink)]">{focusedMenuItem.label}</span>
+                <span className="mx-1.5 opacity-50">·</span>
+                <span>{focusedMenuItem.sub}</span>
+              </div>
+              <span className="shrink-0 font-semibold tabular-nums text-[var(--s40-blue)] dark:text-blue-400">
+                1–9 / Arrows
               </span>
             </div>
 
-            <div className="grid grid-cols-3 gap-2.5 sm:gap-3.5">
-              {menuGridItems.map((item) => {
+            <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
+              {menuGridItems.map((item, idx) => {
                 const Icon = item.icon;
+                const isSelected = selectedMenuIdx === idx;
                 return (
                   <button
                     key={item.id}
                     type="button"
-                    onClick={item.onClick}
-                    className="s40-grid-tile flex min-h-[112px] flex-col items-center justify-center gap-2 rounded-md border border-[var(--s40-border)] bg-[var(--s40-lcd)] p-3 text-center sm:min-h-[132px] sm:p-4"
+                    data-selected={isSelected ? 'true' : undefined}
+                    onMouseEnter={() => setSelectedMenuIdx(idx)}
+                    onFocus={() => setSelectedMenuIdx(idx)}
+                    onClick={() => {
+                      setSelectedMenuIdx(idx);
+                      item.onClick();
+                    }}
+                    style={{ animationDelay: `${idx * 35}ms` }}
+                    className="s40-grid-tile s40-tile-enter flex min-h-[118px] flex-col items-center justify-center gap-2.5 rounded-xl border border-[var(--s40-border)] bg-[var(--s40-lcd)] p-3 text-center sm:min-h-[144px] sm:p-5"
                   >
                     <div className="relative">
                       <span
-                        style={{ backgroundColor: item.tint }}
-                        className="flex h-12 w-12 items-center justify-center rounded-lg border border-black/15 text-white sm:h-14 sm:w-14"
+                        style={{
+                          background: `linear-gradient(155deg, ${item.tint}ee 0%, ${item.tint} 60%, #091326cc 100%)`,
+                        }}
+                        className="s40-app-icon flex h-12 w-12 items-center justify-center rounded-xl border border-black/15 text-white sm:h-16 sm:w-16"
                       >
-                        <Icon className="h-6 w-6 sm:h-7 sm:w-7" />
+                        <Icon className="relative z-10 h-6 w-6 sm:h-8 sm:w-8" />
                       </span>
-                      <span className="absolute -right-2 -top-1.5 flex h-5 min-w-[20px] items-center justify-center rounded border border-[var(--s40-border)] bg-[var(--s40-surface)] px-1 text-[10px] font-bold tabular-nums text-[var(--s40-ink)]">
+                      <span className="s40-tile-key absolute -right-2 -top-1.5 flex h-5 min-w-[20px] items-center justify-center rounded-md border border-[var(--s40-border)] bg-[var(--s40-surface)] px-1 text-[10px] font-bold tabular-nums text-[var(--s40-ink)] transition-colors">
                         {item.key}
                       </span>
                     </div>
                     <div className="min-w-0 max-w-full">
-                      <div className="truncate text-xs font-bold sm:text-sm">{item.label}</div>
+                      <div className="truncate text-xs font-bold tracking-tight sm:text-sm">
+                        {item.label}
+                      </div>
                       <div className="s40-tile-sub mt-0.5 truncate text-[10px] text-[var(--s40-muted)] sm:text-xs">
                         {item.sub}
                       </div>
@@ -1240,38 +1327,84 @@ export const Nokia2700Workspace: React.FC<Nokia2700WorkspaceProps> = ({
           /* NOKIA 2700 ACTIVE STANDBY DESKTOP / HOME SCREEN */
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
             {/* Left Column: S40 Active Standby Clock, Shortcut Bar & Summary */}
-            <div className="space-y-3 lg:col-span-5">
-              {/* Standby Wallpaper Clock Card */}
-              <div className="overflow-hidden rounded-md border border-[var(--s40-border)] bg-[var(--s40-lcd)]">
-                <div className="bg-gradient-to-br from-[#124191] via-[#1a56b8] to-[#0c2d6b] px-4 py-5 text-white">
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <div className="text-3xl font-bold tracking-tight tabular-nums sm:text-4xl">
-                        {formatClock(now)}
+            <div className="space-y-3.5 lg:col-span-5">
+              {/* Standby Animated Wave Wallpaper Clock Card */}
+              <div className="s40-card overflow-hidden rounded-xl">
+                <div className="s40-wallpaper px-4 py-5 text-white sm:px-5 sm:py-6">
+                  <div aria-hidden="true" className="s40-wallpaper-orb-a" />
+                  <div aria-hidden="true" className="s40-wallpaper-orb-b" />
+
+                  <div className="relative z-10 flex items-center justify-between gap-4">
+                    <div className="min-w-0">
+                      <div className="flex items-baseline gap-1 font-bold tracking-tight tabular-nums">
+                        <span className="text-3xl leading-none sm:text-4xl">
+                          {clock.hour}
+                          <span className="s40-colon-blink">:</span>
+                          {clock.minute}
+                        </span>
+                        <span className="text-xs font-semibold text-blue-100/90 sm:text-sm">
+                          {clock.meridiem}
+                        </span>
                       </div>
-                      <div className="mt-1 text-xs font-medium text-blue-100">
+                      <div className="mt-1.5 text-xs font-medium text-blue-100">
                         {formatShortDate(now)} · Study All in 1
                       </div>
-                    </div>
-                    <div className="text-right tabular-nums">
-                      <div className="text-2xl font-bold">{overallPercent}%</div>
-                      <div className="text-[11px] text-blue-100">
-                        {totalAnswered}/{totalQuestions} solved
+                      <div className="mt-1 text-[11px] font-medium text-blue-200/85 tabular-nums">
+                        {totalAnswered}/{totalQuestions} questions solved
                       </div>
                     </div>
+
+                    {/* Radial Progress Ring */}
+                    <div className="relative flex h-[68px] w-[68px] shrink-0 items-center justify-center">
+                      <svg
+                        width="68"
+                        height="68"
+                        viewBox="0 0 68 68"
+                        className="-rotate-90"
+                        aria-hidden="true"
+                      >
+                        <circle
+                          cx="34"
+                          cy="34"
+                          r={ringRadius}
+                          fill="none"
+                          stroke="rgba(255,255,255,0.2)"
+                          strokeWidth="6"
+                        />
+                        <circle
+                          cx="34"
+                          cy="34"
+                          r={ringRadius}
+                          fill="none"
+                          stroke="#34d399"
+                          strokeWidth="6"
+                          strokeLinecap="round"
+                          strokeDasharray={ringCircumference}
+                          strokeDashoffset={ringOffset}
+                          style={{
+                            transition: 'stroke-dashoffset 700ms cubic-bezier(0.16, 1, 0.3, 1)',
+                          }}
+                        />
+                      </svg>
+                      <span className="absolute text-sm font-bold tabular-nums text-white">
+                        {overallPercent}%
+                      </span>
+                    </div>
                   </div>
-                  <div className="mt-4 h-2 w-full overflow-hidden rounded-sm bg-black/25">
+
+                  {/* Glossy Progress Bar with Sliding Sheen */}
+                  <div className="relative z-10 mt-5 h-2 w-full overflow-hidden rounded-full bg-black/25">
                     <div
-                      className="h-full bg-emerald-400 transition-all"
-                      style={{ width: `${overallPercent}%` }}
+                      className="s40-progress-sheen h-full rounded-full bg-gradient-to-r from-emerald-400 to-cyan-300 transition-[width] duration-700"
+                      style={{ width: `${Math.max(overallPercent, overallPercent > 0 ? 4 : 0)}%` }}
                     />
                   </div>
                 </div>
 
                 {/* Classic S40 Active Standby Icon Shortcut Strip */}
                 <div className="border-t border-[var(--s40-border)] bg-[var(--s40-surface)] px-2 py-2">
-                  <div className="no-scrollbar flex items-center justify-between gap-1 overflow-x-auto">
-                    {menuGridItems.slice(0, 6).map((sc) => {
+                  <div className="no-scrollbar flex items-center justify-between gap-1.5 overflow-x-auto">
+                    {menuGridItems.slice(0, 6).map((sc, idx) => {
                       const Icon = sc.icon;
                       return (
                         <button
@@ -1279,9 +1412,15 @@ export const Nokia2700Workspace: React.FC<Nokia2700WorkspaceProps> = ({
                           type="button"
                           onClick={sc.onClick}
                           title={sc.label}
-                          className="s40-grid-tile flex min-h-[48px] min-w-[54px] flex-1 flex-col items-center justify-center gap-1 rounded border border-transparent p-1.5 text-[10px] font-semibold"
+                          style={{ animationDelay: `${idx * 40}ms` }}
+                          className="s40-grid-tile s40-tile-enter flex min-h-[54px] min-w-[56px] flex-1 flex-col items-center justify-center gap-1 rounded-lg border border-transparent p-1.5 text-[10px] font-semibold"
                         >
-                          <Icon className="h-4 w-4 shrink-0" />
+                          <span
+                            style={{ backgroundColor: sc.tint }}
+                            className="s40-app-icon flex h-7 w-7 items-center justify-center rounded-md text-white"
+                          >
+                            <Icon className="relative z-10 h-3.5 w-3.5" />
+                          </span>
                           <span className="truncate max-w-full">{sc.label.split(' ')[0]}</span>
                         </button>
                       );
@@ -1291,17 +1430,20 @@ export const Nokia2700Workspace: React.FC<Nokia2700WorkspaceProps> = ({
               </div>
 
               {/* Active Standby Notes / Quick Action Strip */}
-              <div className="overflow-hidden rounded-md border border-[var(--s40-border)] bg-[var(--s40-lcd)] divide-y divide-[var(--s40-border)]">
+              <div className="s40-card overflow-hidden rounded-xl divide-y divide-[var(--s40-border)]">
                 <button
                   type="button"
                   onClick={() => {
                     onSyncStats();
                     onOpenViewer({ kind: 'quiz', quizId: activeResumeModule.id });
                   }}
-                  className="s40-list-row flex min-h-[54px] w-full items-center justify-between gap-3 px-4 py-2.5 text-left"
+                  style={{ animationDelay: '60ms' }}
+                  className="s40-list-row s40-row-enter flex min-h-[58px] w-full items-center justify-between gap-3 px-4 py-2.5 text-left"
                 >
                   <div className="flex min-w-0 items-center gap-3">
-                    <Play className="h-4 w-4 shrink-0 text-[var(--s40-blue)]" />
+                    <span className="s40-row-icon-well flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--s40-border)] bg-[var(--s40-surface)] text-[var(--s40-blue)] dark:text-blue-400">
+                      <Play className="h-4 w-4" />
+                    </span>
                     <div className="min-w-0">
                       <div className="truncate text-sm font-semibold">
                         Continue: {activeResumeModule.shortTitle}
@@ -1311,16 +1453,19 @@ export const Nokia2700Workspace: React.FC<Nokia2700WorkspaceProps> = ({
                       </div>
                     </div>
                   </div>
-                  <ChevronRight className="h-4 w-4 shrink-0 opacity-60" />
+                  <ChevronRight className="s40-chevron h-4 w-4 shrink-0 opacity-60" />
                 </button>
 
                 <button
                   type="button"
                   onClick={() => handleScreenTap('exam')}
-                  className="s40-list-row flex min-h-[54px] w-full items-center justify-between gap-3 px-4 py-2.5 text-left"
+                  style={{ animationDelay: '110ms' }}
+                  className="s40-list-row s40-row-enter flex min-h-[58px] w-full items-center justify-between gap-3 px-4 py-2.5 text-left"
                 >
                   <div className="flex min-w-0 items-center gap-3">
-                    <ClipboardCheck className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                    <span className="s40-row-icon-well flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--s40-border)] bg-[var(--s40-surface)] text-amber-600 dark:text-amber-400">
+                      <ClipboardCheck className="h-4 w-4" />
+                    </span>
                     <div className="min-w-0">
                       <div className="truncate text-sm font-semibold">100-Marks Model Tests</div>
                       <div className="s40-row-muted truncate text-xs text-[var(--s40-muted)]">
@@ -1328,16 +1473,19 @@ export const Nokia2700Workspace: React.FC<Nokia2700WorkspaceProps> = ({
                       </div>
                     </div>
                   </div>
-                  <ChevronRight className="h-4 w-4 shrink-0 opacity-60" />
+                  <ChevronRight className="s40-chevron h-4 w-4 shrink-0 opacity-60" />
                 </button>
 
                 <button
                   type="button"
                   onClick={() => handleScreenTap('menu')}
-                  className="s40-list-row flex min-h-[54px] w-full items-center justify-between gap-3 px-4 py-2.5 text-left"
+                  style={{ animationDelay: '160ms' }}
+                  className="s40-list-row s40-row-enter flex min-h-[58px] w-full items-center justify-between gap-3 px-4 py-2.5 text-left"
                 >
                   <div className="flex min-w-0 items-center gap-3">
-                    <Grid3x3 className="h-4 w-4 shrink-0 text-[var(--s40-blue)]" />
+                    <span className="s40-row-icon-well flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--s40-border)] bg-[var(--s40-surface)] text-[var(--s40-blue)] dark:text-blue-400">
+                      <Grid3x3 className="h-4 w-4" />
+                    </span>
                     <div className="min-w-0">
                       <div className="truncate text-sm font-semibold">Open 3x3 Main Menu</div>
                       <div className="s40-row-muted truncate text-xs text-[var(--s40-muted)]">
@@ -1345,45 +1493,75 @@ export const Nokia2700Workspace: React.FC<Nokia2700WorkspaceProps> = ({
                       </div>
                     </div>
                   </div>
-                  <ChevronRight className="h-4 w-4 shrink-0 opacity-60" />
+                  <ChevronRight className="s40-chevron h-4 w-4 shrink-0 opacity-60" />
                 </button>
               </div>
             </div>
 
             {/* Right Column: S40 Subject & Tools Directory */}
             <div className="space-y-3 lg:col-span-7">
-              <div className="overflow-hidden rounded-md border border-[var(--s40-border)] bg-[var(--s40-lcd)]">
-                <div className="border-b border-[var(--s40-border)] bg-[var(--s40-surface)] px-4 py-2 text-xs font-bold text-[var(--s40-muted)]">
-                  Subjects &amp; Study Modules
+              <div className="s40-card overflow-hidden rounded-xl">
+                <div className="flex items-center justify-between border-b border-[var(--s40-border)] bg-[var(--s40-surface)] px-4 py-2.5 text-xs font-bold text-[var(--s40-muted)]">
+                  <span>Subjects &amp; Study Modules</span>
+                  <span className="tabular-nums text-[var(--s40-ink)]">{menuGridItems.length} apps</span>
                 </div>
                 <div className="divide-y divide-[var(--s40-border)]">
-                  {menuGridItems.map((item) => {
+                  {menuGridItems.map((item, idx) => {
                     const Icon = item.icon;
+                    const rowProgress =
+                      item.id === 'english'
+                        ? englishStats.completion
+                        : item.id === 'bangla'
+                          ? banglaStats.completion
+                          : item.id === 'math'
+                            ? mathStats.completion
+                            : item.id === 'mental'
+                              ? mentalStats.completion
+                              : item.id === 'progress'
+                                ? overallPercent
+                                : item.id === 'exam' && modelTestSummary.totalTests > 0
+                                  ? Math.round(
+                                      (modelTestSummary.completed / modelTestSummary.totalTests) *
+                                        100
+                                    )
+                                  : undefined;
+
                     return (
                       <button
                         key={item.id}
                         type="button"
                         onClick={item.onClick}
-                        className="s40-list-row flex min-h-[56px] w-full items-center justify-between gap-3 px-4 py-2.5 text-left"
+                        style={{ animationDelay: `${idx * 28}ms` }}
+                        className="s40-list-row s40-row-enter flex min-h-[60px] w-full items-center justify-between gap-3 px-4 py-2.5 text-left"
                       >
-                        <div className="flex min-w-0 items-center gap-3">
+                        <div className="flex min-w-0 flex-1 items-center gap-3">
                           <span className="w-4 shrink-0 text-center text-xs font-bold tabular-nums opacity-60">
                             {item.key}
                           </span>
                           <span
-                            style={{ backgroundColor: item.tint }}
-                            className="flex h-9 w-9 shrink-0 items-center justify-center rounded text-white"
+                            style={{
+                              background: `linear-gradient(155deg, ${item.tint}ee 0%, ${item.tint} 65%, #091326bb 100%)`,
+                            }}
+                            className="s40-app-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-white"
                           >
-                            <Icon className="h-4 w-4" />
+                            <Icon className="relative z-10 h-4.5 w-4.5" />
                           </span>
-                          <div className="min-w-0">
+                          <div className="min-w-0 flex-1">
                             <div className="truncate text-sm font-semibold">{item.label}</div>
                             <div className="s40-row-muted truncate text-xs text-[var(--s40-muted)]">
                               {item.sub}
                             </div>
+                            {typeof rowProgress === 'number' && (
+                              <div className="mt-1.5 h-1.5 w-full max-w-[200px] overflow-hidden rounded-full bg-slate-200/80 dark:bg-slate-800">
+                                <div
+                                  className="h-full rounded-full bg-[var(--s40-blue)] transition-[width] duration-500 dark:bg-blue-400"
+                                  style={{ width: `${rowProgress}%` }}
+                                />
+                              </div>
+                            )}
                           </div>
                         </div>
-                        <ChevronRight className="h-4 w-4 shrink-0 opacity-60" />
+                        <ChevronRight className="s40-chevron h-4 w-4 shrink-0 opacity-60" />
                       </button>
                     );
                   })}
@@ -1393,9 +1571,9 @@ export const Nokia2700Workspace: React.FC<Nokia2700WorkspaceProps> = ({
           </div>
         ) : subjectContent ? (
           /* S40 SUBJECT / CHAPTER / TOPIC ACTION NUMBERED LIST */
-          <div className="space-y-3">
+          <div className="space-y-3.5">
             {/* Breadcrumb Strip */}
-            <div className="flex flex-wrap items-center gap-1.5 rounded-md border border-[var(--s40-border)] bg-[var(--s40-lcd)] px-3.5 py-2 text-xs">
+            <div className="s40-card flex flex-wrap items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs">
               {subjectContent.breadcrumbs.map((seg, idx) => {
                 const isLast = idx === subjectContent.breadcrumbs.length - 1;
                 return (
@@ -1426,7 +1604,7 @@ export const Nokia2700Workspace: React.FC<Nokia2700WorkspaceProps> = ({
             </div>
 
             {subjectContent.topicBanner && (
-              <div className="rounded-md border border-[var(--s40-border)] bg-[var(--s40-lcd)] p-4">
+              <div className="s40-card rounded-xl p-4 sm:p-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <div className="text-xs font-medium text-[var(--s40-muted)]">
@@ -1452,9 +1630,9 @@ export const Nokia2700Workspace: React.FC<Nokia2700WorkspaceProps> = ({
                     </div>
                   </div>
                 </div>
-                <div className="mt-3 h-2 w-full overflow-hidden rounded-sm bg-[var(--s40-surface-alt)]">
+                <div className="mt-3.5 h-2 w-full overflow-hidden rounded-full bg-[var(--s40-surface-alt)]">
                   <div
-                    className="h-full bg-[var(--s40-blue)] transition-all"
+                    className="s40-progress-sheen h-full rounded-full bg-[var(--s40-blue)] transition-[width] duration-700"
                     style={{ width: `${subjectContent.topicBanner.stats.completion}%` }}
                   />
                 </div>
@@ -1462,7 +1640,7 @@ export const Nokia2700Workspace: React.FC<Nokia2700WorkspaceProps> = ({
             )}
 
             {subjectContent.emptyState ? (
-              <div className="rounded-md border border-[var(--s40-border)] bg-[var(--s40-lcd)] p-6 text-center">
+              <div className="s40-card rounded-xl p-6 text-center">
                 <div className="text-base font-bold text-[var(--s40-ink)]">
                   {subjectContent.emptyState.title}
                 </div>
@@ -1471,7 +1649,7 @@ export const Nokia2700Workspace: React.FC<Nokia2700WorkspaceProps> = ({
                 </p>
               </div>
             ) : (
-              <div className="overflow-hidden rounded-md border border-[var(--s40-border)] bg-[var(--s40-lcd)] divide-y divide-[var(--s40-border)]">
+              <div className="s40-card overflow-hidden rounded-xl divide-y divide-[var(--s40-border)]">
                 {subjectContent.items.map((item, idx) => {
                   const Icon = item.icon;
                   return (
@@ -1479,13 +1657,14 @@ export const Nokia2700Workspace: React.FC<Nokia2700WorkspaceProps> = ({
                       key={item.id}
                       type="button"
                       onClick={item.onClick}
-                      className="s40-list-row flex min-h-[60px] w-full items-center gap-3 px-4 py-2.5 text-left"
+                      style={{ animationDelay: `${idx * 30}ms` }}
+                      className="s40-list-row s40-row-enter flex min-h-[64px] w-full items-center gap-3 px-4 py-3 text-left"
                     >
                       <span className="w-5 shrink-0 text-center text-xs font-bold tabular-nums opacity-65">
                         {idx + 1}.
                       </span>
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded border border-[var(--s40-border)] bg-[var(--s40-surface)] text-[var(--s40-blue)] dark:text-blue-400">
-                        <Icon className="h-4 w-4" />
+                      <span className="s40-row-icon-well flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[var(--s40-border)] bg-[var(--s40-surface)] text-[var(--s40-blue)] transition-colors dark:text-blue-400">
+                        <Icon className="h-4.5 w-4.5" />
                       </span>
                       <div className="min-w-0 flex-1">
                         <div className="truncate text-sm font-semibold">{item.title}</div>
@@ -1493,17 +1672,20 @@ export const Nokia2700Workspace: React.FC<Nokia2700WorkspaceProps> = ({
                           {item.subtitle}
                         </div>
                         {typeof item.progressPercent === 'number' && (
-                          <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-sm bg-[var(--s40-surface-alt)]">
+                          <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[var(--s40-surface-alt)]">
                             <div
-                              className="h-full bg-[var(--s40-blue)] transition-all"
+                              className="h-full rounded-full bg-[var(--s40-blue)] transition-[width] duration-500"
                               style={{ width: `${item.progressPercent}%` }}
                             />
                           </div>
                         )}
                       </div>
-                      <span className="shrink-0 text-xs font-bold tabular-nums opacity-80">
-                        {item.meta}
-                      </span>
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        <span className="text-xs font-bold tabular-nums opacity-85">
+                          {item.meta}
+                        </span>
+                        <ChevronRight className="s40-chevron h-4 w-4 opacity-50" />
+                      </div>
                     </button>
                   );
                 })}
@@ -1553,17 +1735,17 @@ export const Nokia2700Workspace: React.FC<Nokia2700WorkspaceProps> = ({
                   if (activeScreen === 'home') {
                     handleScreenTap('menu');
                   } else if (activeScreen === 'menu') {
-                    setPaletteOpen(true);
+                    focusedMenuItem.onClick();
                   } else {
                     handleScreenTap('home');
                   }
                 }}
-                className="s40-dpad-ok inline-flex min-h-[40px] min-w-[96px] items-center justify-center gap-1.5 rounded-full px-4 text-xs font-bold shadow-xs"
+                className="s40-dpad-ok inline-flex min-h-[42px] min-w-[100px] items-center justify-center gap-1.5 rounded-full px-4 text-xs font-bold"
               >
                 {activeScreen === 'home' ? (
                   <span>Menu</span>
                 ) : activeScreen === 'menu' ? (
-                  <span>Select</span>
+                  <span>Open</span>
                 ) : (
                   <>
                     <Home className="h-3.5 w-3.5" />

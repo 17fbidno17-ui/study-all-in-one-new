@@ -1303,110 +1303,439 @@
 
 /* =====================================================================
    NOKIA 2700 CLASSIC (SERIES 40 5TH EDITION) UI MODE
-   Crisp silver-blue S40 LCD, Royal Nokia Blue title bars & highlight strips,
-   classic 3x3 grid icon tiles, tabular clock, and 3-softkey footer
+   Polished brushed-silver/sapphire S40 LCD, glossy Nokia Blue chrome,
+   animated wave standby wallpaper, 3D-sheen 3x3 icon menu, tactile D-pad
    ===================================================================== */
 
 :root[data-ui="nokia2700"] {
-  --s40-bg: #e7eef6;
+  --s40-bg: #e4ecf6;
+  --s40-bg-glow: rgba(29, 95, 209, 0.08);
   --s40-lcd: #ffffff;
-  --s40-surface: #f4f7fb;
-  --s40-surface-alt: #e3ecf7;
+  --s40-surface: #f2f6fc;
+  --s40-surface-alt: #dfe9f7;
   --s40-ink: #0f172a;
   --s40-muted: #475569;
-  --s40-border: #b8c7dc;
+  --s40-border: #b8c9e0;
+  --s40-border-strong: #8ea7ca;
   --s40-blue: #124191;
-  --s40-blue-hi: #1d5fd1;
-  --s40-softkey: #d8e3f0;
-  --s40-chrome: #8fa3bd;
+  --s40-blue-hi: #2563eb;
+  --s40-softkey: #d3e0f2;
+  --s40-chrome: #97aecb;
+  --s40-bevel: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --s40-card-shadow: 0 2px 6px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(18, 65, 145, 0.05);
 }
 
 :root[data-ui="nokia2700"].dark {
-  --s40-bg: #0b1018;
-  --s40-lcd: #121a26;
-  --s40-surface: #182232;
-  --s40-surface-alt: #212f44;
+  --s40-bg: #080d16;
+  --s40-bg-glow: rgba(59, 130, 246, 0.14);
+  --s40-lcd: #101927;
+  --s40-surface: #152134;
+  --s40-surface-alt: #1d2d45;
   --s40-ink: #f1f5f9;
   --s40-muted: #94a3b8;
-  --s40-border: #2a3b55;
+  --s40-border: #253652;
+  --s40-border-strong: #375077;
   --s40-blue: #2563eb;
-  --s40-blue-hi: #3b82f6;
-  --s40-softkey: #101824;
-  --s40-chrome: #3b4f6e;
+  --s40-blue-hi: #60a5fa;
+  --s40-softkey: #0b121e;
+  --s40-chrome: #3f577d;
+  --s40-bevel: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --s40-card-shadow: 0 6px 18px rgba(0, 0, 0, 0.35), 0 1px 2px rgba(0, 0, 0, 0.25);
 }
 
 [data-ui="nokia2700"],
 [data-ui="nokia2700"] body {
   background-color: var(--s40-bg) !important;
-  background-image: none !important;
+  background-image:
+    radial-gradient(ellipse 80% 45% at 50% 0%, var(--s40-bg-glow), transparent 70%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.025) 25%, transparent 25%, transparent 50%, rgba(255, 255, 255, 0.025) 50%, rgba(255, 255, 255, 0.025) 75%, transparent 75%) !important;
+  background-size: 100% 100%, 6px 6px !important;
   color: var(--s40-ink);
 }
 
-/* Crisp Series 40 4px-6px bevel corners */
+/* Signature Glossy Series 40 Header Strip */
 [data-ui="nokia2700"] .s40-header-bar {
-  background: linear-gradient(180deg, #1d5fd1 0%, #124191 55%, #0c3170 100%);
-  border-bottom: 1px solid #092556;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #2d79ef 0%, #1752ba 46%, #0f3a87 52%, #0c2f70 100%);
+  border-bottom: 1px solid #092252;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 3px 10px rgba(12, 47, 112, 0.22);
   color: #ffffff;
 }
 
 :root[data-ui="nokia2700"].dark .s40-header-bar {
-  background: linear-gradient(180deg, #1e3a8a 0%, #172554 100%);
-  border-bottom: 1px solid #294578;
+  background: linear-gradient(180deg, #2246a6 0%, #162f74 48%, #0f2155 54%, #0c1a43 100%);
+  border-bottom: 1px solid #2b4a85;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 4px 16px rgba(0, 0, 0, 0.45);
+}
+
+/* Subtle glossy highlight sweep across top half of S40 blue bar */
+[data-ui="nokia2700"] .s40-header-bar::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 50% 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.02) 100%);
+}
+
+/* Animated Nokia Series 40 Standby Wave Wallpaper */
+@keyframes s40WaveDrift {
+  0% {
+    transform: translate3d(-6%, 0, 0) scale(1);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translate3d(6%, -4%, 0) scale(1.06);
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(-6%, 0, 0) scale(1);
+    opacity: 0.55;
+  }
+}
+
+@keyframes s40WaveDriftAlt {
+  0% {
+    transform: translate3d(5%, 4%, 0) scale(1.05);
+    opacity: 0.35;
+  }
+  50% {
+    transform: translate3d(-5%, -3%, 0) scale(0.98);
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate3d(5%, 4%, 0) scale(1.05);
+    opacity: 0.35;
+  }
+}
+
+@keyframes s40ScreenEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes s40TilePop {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes s40RowSlide {
+  0% {
+    opacity: 0;
+    transform: translate3d(-8px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes s40ColonBlink {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0.25;
+  }
+}
+
+@keyframes s40SheenSweep {
+  0% {
+    transform: translate3d(-120%, 0, 0);
+  }
+  100% {
+    transform: translate3d(240%, 0, 0);
+  }
+}
+
+@keyframes s40SignalRise {
+  0% {
+    opacity: 0.2;
+    transform: scaleY(0.35);
+  }
+  100% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+@keyframes s40IconBounce {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.1) translateY(-2px);
+  }
+  100% {
+    transform: scale(1.04);
+  }
+}
+
+@keyframes s40DpadPulse {
+  0%, 100% {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.45),
+      inset 0 -2px 4px rgba(0, 0, 0, 0.28),
+      0 2px 8px rgba(18, 65, 145, 0.35),
+      0 0 0 2px rgba(255, 255, 255, 0.4);
+  }
+  50% {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.55),
+      inset 0 -2px 4px rgba(0, 0, 0, 0.28),
+      0 4px 14px rgba(37, 99, 235, 0.55),
+      0 0 0 3px rgba(59, 130, 246, 0.28);
+  }
+}
+
+.s40-screen-enter {
+  animation: s40ScreenEnter 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.s40-tile-enter {
+  animation: s40TilePop 340ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.s40-row-enter {
+  animation: s40RowSlide 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.s40-colon-blink {
+  animation: s40ColonBlink 1.2s steps(1, end) infinite;
+}
+
+.s40-signal-bar {
+  transform-origin: bottom center;
+  animation: s40SignalRise 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.s40-wallpaper {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(145deg, #2568dc 0%, #124191 45%, #09214f 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.s40-wallpaper-orb-a {
+  position: absolute;
+  width: 78%;
+  height: 140%;
+  top: -45%;
+  right: -18%;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(96, 165, 250, 0.55) 0%, rgba(37, 99, 235, 0.16) 48%, transparent 72%);
+  filter: blur(18px);
+  pointer-events: none;
+  animation: s40WaveDrift 11s ease-in-out infinite;
+}
+
+.s40-wallpaper-orb-b {
+  position: absolute;
+  width: 65%;
+  height: 120%;
+  bottom: -45%;
+  left: -12%;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.38) 0%, rgba(16, 185, 129, 0.14) 52%, transparent 74%);
+  filter: blur(20px);
+  pointer-events: none;
+  animation: s40WaveDriftAlt 13s ease-in-out infinite;
+}
+
+.s40-progress-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.s40-progress-sheen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.55) 50%, transparent 100%);
+  animation: s40SheenSweep 2.8s ease-in-out infinite;
+}
+
+.s40-card {
+  background-color: var(--s40-lcd);
+  border: 1px solid var(--s40-border);
+  box-shadow: var(--s40-bevel), var(--s40-card-shadow);
+}
+
+/* Glossy 3D Series 40 App Icon Badge */
+.s40-app-icon {
+  position: relative;
+  overflow: hidden;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.48),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.24),
+    0 4px 10px rgba(15, 23, 42, 0.18);
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 200ms ease;
+}
+
+.s40-app-icon::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 48% 0;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.06) 100%);
+  pointer-events: none;
 }
 
 .s40-list-row {
-  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+  position: relative;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    border-color 160ms ease,
+    transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.s40-list-row .s40-chevron {
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), opacity 180ms ease;
 }
 
 .s40-list-row:hover,
 .s40-list-row:focus-visible {
-  background: linear-gradient(180deg, #2563eb 0%, #124191 100%) !important;
-  border-color: #0e3375 !important;
+  background: linear-gradient(180deg, #2e75eb 0%, #154cb0 48%, #0e3885 100%) !important;
+  border-color: #0c3170 !important;
   color: #ffffff !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
   outline: none;
 }
 
 .s40-list-row:hover .s40-row-muted,
 .s40-list-row:focus-visible .s40-row-muted {
-  color: rgba(255, 255, 255, 0.85) !important;
+  color: rgba(255, 255, 255, 0.88) !important;
 }
 
+.s40-list-row:hover .s40-chevron,
+.s40-list-row:focus-visible .s40-chevron {
+  transform: translate3d(3px, 0, 0);
+  opacity: 1 !important;
+}
+
+.s40-list-row:hover .s40-row-icon-well,
+.s40-list-row:focus-visible .s40-row-icon-well {
+  background: rgba(255, 255, 255, 0.2) !important;
+  border-color: rgba(255, 255, 255, 0.35) !important;
+  color: #ffffff !important;
+}
+
+.s40-list-row:hover .s40-app-icon,
+.s40-list-row:focus-visible .s40-app-icon {
+  transform: scale(1.06);
+}
+
+.s40-list-row:active {
+  transform: scale(0.992);
+}
+
+/* 3x3 Menu Grid Tile */
 .s40-grid-tile {
-  transition: transform 120ms ease, background-color 120ms ease, border-color 120ms ease;
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--s40-bevel), 0 2px 6px rgba(15, 23, 42, 0.05);
+  transition:
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .s40-grid-tile:hover,
 .s40-grid-tile:focus-visible,
 .s40-grid-tile[data-selected="true"] {
-  background: linear-gradient(180deg, #2563eb 0%, #124191 100%) !important;
-  border-color: #0e3375 !important;
+  background: linear-gradient(180deg, #327af0 0%, #174fb5 48%, #0e3782 100%) !important;
+  border-color: #0b2d6d !important;
   color: #ffffff !important;
+  transform: translate3d(0, -2px, 0) scale(1.02);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    0 10px 20px rgba(18, 65, 145, 0.28);
   outline: none;
+}
+
+.s40-grid-tile:hover .s40-app-icon,
+.s40-grid-tile:focus-visible .s40-app-icon,
+.s40-grid-tile[data-selected="true"] .s40-app-icon {
+  animation: s40IconBounce 320ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.58),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.2),
+    0 8px 16px rgba(0, 0, 0, 0.28);
 }
 
 .s40-grid-tile:hover .s40-tile-sub,
 .s40-grid-tile:focus-visible .s40-tile-sub,
 .s40-grid-tile[data-selected="true"] .s40-tile-sub {
-  color: rgba(255, 255, 255, 0.88) !important;
+  color: rgba(255, 255, 255, 0.9) !important;
+}
+
+.s40-grid-tile:hover .s40-tile-key,
+.s40-grid-tile:focus-visible .s40-tile-key,
+.s40-grid-tile[data-selected="true"] .s40-tile-key {
+  background: rgba(255, 255, 255, 0.95) !important;
+  border-color: rgba(255, 255, 255, 0.8) !important;
+  color: #0f3a87 !important;
 }
 
 .s40-grid-tile:active {
-  transform: scale(0.97);
+  transform: scale(0.96);
 }
 
+/* Brushed Chrome 3-Softkey Bar & Floating D-Pad OK Dome */
 .s40-softkey-bar {
-  background: linear-gradient(180deg, var(--s40-surface-alt) 0%, var(--s40-softkey) 100%);
-  border-top: 1px solid var(--s40-border);
+  background: linear-gradient(180deg, var(--s40-surface) 0%, var(--s40-surface-alt) 48%, var(--s40-softkey) 100%);
+  border-top: 1px solid var(--s40-border-strong);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 -4px 16px rgba(15, 23, 42, 0.08);
+  backdrop-filter: blur(10px);
+}
+
+:root[data-ui="nokia2700"].dark .s40-softkey-bar {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 -6px 20px rgba(0, 0, 0, 0.45);
 }
 
 .s40-dpad-ok {
-  background: linear-gradient(180deg, #2563eb 0%, #124191 100%);
+  background: linear-gradient(180deg, #3b82f6 0%, #1d5fd1 46%, #124191 52%, #0c2e6e 100%);
   border: 2px solid var(--s40-chrome);
   color: #ffffff;
+  animation: s40DpadPulse 3.6s ease-in-out infinite;
+  transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.s40-dpad-ok:hover {
+  transform: scale(1.04);
 }
 
 .s40-dpad-ok:active {
-  transform: scale(0.96);
+  transform: scale(0.93);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .s40-screen-enter,
+  .s40-tile-enter,
+  .s40-row-enter,
+  .s40-colon-blink,
+  .s40-signal-bar,
+  .s40-wallpaper-orb-a,
+  .s40-wallpaper-orb-b,
+  .s40-progress-sheen::after,
+  .s40-dpad-ok {
+    animation: none !important;
+  }
 }
 
 /* Deep-Viewer & Child Component Harmonization in Nokia 2700 Classic Mode */
@@ -1466,6 +1795,7 @@
 [data-ui="nokia2700"] .fixed.inset-0 iframe {
   background-color: var(--s40-bg) !important;
 }
+
 
 
 
