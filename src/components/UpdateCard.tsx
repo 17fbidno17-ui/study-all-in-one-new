@@ -29,8 +29,8 @@ export const UpdateCard: React.FC = () => {
     setMessage('Downloading… the app will restart.');
     try {
       await installUpdate(next);
-    } catch {
-      setMessage('Download failed. Please try again.');
+    } catch (error) {
+      setMessage(`Download failed: ${(error as Error).message}`);
       setBusy(false);
     }
   };
