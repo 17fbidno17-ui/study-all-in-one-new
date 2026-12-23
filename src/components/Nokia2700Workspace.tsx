@@ -13,7 +13,6 @@ import {
   Eye,
   FileText,
   Grid3x3,
-  Home,
   Landmark,
   Layers,
   ListOrdered,
@@ -57,7 +56,6 @@ import { StudioActiveViewer, StudioFolderPath, StudioSubject } from './StudioWor
 import { TopicCoreRulesViewer } from './TopicCoreRulesViewer';
 
 export type NokiaScreen =
-  | 'home'
   | 'menu'
   | 'english'
   | 'bangla'
@@ -123,14 +121,6 @@ function formatClockParts(now: Date): { hour: string; minute: string; meridiem: 
   return { hour, minute, meridiem };
 }
 
-function formatShortDate(now: Date): string {
-  return now.toLocaleDateString(undefined, {
-    weekday: 'short',
-    day: '2-digit',
-    month: 'short',
-  });
-}
-
 export const Nokia2700Workspace: React.FC<Nokia2700WorkspaceProps> = ({
   activeScreen,
   onChangeScreen,
@@ -193,14 +183,6 @@ export const Nokia2700Workspace: React.FC<Nokia2700WorkspaceProps> = ({
       unansweredPool: sched.unallocatedPoolCount,
     };
   }, [activeScreen, selectedModelTestNumber, totalAnswered]);
-
-  const activeResumeModule = useMemo(() => {
-    return (
-      ALL_QUIZ_MODULES.find((m) => statsByQuiz[m.id]?.hasActiveBatch) ??
-      ALL_QUIZ_MODULES.find((m) => statsByQuiz[m.id]?.remaining > 0) ??
-      ALL_QUIZ_MODULES[0]
-    );
-  }, [statsByQuiz]);
 
   const handleScreenTap = (next: NokiaScreen) => {
     onSyncStats();
@@ -1044,9 +1026,7 @@ export const Nokia2700Workspace: React.FC<Nokia2700WorkspaceProps> = ({
     onSyncStats();
     if (subjectContent?.onBack) {
       subjectContent.onBack();
-    } else if (activeScreen === 'menu') {
-      onChangeScreen('home');
-    } else if (activeScreen !== 'home') {
+    } else if (activeScreen !== 'menu') {
       onChangeScreen('menu');
     } else {
       onChangeTheme(isDarkActive ? 'light' : 'dark');
@@ -1054,25 +1034,20 @@ export const Nokia2700Workspace: React.FC<Nokia2700WorkspaceProps> = ({
   };
 
   const currentTitle =
-    activeScreen === 'home'
-      ? 'Active Standby'
-      : activeScreen === 'menu'
-        ? 'Menu'
-        : activeScreen === 'exam'
-          ? 'Model Tests'
-          : activeScreen === 'p2a'
-            ? 'P2A Suggestions'
-            : activeScreen === 'progress'
-              ? 'Study Progress'
-              : activeScreen === 'developer'
-                ? 'Settings'
-                : subjectContent?.heading || 'Study';
+    activeScreen === 'menu'
+      ? 'Menu'
+      : activeScreen === 'exam'
+        ? 'Model Tests'
+        : activeScreen === 'p2a'
+          ? 'P2A Suggestions'
+          : activeScreen === 'progress'
+            ? 'Study Progress'
+            : activeScreen === 'developer'
+              ? 'Settings'
+              : subjectContent?.heading || 'Study';
 
   const batterySegments = Math.max(1, Math.min(4, Math.ceil((overallPercent || 1) / 25)));
   const clock = formatClockParts(now);
-  const ringRadius = 26;
-  const ringCircumference = 2 * Math.PI * ringRadius;
-  const ringOffset = ringCircumference - (overallPercent / 100) * ringCircumference;
   const subjectFolder =
     activeScreen === 'english' ||
     activeScreen === 'bangla' ||
@@ -1189,7 +1164,7 @@ export const Nokia2700Workspace: React.FC<Nokia2700WorkspaceProps> = ({
             {/* Signature Glossy Royal Nokia Blue Header Strip */}
             <div className="s40-header-bar flex items-center justify-between gap-3 px-3 py-2 sm:px-5">
               <div className="relative z-10 flex min-w-0 items-center gap-2">
-                {activeScreen !== 'home' && (
+                {activeScreen !== 'menu' && (
                   <button
                     type="button"
                     onClick={handleSoftkeyBack}
@@ -1210,23 +1185,16 @@ export const Nokia2700Workspace: React.FC<Nokia2700WorkspaceProps> = ({
               </div>
 
               <div className="relative z-10 flex shrink-0 items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => handleScreenTap(activeScreen === 'menu' ? 'home' : 'menu')}
-                  className="inline-flex min-h-[34px] items-center gap-1.5 rounded-md border border-white/30 bg-white/12 px-2.5 text-xs font-semibold text-white transition-all hover:bg-white/22 active:scale-95 whitespace-nowrap"
-                >
-                  {activeScreen === 'menu' ? (
-                    <>
-                      <Home className="h-3.5 w-3.5" />
-                      <span>Standby</span>
-                    </>
-                  ) : (
-                    <>
-                      <Grid3x3 className="h-3.5 w-3.5" />
-                      <span>Menu</span>
-                    </>
-                  )}
-                </button>
+                {activeScreen !== 'menu' && (
+                  <button
+                    type="button"
+                    onClick={() => handleScreenTap('menu')}
+                    className="inline-flex min-h-[34px] items-center gap-1.5 rounded-md border border-white/30 bg-white/12 px-2.5 text-xs font-semibold text-white transition-all hover:bg-white/22 active:scale-95 whitespace-nowrap"
+                  >
+                    <Grid3x3 className="h-3.5 w-3.5" />
+                    <span>Menu</span>
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => setPaletteOpen(true)}
@@ -1330,252 +1298,6 @@ export const Nokia2700Workspace: React.FC<Nokia2700WorkspaceProps> = ({
                   </button>
                 );
               })}
-            </div>
-          </div>
-        ) : activeScreen === 'home' ? (
-          /* NOKIA 2700 ACTIVE STANDBY DESKTOP / HOME SCREEN */
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-            {/* Left Column: S40 Active Standby Clock, Shortcut Bar & Summary */}
-            <div className="space-y-3.5 lg:col-span-5">
-              {/* Standby Animated Wave Wallpaper Clock Card */}
-              <div className="s40-card overflow-hidden rounded-xl">
-                <div className="s40-wallpaper px-4 py-5 text-white sm:px-5 sm:py-6">
-                  <div aria-hidden="true" className="s40-wallpaper-orb-a" />
-                  <div aria-hidden="true" className="s40-wallpaper-orb-b" />
-
-                  <div className="relative z-10 flex items-center justify-between gap-4">
-                    <div className="min-w-0">
-                      <div className="flex items-baseline gap-1 font-bold tracking-tight tabular-nums">
-                        <span className="text-3xl leading-none sm:text-4xl">
-                          {clock.hour}
-                          <span className="s40-colon-blink">:</span>
-                          {clock.minute}
-                        </span>
-                        <span className="text-xs font-semibold text-blue-100/90 sm:text-sm">
-                          {clock.meridiem}
-                        </span>
-                      </div>
-                      <div className="mt-1.5 text-xs font-medium text-blue-100">
-                        {formatShortDate(now)} · Study
-                      </div>
-                      <div className="mt-1 text-[11px] font-medium text-blue-200/85 tabular-nums">
-                        {totalAnswered}/{totalQuestions} questions solved
-                      </div>
-                    </div>
-
-                    {/* Radial Progress Ring */}
-                    <div className="relative flex h-[68px] w-[68px] shrink-0 items-center justify-center">
-                      <svg
-                        width="68"
-                        height="68"
-                        viewBox="0 0 68 68"
-                        className="-rotate-90"
-                        aria-hidden="true"
-                      >
-                        <circle
-                          cx="34"
-                          cy="34"
-                          r={ringRadius}
-                          fill="none"
-                          stroke="rgba(255,255,255,0.2)"
-                          strokeWidth="6"
-                        />
-                        <circle
-                          cx="34"
-                          cy="34"
-                          r={ringRadius}
-                          fill="none"
-                          stroke="#34d399"
-                          strokeWidth="6"
-                          strokeLinecap="round"
-                          strokeDasharray={ringCircumference}
-                          strokeDashoffset={ringOffset}
-                          style={{
-                            transition: 'stroke-dashoffset 700ms cubic-bezier(0.16, 1, 0.3, 1)',
-                          }}
-                        />
-                      </svg>
-                      <span className="absolute text-sm font-bold tabular-nums text-white">
-                        {overallPercent}%
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Glossy Progress Bar with Sliding Sheen */}
-                  <div className="relative z-10 mt-5 h-2 w-full overflow-hidden rounded-full bg-black/25">
-                    <div
-                      className="s40-progress-sheen h-full rounded-full bg-gradient-to-r from-emerald-400 to-cyan-300 transition-[width] duration-700"
-                      style={{ width: `${Math.max(overallPercent, overallPercent > 0 ? 4 : 0)}%` }}
-                    />
-                  </div>
-                </div>
-
-                {/* Classic S40 Active Standby Icon Shortcut Strip */}
-                <div className="border-t border-[var(--s40-border)] bg-[var(--s40-surface)] px-2 py-2">
-                  <div className="no-scrollbar flex items-center justify-between gap-1.5 overflow-x-auto">
-                    {menuGridItems.slice(0, 6).map((sc, idx) => {
-                      const Icon = sc.icon;
-                      return (
-                        <button
-                          key={sc.id}
-                          type="button"
-                          onClick={sc.onClick}
-                          title={sc.label}
-                          style={{ animationDelay: `${idx * 40}ms` }}
-                          className="s40-grid-tile s40-tile-enter flex min-h-[54px] min-w-[56px] flex-1 flex-col items-center justify-center gap-1 rounded-lg border border-transparent p-1.5 text-[10px] font-semibold"
-                        >
-                          <span
-                            style={{ backgroundColor: sc.tint }}
-                            className="s40-app-icon flex h-7 w-7 items-center justify-center rounded-md text-white"
-                          >
-                            <Icon className="relative z-10 h-3.5 w-3.5" />
-                          </span>
-                          <span className="truncate max-w-full">{sc.label.split(' ')[0]}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-
-              {/* Active Standby Notes / Quick Action Strip */}
-              <div className="s40-card overflow-hidden rounded-xl divide-y divide-[var(--s40-border)]">
-                <button
-                  type="button"
-                  onClick={() => {
-                    onSyncStats();
-                    onOpenViewer({ kind: 'quiz', quizId: activeResumeModule.id });
-                  }}
-                  style={{ animationDelay: '60ms' }}
-                  className="s40-list-row s40-row-enter flex min-h-[58px] w-full items-center justify-between gap-3 px-4 py-2.5 text-left"
-                >
-                  <div className="flex min-w-0 items-center gap-3">
-                    <span className="s40-row-icon-well flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--s40-border)] bg-[var(--s40-surface)] text-[var(--s40-blue)] dark:text-blue-400">
-                      <Play className="h-4 w-4" />
-                    </span>
-                    <div className="min-w-0">
-                      <div className="truncate text-sm font-semibold">
-                        Continue: {activeResumeModule.shortTitle}
-                      </div>
-                      <div className="s40-row-muted truncate text-xs text-[var(--s40-muted)]">
-                        {statsByQuiz[activeResumeModule.id].remaining} questions remaining
-                      </div>
-                    </div>
-                  </div>
-                  <ChevronRight className="s40-chevron h-4 w-4 shrink-0 opacity-60" />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleScreenTap('exam')}
-                  style={{ animationDelay: '110ms' }}
-                  className="s40-list-row s40-row-enter flex min-h-[58px] w-full items-center justify-between gap-3 px-4 py-2.5 text-left"
-                >
-                  <div className="flex min-w-0 items-center gap-3">
-                    <span className="s40-row-icon-well flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--s40-border)] bg-[var(--s40-surface)] text-amber-600 dark:text-amber-400">
-                      <ClipboardCheck className="h-4 w-4" />
-                    </span>
-                    <div className="min-w-0">
-                      <div className="truncate text-sm font-semibold">100-Marks Model Tests</div>
-                      <div className="s40-row-muted truncate text-xs text-[var(--s40-muted)]">
-                        {modelTestSummary.completed}/{modelTestSummary.totalTests} tests completed
-                      </div>
-                    </div>
-                  </div>
-                  <ChevronRight className="s40-chevron h-4 w-4 shrink-0 opacity-60" />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleScreenTap('menu')}
-                  style={{ animationDelay: '160ms' }}
-                  className="s40-list-row s40-row-enter flex min-h-[58px] w-full items-center justify-between gap-3 px-4 py-2.5 text-left"
-                >
-                  <div className="flex min-w-0 items-center gap-3">
-                    <span className="s40-row-icon-well flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--s40-border)] bg-[var(--s40-surface)] text-[var(--s40-blue)] dark:text-blue-400">
-                      <Grid3x3 className="h-4 w-4" />
-                    </span>
-                    <div className="min-w-0">
-                      <div className="truncate text-sm font-semibold">Open 3x3 Main Menu</div>
-                      <div className="s40-row-muted truncate text-xs text-[var(--s40-muted)]">
-                        Classic Nokia 2700 icon grid
-                      </div>
-                    </div>
-                  </div>
-                  <ChevronRight className="s40-chevron h-4 w-4 shrink-0 opacity-60" />
-                </button>
-              </div>
-            </div>
-
-            {/* Right Column: S40 Subject & Tools Directory */}
-            <div className="space-y-3 lg:col-span-7">
-              <div className="s40-card overflow-hidden rounded-xl">
-                <div className="flex items-center justify-between border-b border-[var(--s40-border)] bg-[var(--s40-surface)] px-4 py-2.5 text-xs font-bold text-[var(--s40-muted)]">
-                  <span>Subjects &amp; Study Modules</span>
-                  <span className="tabular-nums text-[var(--s40-ink)]">{menuGridItems.length} apps</span>
-                </div>
-                <div className="divide-y divide-[var(--s40-border)]">
-                  {menuGridItems.map((item, idx) => {
-                    const Icon = item.icon;
-                    const rowProgress =
-                      item.id === 'english'
-                        ? englishStats.completion
-                        : item.id === 'bangla'
-                          ? banglaStats.completion
-                          : item.id === 'math'
-                            ? mathStats.completion
-                            : item.id === 'mental'
-                              ? mentalStats.completion
-                              : item.id === 'progress'
-                                ? overallPercent
-                                : item.id === 'exam' && modelTestSummary.totalTests > 0
-                                  ? Math.round(
-                                      (modelTestSummary.completed / modelTestSummary.totalTests) *
-                                        100
-                                    )
-                                  : undefined;
-
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={item.onClick}
-                        style={{ animationDelay: `${idx * 28}ms` }}
-                        className="s40-list-row s40-row-enter flex min-h-[60px] w-full items-center justify-between gap-3 px-4 py-2.5 text-left"
-                      >
-                        <div className="flex min-w-0 flex-1 items-center gap-3">
-                          <span className="w-4 shrink-0 text-center text-xs font-bold tabular-nums opacity-60">
-                            {item.key}
-                          </span>
-                          <span
-                            style={{
-                              background: `linear-gradient(155deg, ${item.tint}ee 0%, ${item.tint} 65%, #091326bb 100%)`,
-                            }}
-                            className="s40-app-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-white"
-                          >
-                            <Icon className="relative z-10 h-4.5 w-4.5" />
-                          </span>
-                          <div className="min-w-0 flex-1">
-                            <div className="truncate text-sm font-semibold">{item.label}</div>
-                            <div className="s40-row-muted truncate text-xs text-[var(--s40-muted)]">
-                              {item.sub}
-                            </div>
-                            {typeof rowProgress === 'number' && (
-                              <div className="mt-1.5 h-1.5 w-full max-w-[200px] overflow-hidden rounded-full bg-slate-200/80 dark:bg-slate-800">
-                                <div
-                                  className="h-full rounded-full bg-[var(--s40-blue)] transition-[width] duration-500 dark:bg-blue-400"
-                                  style={{ width: `${rowProgress}%` }}
-                                />
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                        <ChevronRight className="s40-chevron h-4 w-4 shrink-0 opacity-60" />
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
             </div>
           </div>
         ) : subjectContent ? (
@@ -1736,29 +1458,25 @@ export const Nokia2700Workspace: React.FC<Nokia2700WorkspaceProps> = ({
               )}
             </button>
 
-            {/* Center D-Pad Select / Standby */}
+            {/* Center D-Pad Select / Menu */}
             <div className="flex items-center justify-center">
               <button
                 type="button"
                 onClick={() => {
-                  if (activeScreen === 'home') {
-                    handleScreenTap('menu');
-                  } else if (activeScreen === 'menu') {
+                  if (activeScreen === 'menu') {
                     focusedMenuItem.onClick();
                   } else {
-                    handleScreenTap('home');
+                    handleScreenTap('menu');
                   }
                 }}
                 className="s40-dpad-ok inline-flex min-h-[42px] min-w-[100px] items-center justify-center gap-1.5 rounded-full px-4 text-xs font-bold"
               >
-                {activeScreen === 'home' ? (
-                  <span>Menu</span>
-                ) : activeScreen === 'menu' ? (
+                {activeScreen === 'menu' ? (
                   <span>Open</span>
                 ) : (
                   <>
-                    <Home className="h-3.5 w-3.5" />
-                    <span>Standby</span>
+                    <Grid3x3 className="h-3.5 w-3.5" />
+                    <span>Menu</span>
                   </>
                 )}
               </button>
@@ -1770,7 +1488,7 @@ export const Nokia2700Workspace: React.FC<Nokia2700WorkspaceProps> = ({
               onClick={handleSoftkeyBack}
               className="flex min-h-[44px] items-center justify-end gap-1.5 rounded px-2 text-xs font-bold text-[var(--s40-ink)] hover:bg-black/5 dark:hover:bg-white/10"
             >
-              {activeScreen === 'home' ? (
+              {activeScreen === 'menu' ? (
                 <>
                   {isDarkActive ? (
                     <Sun className="h-4 w-4 text-amber-500" />

@@ -145,7 +145,7 @@ export default function App() {
   });
   const [auraScreen, setAuraScreen] = useState<AuraScreen>('home');
   const [lumiaScreen, setLumiaScreen] = useState<LumiaScreen>('home');
-  const [nokiaScreen, setNokiaScreen] = useState<NokiaScreen>('home');
+  const [nokiaScreen, setNokiaScreen] = useState<NokiaScreen>('menu');
   const [ps5Screen, setPs5Screen] = useState<PS5Screen>('hub');
   const [ps5Subject, setPs5Subject] = useState<StudioSubject | null>(null);
   const [studioFolderBySubject, setStudioFolderBySubject] = useState<
@@ -519,9 +519,7 @@ export default function App() {
           } else {
             setNokiaScreen('menu');
           }
-        } else if (nokiaScreen === 'menu') {
-          setNokiaScreen('home');
-        } else if (nokiaScreen !== 'home') {
+        } else if (nokiaScreen !== 'menu') {
           setNokiaScreen('menu');
         }
         return;
@@ -884,7 +882,7 @@ export default function App() {
     (next: NokiaScreen) => {
       tryAutoFullscreen();
       setStudioActiveViewer(null);
-      if (next !== nokiaScreen && next !== 'home') {
+      if (next !== nokiaScreen && next !== 'menu') {
         window.history.pushState({ nokiaScreen: next }, '');
       }
       setNokiaScreen(next);
@@ -958,7 +956,7 @@ export default function App() {
     setSelectedModelTestNumber(null);
     setAuraScreen('home');
     setLumiaScreen('home');
-    setNokiaScreen('home');
+    setNokiaScreen('menu');
     setPs5Screen('hub');
     setPs5Subject(null);
     setUiMode(nextMode);
