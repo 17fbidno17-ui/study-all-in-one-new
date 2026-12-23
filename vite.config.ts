@@ -56,7 +56,7 @@ export default defineConfig(() => {
         workbox: {
           maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
-          globIgnores: ['**/*.zip', '**/Screenshot_*', '**/IMG_*', '**/WhatsApp_Image_*', '**/download.html', '**/google-services*.json'],
+          globIgnores: ['**/*.zip', '**/Screenshot_*', '**/IMG_*', '**/WhatsApp_Image_*', '**/download.html', '**/google-services*.json', '**/android-adaptive-foreground*.png'],
           navigateFallbackDenylist: [/\.zip$/, /^\/assets\/aistudio\//, /\/download\.html/, /\/__\//],
           runtimeCaching: [
             {

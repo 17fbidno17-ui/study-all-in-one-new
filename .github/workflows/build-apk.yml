@@ -32,7 +32,7 @@ jobs:
         run: |
           npm install --legacy-peer-deps
           npm run build
-          rm -f dist/*.zip dist/download.html dist/assets/aistudio/google-services*.json dist/assets/aistudio/WhatsApp_Image_*
+          rm -f dist/*.zip dist/download.html dist/android-adaptive-foreground*.png dist/assets/aistudio/google-services*.json dist/assets/aistudio/WhatsApp_Image_*
 
       - name: Create Capacitor Android project and configure universal device support
         run: |
@@ -41,14 +41,32 @@ jobs:
           python3 - << 'EOF'
           import os, re, shutil
 
-          # Copy app icons into all Android mipmap densities
+          # Copy app icons into all Android mipmap densities using safe-zone adaptive padding for masks
           res = "android/app/src/main/res"
           for root, _, files in os.walk(res):
+              hi = "xxxhdpi" in root or "xxhdpi" in root
               for f in files:
-                  if f in ("ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"):
-                      src = "public/pwa-512x512.png" if "xxxhdpi" in root or "xxhdpi" in root else "public/pwa-192x192.png"
+                  if f in ("ic_launcher_foreground.png", "ic_launcher_round.png"):
+                      src = "public/android-adaptive-foreground.png" if hi else "public/android-adaptive-foreground-192.png"
                       if os.path.exists(src):
                           shutil.copyfile(src, os.path.join(root, f))
+                  elif f == "ic_launcher.png":
+                      src = "public/pwa-512x512.png" if hi else "public/pwa-192x192.png"
+                      if os.path.exists(src):
+                          shutil.copyfile(src, os.path.join(root, f))
+
+          # Match Android adaptive icon background color to obsidian midnight navy (no white edge flash)
+          ic_bg_path = os.path.join(res, "values", "ic_launcher_background.xml")
+          if os.path.exists(ic_bg_path):
+              with open(ic_bg_path, "r", encoding="utf-8") as f:
+                  ic_bg = f.read()
+              ic_bg = re.sub(
+                  r'(<color\s+name="ic_launcher_background">)[^<]+(</color>)',
+                  r'\1#000214\2',
+                  ic_bg,
+              )
+              with open(ic_bg_path, "w", encoding="utf-8") as f:
+                  f.write(ic_bg)
 
           # Patch AndroidManifest.xml for all screen sizes, orientations, tablets, foldables & Chromebooks
           manifest_path = "android/app/src/main/AndroidManifest.xml"
