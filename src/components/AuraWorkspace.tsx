@@ -970,7 +970,12 @@ export const AuraWorkspace: React.FC<AuraWorkspaceProps> = ({
                   onClick={() => handleScreenTap('home')}
                   className="flex w-full items-center gap-3 rounded-2xl px-1 py-1 text-left transition-transform hover:scale-[1.01]"
                 >
-                  <span className="aura-orb h-9 w-9 shrink-0 rounded-full" aria-hidden="true" />
+                  <img
+                    src="/logo.png"
+                    alt="Study All in 1 logo"
+                    referrerPolicy="no-referrer"
+                    className="h-9 w-9 shrink-0 rounded-full object-cover shadow-sm ring-1 ring-white/40 dark:ring-white/15"
+                  />
                   <span className="text-[17px] font-bold tracking-tight text-[#1e1d26] dark:text-white whitespace-nowrap truncate">
                     Study All in 1
                   </span>

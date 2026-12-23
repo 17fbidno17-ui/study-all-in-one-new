@@ -174,9 +174,15 @@ export const StudioShell: React.FC<StudioShellProps> = ({
             <button
               type="button"
               onClick={() => onSelectTab('english')}
-              className="font-display mt-1 text-left text-xl font-bold tracking-tight text-slate-900 dark:text-white"
+              className="font-display mt-1.5 flex items-center gap-2.5 text-left text-xl font-bold tracking-tight text-slate-900 dark:text-white"
             >
-              Study All in 1
+              <img
+                src="/logo.png"
+                alt="Study All in 1 logo"
+                referrerPolicy="no-referrer"
+                className="h-8 w-8 shrink-0 rounded-lg object-cover shadow-xs ring-1 ring-slate-900/5 dark:ring-white/10"
+              />
+              <span>Study All in 1</span>
             </button>
 
             {/* Overall Progress Bar */}
@@ -298,9 +304,15 @@ export const StudioShell: React.FC<StudioShellProps> = ({
               <button
                 type="button"
                 onClick={() => onSelectTab('english')}
-                className="font-display text-base font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap shrink-0"
+                className="font-display flex items-center gap-2 text-base font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap shrink-0"
               >
-                Study All in 1
+                <img
+                  src="/logo.png"
+                  alt="Study All in 1 logo"
+                  referrerPolicy="no-referrer"
+                  className="h-7 w-7 shrink-0 rounded-lg object-cover shadow-xs ring-1 ring-slate-900/5 dark:ring-white/10"
+                />
+                <span>Study All in 1</span>
               </button>
 
               <div className="flex items-center gap-1.5 shrink-0">

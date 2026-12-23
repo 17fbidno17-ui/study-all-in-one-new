@@ -37,6 +37,17 @@ export const LoginPage: React.FC<LoginPageProps> = ({ cloudState, onClose }) => 
           void submit(mode);
         }}
       >
+        <div className="mb-1 flex items-center gap-3">
+          <img
+            src="/logo.png"
+            alt="Study All in 1 logo"
+            referrerPolicy="no-referrer"
+            className="h-12 w-12 shrink-0 rounded-2xl object-cover shadow-md ring-1 ring-slate-900/5 dark:ring-white/10"
+          />
+          <span className="font-display text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100">
+            Study All in 1
+          </span>
+        </div>
         <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">
           {mode === 'signup' ? 'Create account' : 'Log in'}
         </h1>

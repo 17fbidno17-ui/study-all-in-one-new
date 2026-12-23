@@ -1353,9 +1353,15 @@ export default function App() {
                 setSelectedModelTestNumber(null);
                 setP2aSubjectId(null);
               }}
-              className="font-display text-lg font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap shrink-0"
+              className="flex items-center gap-2.5 font-display text-lg font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap shrink-0"
             >
-              Study All in 1
+              <img
+                src="/logo.png"
+                alt="Study All in 1 logo"
+                referrerPolicy="no-referrer"
+                className="h-8 w-8 shrink-0 rounded-lg object-cover shadow-xs ring-1 ring-slate-900/5 dark:ring-white/10"
+              />
+              <span>Study All in 1</span>
             </button>
 
             {/* Zone 2: Clean single-line text links (3 Base Sections + Exam + Progress + Developer) */}

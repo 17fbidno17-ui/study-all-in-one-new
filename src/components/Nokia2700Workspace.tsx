@@ -1147,7 +1147,16 @@ export const Nokia2700Workspace: React.FC<Nokia2700WorkspaceProps> = ({
                 </span>
               </div>
 
-              <span className="hidden text-[var(--s40-muted)] sm:inline">Study All in 1</span>
+              <span className="hidden items-center gap-1.5 text-[var(--s40-muted)] sm:inline-flex">
+                <img
+                  src="/logo.png"
+                  alt=""
+                  aria-hidden="true"
+                  referrerPolicy="no-referrer"
+                  className="h-4 w-4 shrink-0 rounded-[4px] object-cover"
+                />
+                <span>Study All in 1</span>
+              </span>
 
               <div className="flex items-center gap-2.5 tabular-nums">
                 <span>

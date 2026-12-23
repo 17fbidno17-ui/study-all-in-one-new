@@ -14,7 +14,8 @@ export default defineConfig(() => {
         registerType: 'autoUpdate',
         includeAssets: [
           'apple-touch-icon.png',
-          'icon.svg',
+          'favicon-32x32.png',
+          'logo.png',
           'assets/aistudio/preposition_34c1530b.html',
           'assets/aistudio/_simple_complex_compound_sentence_quiz_13701a3c.html',
           'assets/aistudio/sandhi_quiz.html',
