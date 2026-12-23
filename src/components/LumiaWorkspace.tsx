@@ -1665,7 +1665,7 @@ export const LumiaWorkspace: React.FC<LumiaWorkspaceProps> = ({
                   type="button"
                   onClick={() => handleScreenTap('developer')}
                   style={{ backgroundColor: TILE_COLORS.developer, animationDelay: '390ms' }}
-                  aria-label="Settings and developer options"
+                  aria-label="Settings and developer"
                   className="lumia-tile lumia-stagger group flex min-h-[70px] flex-col items-start justify-between p-2.5 text-left text-white md:min-h-[88px] md:p-3.5"
                 >
                   <img
@@ -1925,7 +1925,7 @@ export const LumiaWorkspace: React.FC<LumiaWorkspaceProps> = ({
             <button
               type="button"
               onClick={() => handleScreenTap('developer')}
-              aria-label="Settings and developer options"
+              aria-label="Settings and developer"
               className="flex flex-col items-center gap-1 text-[var(--lumia-ink)]"
             >
               <span

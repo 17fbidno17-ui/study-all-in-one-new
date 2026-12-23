@@ -278,7 +278,7 @@ export const StudioShell: React.FC<StudioShellProps> = ({
               <button
                 type="button"
                 onClick={() => onSelectTab('developer')}
-                title="Switch UI in Developer Options"
+                title="Switch UI in Developer"
                 className="studio-surface flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-semibold text-[#047857] transition-colors hover:border-[#047857] dark:text-[#34d399] dark:hover:border-[#34d399]"
               >
                 <SlidersHorizontal className="h-3.5 w-3.5" />

@@ -1296,7 +1296,7 @@ export const PS5Workspace: React.FC<PS5WorkspaceProps> = ({
             onChangeScreen(activeScreen === 'developer' ? 'hub' : 'developer')
           }
           aria-label="Developer & UI Switcher"
-          title="Developer Options & Switch UI"
+          title="Developer & Switch UI"
           className={`fixed bottom-5 right-5 z-40 flex h-12 w-12 items-center justify-center rounded-full shadow-xl transition-transform hover:scale-110 active:scale-95 pb-safe ${
             activeScreen === 'developer'
               ? 'bg-[#0070d1] text-white ring-2 ring-white/80 dark:bg-[#00a2ff]'

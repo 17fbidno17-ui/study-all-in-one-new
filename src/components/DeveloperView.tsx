@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
   AlertCircle,
-  BookOpen,
   CheckCircle2,
   Cloud,
   Database,
@@ -168,7 +167,7 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
               </div>
               <div className="pb-1">
                 <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                  Developer Options
+                  Developer
                 </p>
                 <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl dark:text-slate-100">
                   Shahariar Hasan Shaon
@@ -453,25 +452,6 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
 
       {/* Grouped Settings Rows */}
       <div className="mt-5 overflow-hidden rounded-2xl border border-slate-200/80 bg-white divide-y divide-slate-100 dark:border-[#262a34] dark:bg-[#1b1e24] dark:divide-[#262a34]">
-        <div className="flex items-center justify-between gap-4 px-5 py-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0099FF]/10 text-[#0099FF] dark:bg-[#38BDF8]/15 dark:text-[#38BDF8]">
-              <BookOpen className="h-4 w-4" />
-            </div>
-            <div>
-              <div className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                Subjects &amp; Quizzes
-              </div>
-              <div className="text-xs text-slate-500 dark:text-slate-400">
-                English, Bangla, Math, Mental Ability &amp; P2A Last Minute Suggestion
-              </div>
-            </div>
-          </div>
-          <div className="text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-100 shrink-0">
-            {totalQuestions} Qs
-          </div>
-        </div>
-
         <div className="flex items-center justify-between gap-4 px-5 py-4">
           <div className="flex items-center gap-3">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0099FF]/10 text-[#0099FF] dark:bg-[#38BDF8]/15 dark:text-[#38BDF8]">
