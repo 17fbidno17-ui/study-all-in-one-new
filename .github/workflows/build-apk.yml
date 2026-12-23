@@ -244,7 +244,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           (cd dist && zip -qr ../web.zip . -x '.*' '*/.*' '*.map')
-          echo '{"version": ${{ github.run_number }}}' > version.json
+          CHECKSUM=$(sha256sum web.zip | awk '{print $1}')
+          test -n "$CHECKSUM"
+          printf '{"version": %s, "checksum": "%s"}\n' "${{ github.run_number }}" "$CHECKSUM" > version.json
           gh release create "web-${{ github.run_number }}" web.zip version.json Study-All-in-1-Universal.apk \
             --title "Update ${{ github.run_number }}" --notes "Automatic build" --latest
 
