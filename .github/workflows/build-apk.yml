@@ -170,3 +170,15 @@ jobs:
           echo '{"version": ${{ github.run_number }}}' > version.json
           gh release create "web-${{ github.run_number }}" web.zip version.json Study-All-in-1-Universal.apk \
             --title "Update ${{ github.run_number }}" --notes "Automatic build" --latest
+
+      - name: Publish direct download files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir site
+          cp web.zip version.json site/
+          cd site
+          git init -b updates
+          git add .
+          git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Update"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" updates
