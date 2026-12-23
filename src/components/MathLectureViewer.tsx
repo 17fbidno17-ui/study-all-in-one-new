@@ -17,11 +17,12 @@ import {
   MathBookBlock,
   MathBookChapterSection,
 } from '../data/mathLecture';
+import { MATH_SIMPLE_EQUATION_LECTURE } from '../data/simpleEquationLecture';
 import { MathText } from './MathText';
 import { tryAutoFullscreen } from './QuizViewer';
 
 interface MathLectureViewerProps {
-  variant: 'math' | 'bank-math' | 'logarithm';
+  variant: 'math' | 'bank-math' | 'logarithm' | 'simple-equation';
   onBack: () => void;
   onStartQuiz: () => void;
   isDarkActive?: boolean;
@@ -112,7 +113,7 @@ const MathBookBlockRenderer: React.FC<{ block: MathBookBlock }> = ({ block }) =>
 
   if (block.type === 'introDiagram') {
     return (
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-[1fr_240px] md:items-start">
+      <div className="flex flex-col gap-4">
         <div className="space-y-1.5">
           <h3 className="text-sm font-bold text-slate-950 sm:text-base dark:text-white">
             {block.heading}
@@ -206,34 +207,23 @@ const MathBookBlockRenderer: React.FC<{ block: MathBookBlock }> = ({ block }) =>
   if (block.type === 'twoColTable') {
     return (
       <div className="space-y-2">
-        <div className="inline-block rounded border border-slate-800 bg-[#f8fafc] px-3 py-1 text-xs font-bold text-slate-900 sm:text-sm dark:border-slate-500 dark:bg-[#111318] dark:text-slate-100">
+        <div className="rounded-lg border border-slate-800 bg-[#f8fafc] px-3 py-1.5 text-xs font-bold text-slate-900 sm:text-sm dark:border-slate-500 dark:bg-[#111318] dark:text-slate-100">
           {block.title}
         </div>
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[380px] border-collapse text-left text-xs sm:text-sm">
-            <thead>
-              <tr className="bg-slate-100 dark:bg-[#111318]">
-                <th className="w-[38%] border border-slate-400 px-3 py-2 font-bold text-slate-950 dark:border-[#2e3440] dark:text-white">
-                  {block.headers[0]}
-                </th>
-                <th className="border border-slate-400 px-3 py-2 font-bold text-slate-950 dark:border-[#2e3440] dark:text-white">
-                  {block.headers[1]}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {block.rows.map(([formula, desc], rIdx) => (
-                <tr key={rIdx} className="bg-white dark:bg-[#1b1e24]">
-                  <td className="border border-slate-400 px-3 py-2.5 font-semibold text-slate-950 align-middle dark:border-[#2e3440] dark:text-slate-100">
-                    <MathText text={formula} />
-                  </td>
-                  <td className="border border-slate-400 px-3 py-2.5 leading-relaxed text-slate-800 align-middle dark:border-[#2e3440] dark:text-slate-200">
-                    <MathText text={desc} />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="flex flex-col divide-y divide-slate-300 overflow-hidden rounded-lg border border-slate-400 bg-white dark:divide-[#2e3440] dark:border-[#2e3440] dark:bg-[#1b1e24]">
+          {block.rows.map(([formula, desc], rIdx) => (
+            <div key={rIdx} className="flex flex-col gap-1.5 px-3.5 py-3">
+              <div className="text-xs font-bold text-slate-950 break-words sm:text-sm dark:text-white">
+                <span className="mr-1.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                  {block.headers[0]}:
+                </span>
+                <MathText text={formula} />
+              </div>
+              <div className="text-xs leading-relaxed text-slate-800 break-words sm:text-sm dark:text-slate-200">
+                <MathText text={desc} />
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     );
@@ -254,11 +244,11 @@ const MathBookBlockRenderer: React.FC<{ block: MathBookBlock }> = ({ block }) =>
           <div className="border-b border-slate-800 bg-slate-100 px-3 py-2 text-center text-xs font-bold text-slate-950 sm:text-sm dark:border-slate-500 dark:bg-[#111318] dark:text-white">
             {block.tableTitle}
           </div>
-          <div className="grid grid-cols-2 divide-x divide-y divide-slate-300 bg-white sm:grid-cols-3 md:grid-cols-6 dark:divide-[#2e3440] dark:bg-[#1b1e24]">
+          <div className="flex flex-col divide-y divide-slate-300 bg-white dark:divide-[#2e3440] dark:bg-[#1b1e24]">
             {block.columns.map((col, cIdx) => (
-              <div key={cIdx} className="space-y-1 px-3 py-2.5 text-xs sm:text-sm font-medium text-slate-900 dark:text-slate-100">
+              <div key={cIdx} className="flex flex-col gap-1 px-4 py-2.5 text-sm font-medium text-slate-900 dark:text-slate-100">
                 {col.map((entry, eIdx) => (
-                  <div key={eIdx}>
+                  <div key={eIdx} className="leading-relaxed">
                     <MathText text={entry} />
                   </div>
                 ))}
@@ -279,9 +269,9 @@ const MathBookBlockRenderer: React.FC<{ block: MathBookBlock }> = ({ block }) =>
         <div className="font-bold text-slate-950 dark:text-white">
           <MathText text={block.title} />
         </div>
-        <div className="mt-1.5 space-y-1">
+        <div className="mt-1.5 space-y-1.5">
           {block.lines.map((line, idx) => (
-            <p key={idx}>
+            <p key={idx} className="whitespace-pre-line leading-relaxed">
               <MathText text={line} />
             </p>
           ))}
@@ -305,7 +295,7 @@ const MathBookBlockRenderer: React.FC<{ block: MathBookBlock }> = ({ block }) =>
               <span className="mt-0.5 shrink-0 font-bold text-[#0077CC] dark:text-[#38BDF8]">
                 ➢
               </span>
-              <span className="min-w-0 flex-1">
+              <span className="min-w-0 flex-1 whitespace-pre-line leading-relaxed">
                 <MathText text={item} />
               </span>
             </div>
@@ -325,15 +315,15 @@ const MathBookBlockRenderer: React.FC<{ block: MathBookBlock }> = ({ block }) =>
           [{block.source}]
         </div>
       )}
-      <div className="mt-2.5 space-y-1.5 text-xs leading-relaxed text-slate-800 sm:text-sm dark:text-slate-200">
+      <div className="mt-3 space-y-2 text-xs leading-relaxed text-slate-800 sm:text-sm dark:text-slate-200">
         {block.lines.map((line, lIdx) => (
-          <div key={lIdx}>
+          <div key={lIdx} className="whitespace-pre-line leading-relaxed">
             <MathText text={line} />
           </div>
         ))}
       </div>
       {block.noteBox && (
-        <div className="mt-3 rounded-lg border border-slate-700/80 bg-white px-3.5 py-2.5 text-xs leading-relaxed text-slate-800 dark:border-slate-500 dark:bg-[#1b1e24] dark:text-slate-200">
+        <div className="mt-3 rounded-lg border border-slate-700/80 bg-white px-3.5 py-2.5 text-xs leading-relaxed text-slate-800 whitespace-pre-line dark:border-slate-500 dark:bg-[#1b1e24] dark:text-slate-200">
           <span className="mr-1.5 font-bold text-slate-950 dark:text-white">
             {block.noteBox.title}
           </span>
@@ -352,13 +342,16 @@ export const MathLectureViewer: React.FC<MathLectureViewerProps> = ({
   onToggleTheme,
 }) => {
   const isLogarithm = variant === 'logarithm';
-  const isBangla = variant === 'math' || isLogarithm;
+  const isSimpleEquation = variant === 'simple-equation';
+  const isBangla = variant === 'math' || isLogarithm || isSimpleEquation;
   const sections: MathBookChapterSection[] =
     variant === 'math'
       ? MATH_EXPONENT_LECTURE
       : isLogarithm
         ? MATH_LOGARITHM_LECTURE
-        : BANK_MATH_EXPONENT_LECTURE;
+        : isSimpleEquation
+          ? MATH_SIMPLE_EQUATION_LECTURE
+          : BANK_MATH_EXPONENT_LECTURE;
 
   const [activeSectionId, setActiveSectionId] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -488,16 +481,20 @@ export const MathLectureViewer: React.FC<MathLectureViewerProps> = ({
           <div className="text-sm font-bold text-slate-900 truncate dark:text-slate-100">
             {isLogarithm
               ? 'লগারিদম (Logarithm) · সমন্বিত লেকচার'
-              : isBangla
-                ? 'সূচক (Exponent) · সমন্বিত লেকচার'
-                : 'Bank Math · Exponent Lecture'}
+              : isSimpleEquation
+                ? 'সরল সমীকরণ (Simple Equations) · লেকচার'
+                : isBangla
+                  ? 'সূচক (Exponent) · সমন্বিত লেকচার'
+                  : 'Bank Math · Exponent Lecture'}
           </div>
           <div className="text-[11px] text-slate-500 truncate dark:text-slate-400">
             {isLogarithm
               ? "Khairul's Basic Math & Preceptors' Digest (Combined)"
-              : isBangla
-                ? "Khairul's Basic Math & BCS Preliminary Analysis (Combined)"
-                : 'Eminent 7 in 1 Bank Job Solution · Working Tools'}
+              : isSimpleEquation
+                ? "Khairul's Basic Math · পৃষ্ঠা ৬১৬–৬৩৯ (Practice ও লিখিতসহ)"
+                : isBangla
+                  ? "Khairul's Basic Math & BCS Preliminary Analysis (Combined)"
+                  : 'Eminent 7 in 1 Bank Job Solution · Working Tools'}
           </div>
         </div>
 
@@ -524,8 +521,8 @@ export const MathLectureViewer: React.FC<MathLectureViewerProps> = ({
       </header>
 
       {/* Book-Style Lecture Body */}
-      <div className="flex-1 overflow-y-auto px-3 py-4 sm:px-6">
-        <div className="mx-auto max-w-4xl space-y-4 pb-8">
+      <div className="flex-1 overflow-y-auto overflow-x-hidden px-3 py-4 sm:px-6">
+        <div className="mx-auto flex w-full max-w-4xl flex-col gap-4 pb-8">
           {/* Search Bar */}
           <div className="relative">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -553,10 +550,10 @@ export const MathLectureViewer: React.FC<MathLectureViewerProps> = ({
             )}
           </div>
 
-          {/* Section Tabs */}
+          {/* Section List (Top to Bottom) */}
           {sections.length > 1 && (
             <div
-              className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-slate-200/80 bg-white p-1.5 dark:border-[#262a34] dark:bg-[#1b1e24]"
+              className="flex flex-col gap-1 rounded-2xl border border-slate-200/80 bg-white p-1.5 dark:border-[#262a34] dark:bg-[#1b1e24]"
               role="tablist"
               aria-label="Book sections"
             >
@@ -565,13 +562,13 @@ export const MathLectureViewer: React.FC<MathLectureViewerProps> = ({
                 role="tab"
                 aria-selected={activeSectionId === 'all'}
                 onClick={() => setActiveSectionId('all')}
-                className={`min-h-[38px] rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+                className={`min-h-[40px] w-full rounded-xl px-3 py-2 text-left text-xs font-semibold transition-colors sm:text-sm ${
                   activeSectionId === 'all'
                     ? 'bg-[#0099FF] text-white'
-                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
+                    : 'text-slate-700 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-[#262a34] dark:hover:text-slate-100'
                 }`}
               >
-                {isBangla ? 'সব অংশ' : 'All'}
+                {isBangla ? 'সব অংশ (All Sections)' : 'All Sections'}
               </button>
               {sections.map((sec) => (
                 <button
@@ -580,10 +577,10 @@ export const MathLectureViewer: React.FC<MathLectureViewerProps> = ({
                   role="tab"
                   aria-selected={activeSectionId === sec.id}
                   onClick={() => setActiveSectionId(sec.id)}
-                  className={`min-h-[38px] rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+                  className={`min-h-[40px] w-full rounded-xl px-3 py-2 text-left text-xs font-semibold transition-colors sm:text-sm ${
                     activeSectionId === sec.id
                       ? 'bg-[#0099FF] text-white'
-                      : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
+                      : 'text-slate-700 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-[#262a34] dark:hover:text-slate-100'
                   }`}
                 >
                   {sec.label}
@@ -605,17 +602,19 @@ export const MathLectureViewer: React.FC<MathLectureViewerProps> = ({
                 className="overflow-hidden rounded-2xl border border-slate-300/90 bg-white shadow-xs dark:border-[#262a34] dark:bg-[#1b1e24]"
               >
                 {/* Book Page Running Header */}
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 bg-slate-50 px-5 py-2.5 text-xs font-semibold text-slate-600 dark:border-[#262a34] dark:bg-[#151820] dark:text-slate-400">
+                <div className="flex flex-col gap-1 border-b border-slate-200/80 bg-slate-50 px-5 py-2.5 text-xs font-semibold text-slate-600 dark:border-[#262a34] dark:bg-[#151820] dark:text-slate-400">
                   <span className="inline-flex items-center gap-1.5">
-                    <BookOpen className="h-3.5 w-3.5 text-[#0099FF] dark:text-[#38BDF8]" />
+                    <BookOpen className="h-3.5 w-3.5 shrink-0 text-[#0099FF] dark:text-[#38BDF8]" />
                     <span>{section.sourceBook}</span>
                   </span>
                   <span>
                     {isLogarithm
                       ? 'লগারিদম (Logarithm)'
-                      : isBangla
-                        ? 'সূচক (Exponent)'
-                        : 'Exponent'}
+                      : isSimpleEquation
+                        ? 'সরল সমীকরণ (Simple Equations)'
+                        : isBangla
+                          ? 'সূচক (Exponent)'
+                          : 'Exponent'}
                   </span>
                 </div>
 

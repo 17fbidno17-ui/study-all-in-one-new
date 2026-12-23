@@ -27,6 +27,7 @@ export type MathTopicId =
   | 'math-exponent'
   | 'bank-math-exponent'
   | 'math-logarithm'
+  | 'math-simple-equation'
   | null;
 export type MathSubView =
   | 'overview'
@@ -41,7 +42,11 @@ export type MathSubView =
   | 'log-lecture'
   | 'log-study'
   | 'log-core'
-  | 'log-quiz';
+  | 'log-quiz'
+  | 'se-lecture'
+  | 'se-study'
+  | 'se-core'
+  | 'se-quiz';
 
 interface MathSectionProps {
   part: MathPart;
@@ -76,27 +81,36 @@ export const MathSection: React.FC<MathSectionProps> = ({
   const logMeta = MATH_MODULES[1];
   const logStats = statsByQuiz['math-logarithm'];
 
+  const seMeta = MATH_MODULES[2];
+  const seStats = statsByQuiz['math-simple-equation'];
+
   const bankMeta = BANK_MATH_MODULES[0];
   const bankStats = statsByQuiz['bank-math-exponent'];
 
   const isMathPart = part === 'math';
   const isLogTopic = topic === 'math-logarithm';
+  const isSeTopic = topic === 'math-simple-equation';
   const activeMeta =
     topic === 'bank-math-exponent' || part === 'bank-math'
       ? bankMeta
       : isLogTopic
         ? logMeta
-        : mathMeta;
+        : isSeTopic
+          ? seMeta
+          : mathMeta;
   const activeStats =
     topic === 'bank-math-exponent' || part === 'bank-math'
       ? bankStats
       : isLogTopic
         ? logStats
-        : mathStats;
+        : isSeTopic
+          ? seStats
+          : mathStats;
   const partTitle = isMathPart ? 'Math (সাধারণ গণিত)' : 'Bank Math';
 
-  const generalTotalQ = mathMeta.totalQuestions + logMeta.totalQuestions;
-  const generalAnswered = mathStats.answered + logStats.answered;
+  const generalTotalQ =
+    mathMeta.totalQuestions + logMeta.totalQuestions + seMeta.totalQuestions;
+  const generalAnswered = mathStats.answered + logStats.answered + seStats.answered;
   const generalCompletion =
     generalTotalQ > 0 ? Math.round((generalAnswered / generalTotalQ) * 100) : 0;
 
@@ -110,7 +124,9 @@ export const MathSection: React.FC<MathSectionProps> = ({
           ? 'exponent সূচক পাওয়ার ভিত্তি বর্গমূল khairul bcs'
           : m.id === 'math-logarithm'
             ? 'logarithm log লগারিদম ভিত্তি khairul preceptors digest'
-            : 'exponent bank math working tools bcs ibps bibm iba fbs eminent';
+            : m.id === 'math-simple-equation'
+              ? 'simple equation সরল সমীকরণ ভগ্নাংশ আড়গুণন লিখিত khairul'
+              : 'exponent bank math working tools bcs ibps bibm iba fbs eminent';
       return (
         m.title.toLowerCase().includes(q) ||
         m.subtitle.toLowerCase().includes(q) ||
@@ -312,16 +328,83 @@ export const MathSection: React.FC<MathSectionProps> = ({
     );
   }
 
+  if (subView === 'se-lecture') {
+    return (
+      <MathLectureViewer
+        variant="simple-equation"
+        onBack={() => onChangeSubView('overview')}
+        onStartQuiz={() => {
+          onSyncStats();
+          onChangeSubView('se-quiz');
+        }}
+        isDarkActive={isDarkActive}
+        onToggleTheme={onToggleTheme}
+      />
+    );
+  }
+
+  if (subView === 'se-study') {
+    return (
+      <McqStudyViewer
+        topic="math-simple-equation"
+        title={seMeta.title}
+        subtitle={`${seMeta.source} · ${seMeta.totalQuestions} MCQs`}
+        onBack={() => onChangeSubView('overview')}
+        onStartQuiz={() => {
+          onSyncStats();
+          onChangeSubView('se-quiz');
+        }}
+        isDarkActive={isDarkActive}
+        onToggleTheme={onToggleTheme}
+      />
+    );
+  }
+
+  if (subView === 'se-core') {
+    return (
+      <TopicCoreRulesViewer
+        topic="math-simple-equation"
+        title={seMeta.title}
+        subtitle={`${seMeta.source} · ${seMeta.totalQuestions} Qs → Core Formulas`}
+        modeLabel="Core Formulas"
+        onBack={() => onChangeSubView('overview')}
+        onStartQuiz={() => {
+          onSyncStats();
+          onChangeSubView('se-quiz');
+        }}
+        onSyncStats={onSyncStats}
+        isDarkActive={isDarkActive}
+        onToggleTheme={onToggleTheme}
+      />
+    );
+  }
+
+  if (subView === 'se-quiz') {
+    return (
+      <NativeQuizViewer
+        activeModule={seMeta}
+        topic="math-simple-equation"
+        onBack={() => onChangeSubView('overview')}
+        onSyncStats={onSyncStats}
+        isDarkActive={isDarkActive}
+        onToggleTheme={onToggleTheme}
+      />
+    );
+  }
+
   const totalMathAll = generalTotalQ + bankMeta.totalQuestions;
   const mathCoreCount = getTopicConceptSummary('math-exponent').totalConcepts;
   const bankCoreCount = getTopicConceptSummary('bank-math-exponent').totalConcepts;
   const logCoreCount = getTopicConceptSummary('math-logarithm').totalConcepts;
+  const seCoreCount = getTopicConceptSummary('math-simple-equation').totalConcepts;
   const activeCoreCount =
     activeMeta.id === 'math-exponent'
       ? mathCoreCount
       : activeMeta.id === 'math-logarithm'
         ? logCoreCount
-        : bankCoreCount;
+        : activeMeta.id === 'math-simple-equation'
+          ? seCoreCount
+          : bankCoreCount;
 
   return (
     <section className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 py-4 sm:px-6 lg:py-6">
@@ -343,7 +426,7 @@ export const MathSection: React.FC<MathSectionProps> = ({
             kind="folder"
             icon={<Folder className="h-4 w-4" />}
             title="Math (সাধারণ গণিত)"
-            subtitle={`2 topics · ${mathMeta.title} & ${logMeta.title} · ${generalTotalQ} Qs`}
+            subtitle={`3 topics · ${mathMeta.shortTitle}, ${logMeta.shortTitle} ও ${seMeta.shortTitle} · ${generalTotalQ} Qs`}
             rightLabel={`${generalTotalQ} Qs`}
             progressPercent={generalCompletion}
             onClick={() => {
@@ -422,7 +505,9 @@ export const MathSection: React.FC<MathSectionProps> = ({
                   ? '১৫টি সূত্র, পাওয়ার চার্ট ও সমাধান কৌশল'
                   : activeMeta.id === 'math-logarithm'
                     ? '৯টি মূল সূত্র, প্রয়োজনীয় শর্তাবলি ও সমাধান কৌশল'
-                    : 'Index laws, K-method, IBA & BIBM patterns'
+                    : activeMeta.id === 'math-simple-equation'
+                      ? 'আড়গুণন শর্টকাট, ভগ্নাংশের সমীকরণ, Practice ও লিখিত সমাধান'
+                      : 'Index laws, K-method, IBA & BIBM patterns'
               }
               rightLabel="Lecture"
               onClick={() =>
@@ -431,7 +516,9 @@ export const MathSection: React.FC<MathSectionProps> = ({
                     ? 'math-lecture'
                     : activeMeta.id === 'math-logarithm'
                       ? 'log-lecture'
-                      : 'bank-lecture'
+                      : activeMeta.id === 'math-simple-equation'
+                        ? 'se-lecture'
+                        : 'bank-lecture'
                 )
               }
             />
@@ -452,7 +539,9 @@ export const MathSection: React.FC<MathSectionProps> = ({
                     ? 'math-study'
                     : activeMeta.id === 'math-logarithm'
                       ? 'log-study'
-                      : 'bank-study'
+                      : activeMeta.id === 'math-simple-equation'
+                        ? 'se-study'
+                        : 'bank-study'
                 )
               }
             />
@@ -469,7 +558,9 @@ export const MathSection: React.FC<MathSectionProps> = ({
                     ? 'math-core'
                     : activeMeta.id === 'math-logarithm'
                       ? 'log-core'
-                      : 'bank-core'
+                      : activeMeta.id === 'math-simple-equation'
+                        ? 'se-core'
+                        : 'bank-core'
                 )
               }
             />
@@ -489,7 +580,9 @@ export const MathSection: React.FC<MathSectionProps> = ({
                     ? "Khairul's Basic Math & BCS MCQs"
                     : activeMeta.id === 'math-logarithm'
                       ? "Khairul's Basic Math & Preceptors' Digest MCQs"
-                      : 'Eminent Bank, Arts, FBS, BIBM & IBA MCQs'
+                      : activeMeta.id === 'math-simple-equation'
+                        ? "Khairul's Basic Math (পৃষ্ঠা ৬১৬–৬৩৯) MCQs"
+                        : 'Eminent Bank, Arts, FBS, BIBM & IBA MCQs'
               }
               rightLabel={activeStats.hasActiveBatch ? 'Resume' : 'Start Quiz'}
               highlight
@@ -500,7 +593,9 @@ export const MathSection: React.FC<MathSectionProps> = ({
                     ? 'math-quiz'
                     : activeMeta.id === 'math-logarithm'
                       ? 'log-quiz'
-                      : 'bank-quiz'
+                      : activeMeta.id === 'math-simple-equation'
+                        ? 'se-quiz'
+                        : 'bank-quiz'
                 );
               }}
             />
@@ -525,7 +620,7 @@ export const MathSection: React.FC<MathSectionProps> = ({
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={
                 isMathPart
-                  ? 'Search সূচক (Exponent), লগারিদম (Logarithm), সূত্র, খাইরুলস...'
+                  ? 'Search সূচক, লগারিদম, সরল সমীকরণ, সূত্র, খাইরুলস...'
                   : 'Search Exponent, Bank Math, Eminent 7 in 1, BIBM, IBA...'
               }
               aria-label="Search Math topics"

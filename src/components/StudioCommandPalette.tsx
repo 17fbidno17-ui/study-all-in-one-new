@@ -30,7 +30,8 @@ export type StudioActionTarget =
         | 'sandhi'
         | 'math-exponent'
         | 'bank-math-exponent'
-        | 'math-logarithm';
+        | 'math-logarithm'
+        | 'math-simple-equation';
     }
   | { kind: 'book-2012' }
   | { kind: 'p2a-subject'; subjectId: string }
@@ -102,7 +103,8 @@ export const StudioCommandPalette: React.FC<StudioCommandPaletteProps> = ({
         mod.id === 'sandhi' ||
         mod.id === 'math-exponent' ||
         mod.id === 'bank-math-exponent' ||
-        mod.id === 'math-logarithm'
+        mod.id === 'math-logarithm' ||
+        mod.id === 'math-simple-equation'
       ) {
         items.push({
           id: `${mod.id}-lecture`,

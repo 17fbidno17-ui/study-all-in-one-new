@@ -424,7 +424,8 @@ export const Nokia2700Workspace: React.FC<Nokia2700WorkspaceProps> = ({
         mod.id === 'sandhi' ||
         mod.id === 'math-exponent' ||
         mod.id === 'bank-math-exponent' ||
-        mod.id === 'math-logarithm'
+        mod.id === 'math-logarithm' ||
+        mod.id === 'math-simple-equation'
       ) {
         const lectureQuizId = mod.id;
         list.unshift({
@@ -439,9 +440,11 @@ export const Nokia2700Workspace: React.FC<Nokia2700WorkspaceProps> = ({
                   ? 'স্বর, ব্যঞ্জন ও বিসর্গ সন্ধি'
                   : mod.id === 'math-logarithm'
                     ? 'লগারিদমের সূত্র ও সমাধান'
-                    : mod.id === 'bank-math-exponent'
-                      ? 'Index laws, k-method & BIBM patterns'
-                      : 'সূচকের নিয়মাবলি ও কৌশল',
+                    : mod.id === 'math-simple-equation'
+                      ? 'সরল সমীকরণ ও লিখিত সমাধান'
+                      : mod.id === 'bank-math-exponent'
+                        ? 'Index laws, k-method & BIBM patterns'
+                        : 'সূচকের নিয়মাবলি ও কৌশল',
           meta: 'Guide',
           icon: FileText,
           onClick: () => {
@@ -698,7 +701,7 @@ export const Nokia2700Workspace: React.FC<Nokia2700WorkspaceProps> = ({
             {
               id: 'math',
               title: 'Math (সাধারণ গণিত)',
-              subtitle: 'সূচক (Exponent) & লগারিদম (Logarithm)',
+              subtitle: 'সূচক, লগারিদম ও সরল সমীকরণ',
               meta: `${stdStats.completion}%`,
               icon: Calculator,
               progressPercent: stdStats.completion,
@@ -912,6 +915,7 @@ export const Nokia2700Workspace: React.FC<Nokia2700WorkspaceProps> = ({
       if (
         mod.id === 'math-exponent' ||
         mod.id === 'math-logarithm' ||
+        mod.id === 'math-simple-equation' ||
         mod.id === 'bank-math-exponent'
       ) {
         return (
@@ -921,7 +925,9 @@ export const Nokia2700Workspace: React.FC<Nokia2700WorkspaceProps> = ({
                 ? 'math'
                 : mod.id === 'math-logarithm'
                   ? 'logarithm'
-                  : 'bank-math'
+                  : mod.id === 'math-simple-equation'
+                    ? 'simple-equation'
+                    : 'bank-math'
             }
             onBack={() => {
               onSyncStats();

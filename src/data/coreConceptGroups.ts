@@ -689,6 +689,57 @@ const CONCEPT_DEFINITIONS: CoreConceptDefinition[] = [
       '১) $\\log_{a} b \\times \\log_{b} a = 1$ এবং $\\log_{a} b \\times \\log_{b} c \\times \\log_{c} a = 1$।\n২) রুট-ভিত্তি থাকলে ($\\log_{\\sqrt{a}} b$): মানকে বর্গমূলের বর্গে সাজান ($b = (\\sqrt{b})^2$), তাতে প্রতিটি পদ থেকে গুণফল $2$ বের হয়ে আসে ($2\\times 2\\times 2 = 8$)।',
     shortcutTip: 'চক্রীয় লগ গুণফল ($a\\to b\\to c\\to a$) সাধারণ ভিত্তি হলে $1$, আর $\\sqrt{\\text{base}}$ হলে প্রতি পদে $2$ গুণ!',
   },
+  // ======================== MATH: সরল সমীকরণ (SIMPLE EQUATIONS) ========================
+  {
+    id: 'math-se-basic-eq',
+    subject: 'math',
+    chapterId: 'math-simple-equation',
+    chapterLabel: 'Math · সরল সমীকরণ',
+    formulaTitle: 'Linear Equation Solving, Cross-Multiplication & Side Change: $ax + b = cx + d$',
+    coreRule:
+      '১) চলক ($x$) একপাশে ও ধ্রুবক অন্যপাশে নিয়ে যোগ-বিয়োগ করুন ($ax - cx = d - b$)।\n২) দুটি ভগ্নাংশ সমান হলে আড়গুণন করে এক লাইনে সমাধান করুন: $\\frac{a}{b} = \\frac{c}{d} \\implies ad = bc$।\n৩) $x$-এর মান জানতে চাইলে সরাসরি Option Test করেও দ্রুত উত্তর যাচাই করা যায়।',
+    shortcutTip: 'উভয় পাশে একই সংখ্যা বা চলক সরাসরি বাদ দিন এবং ভগ্নাংশ দেখলেই আড়গুণন করুন!',
+  },
+  {
+    id: 'math-se-number-digit',
+    subject: 'math',
+    chapterId: 'math-simple-equation',
+    chapterLabel: 'Math · সরল সমীকরণ',
+    formulaTitle: 'Numbers, Consecutive Values & Two-Digit Rule: $10y + x$ vs Reversed $10x + y$',
+    coreRule:
+      '১) ক্রমিক সংখ্যা ধরুন $x, x+1, x+2$ (ক্রমিক জোড়/বিজোড় হলে $x, x+2, x+4$)।\n২) দুই অঙ্কবিশিষ্ট সংখ্যার একক স্থানীয় অঙ্ক $x$ ও দশক স্থানীয় অঙ্ক $y$ হলে সংখ্যাটি $= 10y + x$; স্থান বিনিময় করলে $= 10x + y$।\n৩) ব্যবধান সর্বদা $9$ দ্বারা বিভাজ্য: $|(10y+x) - (10x+y)| = 9|y-x|$।',
+    shortcutTip: 'দুই অঙ্কের সংখ্যার অঙ্ক বদলালে পার্থক্যকে $9$ দিয়ে ভাগ করলেই অঙ্কদ্বয়ের পার্থক্য মেলে!',
+  },
+  {
+    id: 'math-se-fraction-ratio',
+    subject: 'math',
+    chapterId: 'math-simple-equation',
+    chapterLabel: 'Math · সরল সমীকরণ',
+    formulaTitle: 'Fractional Equations, LCM Clearing & Ratio Expressions ($2x, 3x, 5x$)',
+    coreRule:
+      '১) হরগুলোর ল.সা.গু (LCM) দিয়ে উভয় পাশ গুণ করে ভগ্নাংশ তুলে ফেলুন।\n২) অনুপাত দেওয়া থাকলে $2x, 3x, 5x$ ধরে সমীকরণ সাজান। কিন্তু $2k = 3l = 4m$ থাকলে যোগফল $2+3+4$ না ধরে $k:l:m = \\frac{1}{2}:\\frac{1}{3}:\\frac{1}{4} = 6:4:3$ বের করুন।',
+    shortcutTip: 'ভগ্নাংশের যোগফল-বিয়োগফল সমীকরণে হরের জোড়া মিলিয়ে আগে লঘিষ্ঠ করে নিন!',
+  },
+  {
+    id: 'math-se-word-problems',
+    subject: 'math',
+    chapterId: 'math-simple-equation',
+    chapterLabel: 'Math · সরল সমীকরণ',
+    formulaTitle: 'Word Problems: Coins, Tickets, Attendance, Benches, Bus Fare & Rule of Allegation',
+    coreRule:
+      '১) মোট সংখ্যা $N$ ও দুই ধরন থাকলে একটি $x$, অপরটি $(N-x)$ ধরুন এবং একক সমান করুন (টাকা ও পয়সা)।\n২) দুই মূল্যের মিশ্রণে দ্রুত সমাধানের জন্য **Rule of Allegation** ব্যবহার করুন: গড় মূল্য মাঝখানে রেখে কোনাকুনি বিয়োগ করুন।\n৩) বেঞ্চের অঙ্কে উভয় শর্তে বেঞ্চ সংখ্যা সমান ধরে সমীকরণ গড়ুন: $\\frac{x}{4}+3 = \\frac{x-6}{3}$।',
+    shortcutTip: 'মুদ্রা, টিকিট বা বেতন-ভাতা প্রশ্নে সব মানকে একই এককে (যেমন পয়সায়) নিলেই সমীকরণ সহজ হয়!',
+  },
+  {
+    id: 'math-se-practice-written',
+    subject: 'math',
+    chapterId: 'math-simple-equation',
+    chapterLabel: 'Math · সরল সমীকরণ',
+    formulaTitle: 'Practice & Written Special Patterns: Splitting Numerator & Quadratic Bus Fare',
+    coreRule:
+      '১) $\\frac{5}{x-1}+\\frac{4}{x-2}=\\frac{9}{x-3}$ ধরনের লিখিত অঙ্কে ডানপাশের লবকে ($9=5+4$) ভেঙে বামপাশের সম-লব পদের সাথে জোড়া বাঁধুন।\n২) বাস ভাড়ার অঙ্কে $\\frac{\\text{মোট ভাড়া}}{x-k}-\\frac{\\text{মোট ভাড়া}}{x}=d$ লিখে মুখে মুখে ভাজক পরীক্ষা করুন।',
+    shortcutTip: 'লিখিত সমীকরণে $\\frac{a}{x-p}+\\frac{b}{x-q}=\\frac{a+b}{x-r}$ দেখলেই ডানপাশ দুভাগ করে পক্ষান্তর করুন!',
+  },
 
   // ======================== MENTAL ABILITY: CODING & BLOOD ========================
   {
@@ -1228,6 +1279,15 @@ function classifyMathLogarithm(item: StudyMcqItem): string {
   return 'math-log-algebraic-eq';
 }
 
+function classifyMathSimpleEquation(item: StudyMcqItem): string {
+  const n = item.number;
+  if (n >= 1 && n <= 18) return 'math-se-basic-eq';
+  if (n >= 19 && n <= 28) return 'math-se-number-digit';
+  if (n >= 29 && n <= 38) return 'math-se-fraction-ratio';
+  if (n >= 39 && n <= 74) return 'math-se-word-problems';
+  return 'math-se-practice-written';
+}
+
 function classifyNounDeterminerArticleNumber(item: StudyMcqItem): string {
   const n = item.number;
   if (n >= 1 && n <= 20) return 'en-ndan-noun-kinds';
@@ -1257,6 +1317,8 @@ function classifyItem(item: StudyMcqItem): string {
       return classifyMathExponent(item);
     case 'math-logarithm':
       return classifyMathLogarithm(item);
+    case 'math-simple-equation':
+      return classifyMathSimpleEquation(item);
     case 'mental-coding':
     case 'mental-blood':
       return classifyMentalAbility(item);
@@ -1299,6 +1361,7 @@ const SUBJECT_CHAPTERS: Record<CoreConceptSubject, Array<{ id: string; label: st
     { id: 'all', label: 'All Chapters' },
     { id: 'math-exponent', label: 'Math · সূচক' },
     { id: 'math-logarithm', label: 'Math · লগারিদম' },
+    { id: 'math-simple-equation', label: 'Math · সরল সমীকরণ' },
     { id: 'bank-math-exponent', label: 'Bank Math · Exponent' },
   ],
   'mental-ability': [
@@ -1383,7 +1446,10 @@ export function getTopicConceptSummary(topic: McqTopic): TopicConceptSummary {
   const subject: CoreConceptSubject =
     topic === 'sandhi'
       ? 'bangla'
-      : topic === 'math-exponent' || topic === 'bank-math-exponent' || topic === 'math-logarithm'
+      : topic === 'math-exponent' ||
+          topic === 'bank-math-exponent' ||
+          topic === 'math-logarithm' ||
+          topic === 'math-simple-equation'
         ? 'math'
         : topic === 'mental-coding' || topic === 'mental-blood'
           ? 'mental-ability'

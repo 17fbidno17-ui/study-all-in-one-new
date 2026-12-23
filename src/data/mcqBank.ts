@@ -1,6 +1,7 @@
 import { GERUND_PARTICIPLE_MCQS } from './gerundParticipleMcqs';
 import { NOUN_DETERMINER_ARTICLE_NUMBER_MCQS } from './nounDeterminerArticleNumberMcqs';
 import { BANK_MATH_EXPONENT_MCQS, MATH_EXPONENT_MCQS, MATH_LOGARITHM_MCQS } from './mathMcqs';
+import { MATH_SIMPLE_EQUATION_MCQS } from './simpleEquationMcqs';
 import { BLOOD_RELATION_MCQS, CODING_DECODING_MCQS } from './mentalAbilityMcqs';
 
 export type McqLanguage = 'english' | 'bangla';
@@ -13,6 +14,7 @@ export type McqTopic =
   | 'math-exponent'
   | 'bank-math-exponent'
   | 'math-logarithm'
+  | 'math-simple-equation'
   | 'mental-coding'
   | 'mental-blood';
 
@@ -10355,6 +10357,7 @@ export const MCQ_STUDY_BANK: StudyMcqItem[] = [
   ...MATH_EXPONENT_MCQS,
   ...BANK_MATH_EXPONENT_MCQS,
   ...MATH_LOGARITHM_MCQS,
+  ...MATH_SIMPLE_EQUATION_MCQS,
   ...CODING_DECODING_MCQS,
   ...BLOOD_RELATION_MCQS,
 ];

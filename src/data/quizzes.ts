@@ -5,6 +5,7 @@ import {
   MATH_EXPONENT_MCQS,
   MATH_LOGARITHM_MCQS,
 } from './mathMcqs';
+import { MATH_SIMPLE_EQUATION_MCQS } from './simpleEquationMcqs';
 import { BLOOD_RELATION_MCQS, CODING_DECODING_MCQS } from './mentalAbilityMcqs';
 
 export type SubjectId = 'english' | 'bangla' | 'math' | 'mental-ability';
@@ -17,6 +18,7 @@ export type QuizId =
   | 'math-exponent'
   | 'bank-math-exponent'
   | 'math-logarithm'
+  | 'math-simple-equation'
   | 'mental-coding'
   | 'mental-blood';
 
@@ -197,6 +199,22 @@ export const MATH_MODULES: QuizModuleMeta[] = [
     totalQuestions: MATH_LOGARITHM_MCQS.length,
     hasLecture: true,
     answerKey: MATH_LOGARITHM_MCQS.map((q) => q.correctIndex),
+  },
+  {
+    id: 'math-simple-equation',
+    subject: 'math',
+    subSection: 'math',
+    kicker: 'Math · অধ্যায় ০৩',
+    title: 'সরল সমীকরণ (Simple Equations)',
+    shortTitle: 'সরল সমীকরণ',
+    subtitle:
+      "Khairul's Basic Math (পৃষ্ঠা ৬১৬–৬৩৯) থেকে সংকলিত—আড়গুণন শর্টকাট, ভগ্নাংশের সমীকরণ, লিখিত সমাধান, Practice ও ৯০টি একক MCQ ও কুইজ।",
+    source: "Khairul's Basic Math",
+    htmlPath: '',
+    storageKey: 'mathSimpleEquationQuiz_v1',
+    totalQuestions: MATH_SIMPLE_EQUATION_MCQS.length,
+    hasLecture: true,
+    answerKey: MATH_SIMPLE_EQUATION_MCQS.map((q) => q.correctIndex),
   },
 ];
 

@@ -60,7 +60,8 @@ export type StudioActiveViewer =
         | 'sandhi'
         | 'math-exponent'
         | 'bank-math-exponent'
-        | 'math-logarithm';
+        | 'math-logarithm'
+        | 'math-simple-equation';
     }
   | { kind: 'book-2012' };
 
@@ -179,27 +180,34 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = ({
       } else if (
         mod.id === 'math-exponent' ||
         mod.id === 'bank-math-exponent' ||
-        mod.id === 'math-logarithm'
+        mod.id === 'math-logarithm' ||
+        mod.id === 'math-simple-equation'
       ) {
         files.push({
           id: 'lecture',
           kind: 'file',
           icon: <BookText className="h-4 w-4" />,
           title:
-            mod.id === 'math-exponent' || mod.id === 'math-logarithm'
-              ? 'Lecture · লেকচার'
-              : 'Lecture · Working Tools',
+            mod.id === 'bank-math-exponent'
+              ? 'Lecture · Working Tools'
+              : 'Lecture · লেকচার',
           subtitle:
             mod.id === 'math-exponent'
               ? '১৫টি মৌলিক সূত্র, পাওয়ার চার্ট ও সমাধান কৌশল'
               : mod.id === 'math-logarithm'
                 ? '৯টি মূল সূত্র, প্রয়োজনীয় শর্তাবলি ও সমাধান কৌশল'
-                : 'Index laws, K-method, reciprocal identities & BIBM patterns',
+                : mod.id === 'math-simple-equation'
+                  ? 'আড়গুণন শর্টকাট, ভগ্নাংশের সমীকরণ, Practice ও লিখিত সমাধান'
+                  : 'Index laws, K-method, reciprocal identities & BIBM patterns',
           rightLabel: 'Lecture',
           onClick: () =>
             onOpenViewer({
               kind: 'lecture',
-              quizId: mod.id as 'math-exponent' | 'bank-math-exponent' | 'math-logarithm',
+              quizId: mod.id as
+                | 'math-exponent'
+                | 'bank-math-exponent'
+                | 'math-logarithm'
+                | 'math-simple-equation',
             }),
         });
       }
@@ -442,8 +450,7 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = ({
     if (subject === 'math') {
       const part = folderPath.part as null | 'math' | 'bank-math';
       const topic = folderPath.topic;
-      const mathMod = MATH_MODULES[0];
-      const logMod = MATH_MODULES[1];
+      const generalTotal = MATH_MODULES.reduce((sum, m) => sum + m.totalQuestions, 0);
       const bankMod = BANK_MATH_MODULES[0];
       if (part === null) {
         return {
@@ -457,8 +464,8 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = ({
               kind: 'folder',
               icon: <Calculator className="h-4 w-4" />,
               title: 'Math (সাধারণ গণিত)',
-              subtitle: `সূচক (Exponent) ও লগারিদম (Logarithm) · ${mathMod.totalQuestions + logMod.totalQuestions} Qs`,
-              rightLabel: '2 folders',
+              subtitle: `সূচক, লগারিদম ও সরল সমীকরণ · ${generalTotal} Qs`,
+              rightLabel: `${MATH_MODULES.length} folders`,
               progressPercent: pctForModules(MATH_MODULES),
               onClick: () => onChangeFolder({ part: 'math', topic: null }),
             },
@@ -622,7 +629,9 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = ({
               ? 'math'
               : activeViewer.quizId === 'math-logarithm'
                 ? 'logarithm'
-                : 'bank-math'
+                : activeViewer.quizId === 'math-simple-equation'
+                  ? 'simple-equation'
+                  : 'bank-math'
           }
           onBack={() => onOpenViewer(null)}
           onStartQuiz={() => {

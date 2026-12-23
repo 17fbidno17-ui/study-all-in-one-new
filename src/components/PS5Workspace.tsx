@@ -213,7 +213,7 @@ export const PS5Workspace: React.FC<PS5WorkspaceProps> = ({
         shortLabel: 'Math',
         title: 'Mathematics & Bank Math',
         subtitle:
-          'সূচকের ১৫টি মৌলিক সূত্র, লগারিদম (Logarithm), Bank Math working tools এবং ধাপে ধাপে সমাধান।',
+          'সূচকের ১৫টি মৌলিক সূত্র, লগারিদম, সরল সমীকরণ, Bank Math working tools এবং ধাপে ধাপে সমাধান।',
         metaLabel: `${MATH_MODULES.length + BANK_MATH_MODULES.length} Modules · ${[
           ...MATH_MODULES,
           ...BANK_MATH_MODULES,
@@ -391,6 +391,21 @@ export const PS5Workspace: React.FC<PS5WorkspaceProps> = ({
             accentFrom: '#6366f1',
             accentTo: '#06b6d4',
             spotlightColor: 'rgba(6, 182, 212, 0.28)',
+            icon: Calculator,
+            moduleMeta: m,
+          };
+        }
+        if (m.id === 'math-simple-equation') {
+          return {
+            id: m.id,
+            subject: 'math',
+            badge: 'MATHEMATICS · সরল সমীকরণ',
+            shortLabel: 'সরল সমীকরণ',
+            title: m.title,
+            subtitle: m.subtitle,
+            accentFrom: '#2563eb',
+            accentTo: '#22c55e',
+            spotlightColor: 'rgba(34, 197, 94, 0.26)',
             icon: Calculator,
             moduleMeta: m,
           };
@@ -588,7 +603,9 @@ export const PS5Workspace: React.FC<PS5WorkspaceProps> = ({
               ? 'math'
               : activeViewer.quizId === 'math-logarithm'
                 ? 'logarithm'
-                : 'bank-math'
+                : activeViewer.quizId === 'math-simple-equation'
+                  ? 'simple-equation'
+                  : 'bank-math'
           }
           onBack={() => onOpenViewer(null)}
           onStartQuiz={() => {
@@ -705,7 +722,8 @@ export const PS5Workspace: React.FC<PS5WorkspaceProps> = ({
     focusedModMeta.id === 'sandhi' ||
     focusedModMeta.id === 'math-exponent' ||
     focusedModMeta.id === 'bank-math-exponent' ||
-    focusedModMeta.id === 'math-logarithm';
+    focusedModMeta.id === 'math-logarithm' ||
+    focusedModMeta.id === 'math-simple-equation';
 
   const focusedSubTotalQ = focusedSubject.modules.reduce((s, m) => s + m.totalQuestions, 0);
   const focusedSubAnswered = focusedSubject.modules.reduce(
@@ -1231,7 +1249,8 @@ export const PS5Workspace: React.FC<PS5WorkspaceProps> = ({
                             | 'sandhi'
                             | 'math-exponent'
                             | 'bank-math-exponent'
-                            | 'math-logarithm',
+                            | 'math-logarithm'
+                            | 'math-simple-equation',
                         })
                       }
                       className="ps5-glass inline-flex min-h-[46px] items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold text-slate-800 transition-transform hover:scale-[1.03] dark:text-white whitespace-nowrap shrink-0"

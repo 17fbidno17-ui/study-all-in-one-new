@@ -94,6 +94,7 @@ function computeAllStats(): Record<QuizId, QuizProgressStats> {
     'math-exponent': statsFor('math-exponent'),
     'bank-math-exponent': statsFor('bank-math-exponent'),
     'math-logarithm': statsFor('math-logarithm'),
+    'math-simple-equation': statsFor('math-simple-equation'),
     'mental-coding': statsFor('mental-coding'),
     'mental-blood': statsFor('mental-blood'),
   };
@@ -835,7 +836,10 @@ export default function App() {
   const subjectForQuiz = (id: QuizId): StudioSubject =>
     id === 'sandhi'
       ? 'bangla'
-      : id === 'math-exponent' || id === 'bank-math-exponent' || id === 'math-logarithm'
+      : id === 'math-exponent' ||
+          id === 'bank-math-exponent' ||
+          id === 'math-logarithm' ||
+          id === 'math-simple-equation'
         ? 'math'
         : id === 'mental-coding' || id === 'mental-blood'
           ? 'mental'
@@ -918,6 +922,9 @@ export default function App() {
     }
     if (id === 'math-logarithm') {
       return { subject: 'math', path: { part: 'math', topic: 'math-logarithm' } };
+    }
+    if (id === 'math-simple-equation') {
+      return { subject: 'math', path: { part: 'math', topic: 'math-simple-equation' } };
     }
     if (id === 'mental-coding' || id === 'mental-blood') {
       return { subject: 'mental', path: { part: id, topic: id } };
@@ -1077,6 +1084,11 @@ export default function App() {
         setMathPart('math');
         setMathTopic('math-logarithm');
         openMathSubView('log-quiz');
+      } else if (id === 'math-simple-equation') {
+        setActiveTab('math');
+        setMathPart('math');
+        setMathTopic('math-simple-equation');
+        openMathSubView('se-quiz');
       } else if (id === 'mental-coding') {
         setActiveTab('mental');
         setMentalChapter('coding');

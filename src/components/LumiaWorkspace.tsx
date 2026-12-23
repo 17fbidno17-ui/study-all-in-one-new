@@ -293,7 +293,8 @@ export const LumiaWorkspace: React.FC<LumiaWorkspaceProps> = ({
         mod.id === 'sandhi' ||
         mod.id === 'math-exponent' ||
         mod.id === 'bank-math-exponent' ||
-        mod.id === 'math-logarithm'
+        mod.id === 'math-logarithm' ||
+        mod.id === 'math-simple-equation'
       ) {
         const lectureQuizId = mod.id;
         list.unshift({
@@ -308,9 +309,11 @@ export const LumiaWorkspace: React.FC<LumiaWorkspaceProps> = ({
                   ? 'স্বর, ব্যঞ্জন ও বিসর্গ সন্ধি'
                   : mod.id === 'math-logarithm'
                     ? 'লগারিদমের সূত্র ও সমাধান'
-                    : mod.id === 'bank-math-exponent'
-                      ? 'index laws, k-method & bibm patterns'
-                      : 'সূচকের নিয়মাবলি ও কৌশল',
+                    : mod.id === 'math-simple-equation'
+                      ? 'সরল সমীকরণ ও লিখিত সমাধান'
+                      : mod.id === 'bank-math-exponent'
+                        ? 'index laws, k-method & bibm patterns'
+                        : 'সূচকের নিয়মাবলি ও কৌশল',
           meta: 'guide',
           color: TILE_COLORS.lecture,
           icon: FileText,
@@ -551,7 +554,7 @@ export const LumiaWorkspace: React.FC<LumiaWorkspaceProps> = ({
             {
               id: 'math',
               title: 'math (সাধারণ গণিত)',
-              subtitle: 'সূচক (exponent) & লগারিদম (logarithm)',
+              subtitle: 'সূচক, লগারিদম ও সরল সমীকরণ',
               meta: `${stdStats.completion}%`,
               color: TILE_COLORS.math,
               icon: Calculator,
@@ -757,6 +760,7 @@ export const LumiaWorkspace: React.FC<LumiaWorkspaceProps> = ({
       if (
         mod.id === 'math-exponent' ||
         mod.id === 'math-logarithm' ||
+        mod.id === 'math-simple-equation' ||
         mod.id === 'bank-math-exponent'
       ) {
         return (
@@ -766,7 +770,9 @@ export const LumiaWorkspace: React.FC<LumiaWorkspaceProps> = ({
                 ? 'math'
                 : mod.id === 'math-logarithm'
                   ? 'logarithm'
-                  : 'bank-math'
+                  : mod.id === 'math-simple-equation'
+                    ? 'simple-equation'
+                    : 'bank-math'
             }
             onBack={() => {
               onSyncStats();

@@ -82,6 +82,13 @@ const EXPLICIT_TOPIC_META: Partial<Record<McqTopic, TopicMetadata>> = {
     label: 'লগারিদম (Logarithm)',
     shortLabel: 'লগারিদম',
   },
+  'math-simple-equation': {
+    topic: 'math-simple-equation',
+    subject: 'math',
+    subjectLabel: 'Math',
+    label: 'সরল সমীকরণ (Simple Equations)',
+    shortLabel: 'সরল সমীকরণ',
+  },
   'bank-math-exponent': {
     topic: 'bank-math-exponent',
     subject: 'math',

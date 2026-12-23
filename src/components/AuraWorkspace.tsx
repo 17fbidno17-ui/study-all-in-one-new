@@ -273,7 +273,8 @@ export const AuraWorkspace: React.FC<AuraWorkspaceProps> = ({
       } else if (
         mod.id === 'math-exponent' ||
         mod.id === 'bank-math-exponent' ||
-        mod.id === 'math-logarithm'
+        mod.id === 'math-logarithm' ||
+        mod.id === 'math-simple-equation'
       ) {
         cards.push({
           id: 'lecture',
@@ -285,14 +286,20 @@ export const AuraWorkspace: React.FC<AuraWorkspaceProps> = ({
               ? '১৫টি মৌলিক সূত্র, পাওয়ার চার্ট ও সমাধান কৌশল'
               : mod.id === 'math-logarithm'
                 ? '৯টি মূল সূত্র, প্রয়োজনীয় শর্তাবলি ও সমাধান কৌশল'
-                : 'Index laws, K-method, reciprocal identities & BIBM patterns',
+                : mod.id === 'math-simple-equation'
+                  ? 'আড়গুণন শর্টকাট, ভগ্নাংশের সমীকরণ, Practice ও লিখিত সমাধান'
+                  : 'Index laws, K-method, reciprocal identities & BIBM patterns',
           meta: 'Lecture',
           washClass,
           icon: BookText,
           onClick: () =>
             onOpenViewer({
               kind: 'lecture',
-              quizId: mod.id as 'math-exponent' | 'bank-math-exponent' | 'math-logarithm',
+              quizId: mod.id as
+                | 'math-exponent'
+                | 'bank-math-exponent'
+                | 'math-logarithm'
+                | 'math-simple-equation',
             }),
         });
       }
@@ -557,16 +564,16 @@ export const AuraWorkspace: React.FC<AuraWorkspaceProps> = ({
         return {
           kicker: 'Quantitative Collection',
           heading: 'Math & Bank Math',
-          lead: 'Browse General Math (সূচক ও লগারিদম) or Bank Math working tools.',
+          lead: 'Browse General Math (সূচক, লগারিদম ও সরল সমীকরণ) or Bank Math working tools.',
           washClass: 'aura-wash-math',
           breadcrumbs: [{ label: 'Home', onClick: () => onChangeScreen('home') }, { label: 'Math' }],
           onBack: () => onChangeScreen('home'),
           cards: [
             {
               id: 'math',
-              kicker: '2 Chapters',
+              kicker: `${MATH_MODULES.length} Chapters`,
               title: 'Math (সাধারণ গণিত)',
-              subtitle: 'সূচক (Exponent) ও লগারিদম (Logarithm) — সূত্র, MCQ ও কুইজ',
+              subtitle: 'সূচক, লগারিদম ও সরল সমীকরণ — সূত্র, MCQ ও কুইজ',
               meta: `${generalStats.total} Qs`,
               washClass: 'aura-wash-math',
               icon: Calculator,
@@ -756,7 +763,9 @@ export const AuraWorkspace: React.FC<AuraWorkspaceProps> = ({
               ? 'math'
               : activeViewer.quizId === 'math-logarithm'
                 ? 'logarithm'
-                : 'bank-math'
+                : activeViewer.quizId === 'math-simple-equation'
+                  ? 'simple-equation'
+                  : 'bank-math'
           }
           onBack={() => onOpenViewer(null)}
           onStartQuiz={() => {
@@ -1271,7 +1280,7 @@ export const AuraWorkspace: React.FC<AuraWorkspaceProps> = ({
                         Math
                       </div>
                       <div className="mt-0.5 text-xs font-medium text-[#2c3861]/80">
-                        সূচক, লগারিদম &amp; Bank
+                        সূচক, লগারিদম, সমীকরণ &amp; Bank
                       </div>
                     </div>
                     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/85 text-[#4338ca] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
