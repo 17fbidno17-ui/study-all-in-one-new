@@ -176,7 +176,7 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
             </div>
 
             <div className="text-xs text-slate-500 dark:text-slate-400">
-              Study All in 1 · English, Bangla, Math &amp; Mental Ability
+              Study · English, Bangla, Math &amp; Mental Ability
             </div>
           </div>
 

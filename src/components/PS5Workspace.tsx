@@ -788,11 +788,11 @@ export const PS5Workspace: React.FC<PS5WorkspaceProps> = ({
               <div className="flex items-center gap-2.5 font-display text-lg font-bold tracking-tight text-slate-950 dark:text-white whitespace-nowrap shrink-0">
                 <img
                   src="/logo.png"
-                  alt="Study All in 1 logo"
+                  alt="Study logo"
                   referrerPolicy="no-referrer"
                   className="h-8 w-8 shrink-0 rounded-lg object-cover shadow-xs ring-1 ring-slate-900/10 dark:ring-white/15"
                 />
-                <span>Study All in 1</span>
+                <span>Study</span>
               </div>
             )}
           </div>

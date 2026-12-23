@@ -22,8 +22,8 @@ export default defineConfig(() => {
         ],
         manifest: {
           id: '/',
-          name: 'Study All in 1',
-          short_name: 'Study All in 1',
+          name: 'Study',
+          short_name: 'Study',
           description:
             'Mobile study app featuring English, Bangla, and Math lectures, textbooks, and offline quizzes.',
           theme_color: '#0099FF',

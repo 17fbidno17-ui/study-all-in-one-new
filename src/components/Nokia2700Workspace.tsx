@@ -1155,7 +1155,7 @@ export const Nokia2700Workspace: React.FC<Nokia2700WorkspaceProps> = ({
                   referrerPolicy="no-referrer"
                   className="h-4 w-4 shrink-0 rounded-[4px] object-cover"
                 />
-                <span>Study All in 1</span>
+                <span>Study</span>
               </span>
 
               <div className="flex items-center gap-2.5 tabular-nums">
@@ -1356,7 +1356,7 @@ export const Nokia2700Workspace: React.FC<Nokia2700WorkspaceProps> = ({
                         </span>
                       </div>
                       <div className="mt-1.5 text-xs font-medium text-blue-100">
-                        {formatShortDate(now)} · Study All in 1
+                        {formatShortDate(now)} · Study
                       </div>
                       <div className="mt-1 text-[11px] font-medium text-blue-200/85 tabular-nums">
                         {totalAnswered}/{totalQuestions} questions solved

@@ -55,14 +55,14 @@ jobs:
                       if os.path.exists(src):
                           shutil.copyfile(src, os.path.join(root, f))
 
-          # Match Android adaptive icon background color to obsidian midnight navy (no white edge flash)
+          # Match Android adaptive icon background color to brand sapphire blue (no white edge flash)
           ic_bg_path = os.path.join(res, "values", "ic_launcher_background.xml")
           if os.path.exists(ic_bg_path):
               with open(ic_bg_path, "r", encoding="utf-8") as f:
                   ic_bg = f.read()
               ic_bg = re.sub(
                   r'(<color\s+name="ic_launcher_background">)[^<]+(</color>)',
-                  r'\1#000214\2',
+                  r'\1#0064D4\2',
                   ic_bg,
               )
               with open(ic_bg_path, "w", encoding="utf-8") as f:

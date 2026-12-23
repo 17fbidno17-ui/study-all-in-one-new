@@ -178,11 +178,11 @@ export const StudioShell: React.FC<StudioShellProps> = ({
             >
               <img
                 src="/logo.png"
-                alt="Study All in 1 logo"
+                alt="Study logo"
                 referrerPolicy="no-referrer"
                 className="h-8 w-8 shrink-0 rounded-lg object-cover shadow-xs ring-1 ring-slate-900/5 dark:ring-white/10"
               />
-              <span>Study All in 1</span>
+              <span>Study</span>
             </button>
 
             {/* Overall Progress Bar */}
@@ -308,11 +308,11 @@ export const StudioShell: React.FC<StudioShellProps> = ({
               >
                 <img
                   src="/logo.png"
-                  alt="Study All in 1 logo"
+                  alt="Study logo"
                   referrerPolicy="no-referrer"
                   className="h-7 w-7 shrink-0 rounded-lg object-cover shadow-xs ring-1 ring-slate-900/5 dark:ring-white/10"
                 />
-                <span>Study All in 1</span>
+                <span>Study</span>
               </button>
 
               <div className="flex items-center gap-1.5 shrink-0">

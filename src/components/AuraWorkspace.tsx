@@ -972,12 +972,12 @@ export const AuraWorkspace: React.FC<AuraWorkspaceProps> = ({
                 >
                   <img
                     src="/logo.png"
-                    alt="Study All in 1 logo"
+                    alt="Study logo"
                     referrerPolicy="no-referrer"
                     className="h-9 w-9 shrink-0 rounded-full object-cover shadow-sm ring-1 ring-white/40 dark:ring-white/15"
                   />
                   <span className="text-[17px] font-bold tracking-tight text-[#1e1d26] dark:text-white whitespace-nowrap truncate">
-                    Study All in 1
+                    Study
                   </span>
                 </button>
 

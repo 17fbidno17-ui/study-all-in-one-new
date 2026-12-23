@@ -72,7 +72,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
               <ol className="mt-3 space-y-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
                 <li>1. Tap the Share button in the Safari toolbar.</li>
                 <li>2. Scroll down and select Add to Home Screen.</li>
-                <li>3. Launch Study All in 1 directly from your home screen.</li>
+                <li>3. Launch Study directly from your home screen.</li>
               </ol>
               <button
                 type="button"
