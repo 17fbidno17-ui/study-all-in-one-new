@@ -11,28 +11,23 @@ interface QuizViewerProps {
 }
 
 export function tryAutoFullscreen() {
+  // Keep the Android status/notification bar visible instead of forcing fullscreen.
   try {
     const doc = document as Document & {
       webkitFullscreenElement?: Element | null;
+      webkitExitFullscreen?: () => Promise<void> | void;
     };
-    const el = document.documentElement as HTMLElement & {
-      webkitRequestFullscreen?: () => Promise<void> | void;
-      msRequestFullscreen?: () => Promise<void> | void;
-    };
-    if (!doc.fullscreenElement && !doc.webkitFullscreenElement) {
-      const req =
-        el.requestFullscreen ||
-        el.webkitRequestFullscreen ||
-        el.msRequestFullscreen;
-      if (typeof req === 'function') {
-        const result = req.call(el);
+    if (doc.fullscreenElement || doc.webkitFullscreenElement) {
+      const exit = doc.exitFullscreen || doc.webkitExitFullscreen;
+      if (typeof exit === 'function') {
+        const result = exit.call(doc);
         if (result && typeof (result as Promise<void>).catch === 'function') {
           (result as Promise<void>).catch(() => {});
         }
       }
     }
   } catch {
-    // Ignore when browser/iframe/WebView blocks fullscreen
+    // Ignore when browser/iframe/WebView disallows exiting fullscreen
   }
 }
 

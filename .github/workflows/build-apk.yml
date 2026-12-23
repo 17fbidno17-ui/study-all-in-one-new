@@ -121,6 +121,83 @@ jobs:
               gradle = gradle + "\napply plugin: 'com.google.gms.google-services'\n"
           with open(gradle_path, "w", encoding="utf-8") as f:
               f.write(gradle)
+
+          # Keep the Android notification/status bar visible and never overlapped (Android 7–16+)
+          styles_path = "android/app/src/main/res/values/styles.xml"
+          if os.path.exists(styles_path):
+              with open(styles_path, "r", encoding="utf-8") as f:
+                  styles = f.read()
+              styles = styles.replace(
+                  '<item name="android:windowFullscreen">true</item>',
+                  '<item name="android:windowFullscreen">false</item>',
+              )
+              styles = styles.replace(
+                  '<item name="android:windowTranslucentStatus">true</item>',
+                  '<item name="android:windowTranslucentStatus">false</item>',
+              )
+              def ensure_bars(match):
+                  block = match.group(0)
+                  additions = []
+                  if "android:windowFullscreen" not in block:
+                      additions.append('        <item name="android:windowFullscreen">false</item>')
+                  if "android:windowTranslucentStatus" not in block:
+                      additions.append('        <item name="android:windowTranslucentStatus">false</item>')
+                  if not additions:
+                      return block
+                  return block.replace("</style>", "\n".join(additions) + "\n    </style>")
+              styles = re.sub(
+                  r'<style\b[^>]*name="AppTheme(?:\.[^"]*)?"[^>]*>.*?</style>',
+                  ensure_bars,
+                  styles,
+                  flags=re.DOTALL,
+              )
+              with open(styles_path, "w", encoding="utf-8") as f:
+                  f.write(styles)
+
+          # Apply system bar + display cutout insets as padding on the root view (handles Android 15 edge-to-edge)
+          for root, _, files in os.walk("android/app/src/main/java"):
+              if "MainActivity.java" in files:
+                  ma_path = os.path.join(root, "MainActivity.java")
+                  with open(ma_path, "r", encoding="utf-8") as f:
+                      ma = f.read()
+                  if "setOnApplyWindowInsetsListener" not in ma:
+                      imports = (
+                          "import android.os.Bundle;\n"
+                          "import android.view.View;\n"
+                          "import androidx.core.graphics.Insets;\n"
+                          "import androidx.core.view.ViewCompat;\n"
+                          "import androidx.core.view.WindowCompat;\n"
+                          "import androidx.core.view.WindowInsetsCompat;\n"
+                      )
+                      ma = re.sub(
+                          r"(package\s+[^;]+;\s*)",
+                          r"\1\n" + imports + "\n",
+                          ma,
+                          count=1,
+                      )
+                      on_create = (
+                          "\n    @Override\n"
+                          "    protected void onCreate(Bundle savedInstanceState) {\n"
+                          "        super.onCreate(savedInstanceState);\n"
+                          "        WindowCompat.setDecorFitsSystemWindows(getWindow(), true);\n"
+                          "        View rootView = findViewById(android.R.id.content);\n"
+                          "        if (rootView != null) {\n"
+                          "            ViewCompat.setOnApplyWindowInsetsListener(rootView, (v, insets) -> {\n"
+                          "                Insets bars = insets.getInsets(\n"
+                          "                    WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout()\n"
+                          "                );\n"
+                          "                v.setPadding(bars.left, bars.top, bars.right, bars.bottom);\n"
+                          "                return insets;\n"
+                          "            });\n"
+                          "            ViewCompat.requestApplyInsets(rootView);\n"
+                          "        }\n"
+                          "    }\n"
+                      )
+                      idx = ma.rfind("}")
+                      if idx != -1:
+                          ma = ma[:idx] + on_create + "}\n"
+                      with open(ma_path, "w", encoding="utf-8") as f:
+                          f.write(ma)
           EOF
           npx cap sync android
 
