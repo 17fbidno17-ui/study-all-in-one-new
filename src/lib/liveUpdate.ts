@@ -1,7 +1,7 @@
 import { Capacitor, CapacitorHttp } from '@capacitor/core';
 import { CapacitorUpdater } from '@capgo/capacitor-updater';
 
-const BASE = 'https://github.com/17fbidno17-ui/Study-all-in-1/releases/latest/download';
+const BASE = 'https://github.com/17fbidno17-ui/study-all-in-one-new/releases/latest/download';
 export const CURRENT = Number(import.meta.env.VITE_BUILD_NUMBER ?? 0);
 
 // Returns the newer version number, or null when there is nothing to install
