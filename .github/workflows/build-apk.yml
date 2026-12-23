@@ -5,6 +5,9 @@ on:
     branches: [ main, master ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-apk:
     runs-on: ubuntu-latest
@@ -24,6 +27,8 @@ jobs:
           java-version: '21'
 
       - name: Install dependencies and build offline web bundle
+        env:
+          VITE_BUILD_NUMBER: ${{ github.run_number }}
         run: |
           npm install --legacy-peer-deps
           npm run build
@@ -156,3 +161,12 @@ jobs:
         with:
           name: Study-All-in-1-APK
           path: Study-All-in-1-Universal.apk
+
+      - name: Publish in-app update
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          (cd dist && zip -qr ../web.zip . -x '.*' '*/.*' '*.map')
+          echo '{"version": ${{ github.run_number }}}' > version.json
+          gh release create "web-${{ github.run_number }}" web.zip version.json Study-All-in-1-Universal.apk \
+            --title "Update ${{ github.run_number }}" --notes "Automatic build" --latest

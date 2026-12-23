@@ -26,6 +26,7 @@ import {
   type CloudSyncState,
 } from '../lib/cloudSync';
 import { LoginPage } from './LoginPage';
+import { UpdateCard } from './UpdateCard';
 
 export type ThemeMode = 'system' | 'light' | 'dark';
 export type UiMode = 'classic' | 'studio' | 'ps5' | 'aura' | 'lumia' | 'nokia2700';
@@ -320,6 +321,8 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
           </div>
         )}
       </div>
+
+      <UpdateCard />
 
       {/* Interface Layout Switcher Card */}
       <div className="mt-5 overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 dark:border-[#262a34] dark:bg-[#1b1e24]">
