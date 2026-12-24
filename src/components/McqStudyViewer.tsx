@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { MCQ_STUDY_BANK, McqTopic, StudyMcqItem } from '../data/mcqBank';
 import { getQuizStorageKey } from '../data/quizzes';
+import { getBcsQuestions } from '../lib/bcsFilter';
 import { BookSolutionRenderer } from './BookSolutionRenderer';
 import { MathText } from './MathText';
 import { tryAutoFullscreen } from './QuizViewer';
@@ -23,6 +24,7 @@ interface McqStudyViewerProps {
   topic: McqTopic;
   title: string;
   subtitle: string;
+  onlyBcs?: boolean;
   onBack: () => void;
   onStartQuiz: () => void;
   isDarkActive?: boolean;
@@ -87,6 +89,7 @@ export const McqStudyViewer: React.FC<McqStudyViewerProps> = ({
   topic,
   title,
   subtitle,
+  onlyBcs = false,
   onBack,
   onStartQuiz,
   isDarkActive = false,
@@ -187,8 +190,11 @@ export const McqStudyViewer: React.FC<McqStudyViewerProps> = ({
   };
 
   const topicItems = useMemo(
-    () => MCQ_STUDY_BANK.filter((item) => item.topic === topic),
-    [topic]
+    () =>
+      onlyBcs
+        ? getBcsQuestions(topic)
+        : MCQ_STUDY_BANK.filter((item) => item.topic === topic),
+    [onlyBcs, topic]
   );
 
   const hardCount = useMemo(
@@ -250,6 +256,8 @@ export const McqStudyViewer: React.FC<McqStudyViewerProps> = ({
   const isBangla =
     topic === 'sandhi' ||
     topic === 'math-exponent' ||
+    topic === 'math-logarithm' ||
+    topic === 'math-simple-equation' ||
     topic === 'mental-coding' ||
     topic === 'mental-blood';
 
@@ -274,7 +282,7 @@ export const McqStudyViewer: React.FC<McqStudyViewerProps> = ({
 
         <div className="min-w-0 text-center">
           <div className="text-sm font-bold text-slate-900 truncate dark:text-slate-100">
-            {title} · MCQ Study
+            {onlyBcs ? `${title} · BCS Only` : `${title} · MCQ Study`}
           </div>
           <div className="text-[11px] text-slate-500 truncate dark:text-slate-400">
             {subtitle}
@@ -293,14 +301,16 @@ export const McqStudyViewer: React.FC<McqStudyViewerProps> = ({
               {isDarkActive ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
           )}
-          <button
-            type="button"
-            onClick={onStartQuiz}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#0099FF] px-3 text-xs font-semibold text-white transition-opacity hover:opacity-95 dark:bg-[#0ea5e9] whitespace-nowrap shrink-0"
-          >
-            <PlayCircle className="h-4 w-4 shrink-0" />
-            <span>Quiz</span>
-          </button>
+          {(!onlyBcs || topicItems.length > 0) && (
+            <button
+              type="button"
+              onClick={onStartQuiz}
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#0099FF] px-3 text-xs font-semibold text-white transition-opacity hover:opacity-95 dark:bg-[#0ea5e9] whitespace-nowrap shrink-0"
+            >
+              <PlayCircle className="h-4 w-4 shrink-0" />
+              <span>{onlyBcs ? 'BCS Quiz' : 'Quiz'}</span>
+            </button>
+          )}
         </div>
       </header>
 
@@ -431,9 +441,13 @@ export const McqStudyViewer: React.FC<McqStudyViewerProps> = ({
           {/* MCQ Study Cards */}
           {visibleItems.length === 0 ? (
             <div className="rounded-2xl border border-slate-200/80 bg-white px-5 py-8 text-center text-sm text-slate-500 dark:border-[#262a34] dark:bg-[#1b1e24] dark:text-slate-400">
-              {isBangla
-                ? 'এই ফিল্টার অনুযায়ী কোনো প্রশ্ন পাওয়া যায়নি।'
-                : 'No MCQs match your search.'}
+              {onlyBcs && topicItems.length === 0
+                ? isBangla
+                  ? 'এই অধ্যায়ে এখনো কোনো বিসিএস পরীক্ষার প্রশ্ন ট্যাগ করা হয়নি।'
+                  : 'No BCS exam questions are tagged in this chapter yet.'
+                : isBangla
+                  ? 'এই ফিল্টার অনুযায়ী কোনো প্রশ্ন পাওয়া যায়নি।'
+                  : 'No MCQs match your search.'}
             </div>
           ) : (
             <div className="space-y-3">

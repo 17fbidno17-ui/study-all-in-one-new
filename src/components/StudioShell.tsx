@@ -6,6 +6,7 @@ import {
   Calculator,
   ClipboardCheck,
   Compass,
+  Landmark,
   Languages,
   ListOrdered,
   Moon,
@@ -31,6 +32,7 @@ export type StudioNavTab =
   | 'math'
   | 'mental'
   | 'exam'
+  | 'prev-bcs'
   | 'p2a'
   | 'progress'
   | 'developer';
@@ -125,22 +127,29 @@ export const StudioShell: React.FC<StudioShellProps> = ({
       icon: ClipboardCheck,
     },
     {
-      id: 'p2a',
+      id: 'prev-bcs',
       code: '06',
+      label: 'Previous BCS',
+      meta: '600 Qs',
+      icon: Landmark,
+    },
+    {
+      id: 'p2a',
+      code: '07',
       label: 'P2A Suggestion',
       meta: '10 sub',
       icon: ListOrdered,
     },
     {
       id: 'progress',
-      code: '07',
+      code: '08',
       label: 'Analytics',
       meta: `${overallPercent}%`,
       icon: BarChart3,
     },
     {
       id: 'developer',
-      code: '08',
+      code: '09',
       label: 'Developer & UI',
       meta: 'Config',
       icon: User,
@@ -373,14 +382,15 @@ export const StudioShell: React.FC<StudioShellProps> = ({
             aria-label="Mobile Studio dock"
             className="fixed bottom-0 left-0 right-0 z-40 border-t border-[#d8d3c8] bg-[#fffefb]/95 backdrop-blur-md pb-safe dark:border-[#24303a] dark:bg-[#101519]/95 md:hidden"
           >
-            <div className="grid h-16 grid-cols-5 items-center">
+            <div className="grid h-16 grid-cols-6 items-center">
               {(
                 [
                   { id: 'study', label: 'Subjects', icon: BookOpen, active: isStudySubjectTab },
-                  { id: 'exam', label: 'Model 100', icon: ClipboardCheck, active: activeTab === 'exam' },
+                  { id: 'exam', label: 'Model', icon: ClipboardCheck, active: activeTab === 'exam' },
+                  { id: 'prev-bcs', label: 'Prev BCS', icon: Landmark, active: activeTab === 'prev-bcs' },
                   { id: 'p2a', label: 'P2A', icon: ListOrdered, active: activeTab === 'p2a' },
-                  { id: 'progress', label: 'Progress', icon: BarChart3, active: activeTab === 'progress' },
-                  { id: 'developer', label: 'Dev / UI', icon: User, active: activeTab === 'developer' },
+                  { id: 'progress', label: 'Stats', icon: BarChart3, active: activeTab === 'progress' },
+                  { id: 'developer', label: 'Dev', icon: User, active: activeTab === 'developer' },
                 ] as const
               ).map((item) => {
                 const Icon = item.icon;

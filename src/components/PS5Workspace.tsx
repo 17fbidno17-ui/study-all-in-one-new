@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
+  Award,
   Binary,
   BookOpen,
   BookOpenCheck,
@@ -24,6 +25,7 @@ import {
   Users,
 } from 'lucide-react';
 import { getTopicConceptSummary } from '../data/coreConceptGroups';
+import { countBcsQuestions } from '../lib/bcsFilter';
 import { buildModelTestSchedule, readModelTestStore } from '../data/modelTests';
 import { P2A_SUBJECTS, P2A_TOTAL_CONCEPTS, P2A_TOTAL_QUESTIONS } from '../data/p2aSuggestions';
 import {
@@ -46,16 +48,18 @@ import { ModelTestSection } from './ModelTestSection';
 import { NativeQuizViewer } from './NativeQuizViewer';
 import { NounLectureViewer } from './NounLectureViewer';
 import { P2ASuggestionSection } from './P2ASuggestionSection';
+import { PreviousBcsSection } from './PreviousBcsSection';
 import { ProgressRing } from './ProgressRing';
 import { ProgressView } from './ProgressView';
+import { PREVIOUS_BCS_EXAMS, PREVIOUS_BCS_TOTAL_QUESTIONS, PreviousBcsExam } from '../data/previousBcsQuestions';
 import { QuizViewer } from './QuizViewer';
 import { SandhiLectureViewer } from './SandhiLectureViewer';
 import { StudioActionTarget, StudioCommandPalette } from './StudioCommandPalette';
 import { StudioActiveViewer, StudioSubject } from './StudioWorkspace';
 import { TopicCoreRulesViewer } from './TopicCoreRulesViewer';
 
-export type PS5Screen = 'hub' | 'exam' | 'p2a' | 'progress' | 'developer';
-export type PS5SubjectId = StudioSubject | 'exam' | 'p2a';
+export type PS5Screen = 'hub' | 'exam' | 'prev-bcs' | 'p2a' | 'progress' | 'developer';
+export type PS5SubjectId = StudioSubject | 'exam' | 'prev-bcs' | 'p2a';
 
 interface PS5SubjectCircleItem {
   id: PS5SubjectId;
@@ -96,6 +100,8 @@ interface PS5WorkspaceProps {
   onSelectP2ASubject: (id: string | null) => void;
   selectedModelTestNumber: number | null;
   onSelectModelTestNumber: (testNumber: number | null) => void;
+  selectedPreviousBcsExamId: PreviousBcsExam['id'] | null;
+  onSelectPreviousBcsExamId: (examId: PreviousBcsExam['id'] | null) => void;
   statsByQuiz: Record<QuizId, QuizProgressStats>;
   onSyncStats: () => void;
   onJumpToQuiz: (id: QuizId) => void;
@@ -120,6 +126,8 @@ export const PS5Workspace: React.FC<PS5WorkspaceProps> = ({
   onSelectP2ASubject,
   selectedModelTestNumber,
   onSelectModelTestNumber,
+  selectedPreviousBcsExamId,
+  onSelectPreviousBcsExamId,
   statsByQuiz,
   onSyncStats,
   onJumpToQuiz,
@@ -253,6 +261,19 @@ export const PS5Workspace: React.FC<PS5WorkspaceProps> = ({
         accentTo: '#f59e0b',
         spotlightColor: 'rgba(249, 115, 22, 0.28)',
         icon: ClipboardCheck,
+        modules: [],
+      },
+      {
+        id: 'prev-bcs',
+        badge: '48TH–51ST BCS · ORIGINAL PAPERS',
+        shortLabel: 'BCS Papers',
+        title: 'Previous BCS Questions',
+        subtitle: `${PREVIOUS_BCS_EXAMS.length} full papers (${PREVIOUS_BCS_TOTAL_QUESTIONS} MCQs) with Study & Quiz modes, PDF preview & top-to-bottom math solutions.`,
+        metaLabel: `${PREVIOUS_BCS_EXAMS.length} Papers · ${PREVIOUS_BCS_TOTAL_QUESTIONS} Qs`,
+        accentFrom: '#0f766e',
+        accentTo: '#14b8a6',
+        spotlightColor: 'rgba(20, 184, 166, 0.28)',
+        icon: Landmark,
         modules: [],
       },
       {
@@ -496,6 +517,11 @@ export const PS5Workspace: React.FC<PS5WorkspaceProps> = ({
       onChangeScreen('exam');
       return;
     }
+    if (subId === 'prev-bcs') {
+      onSelectPreviousBcsExamId(null);
+      onChangeScreen('prev-bcs');
+      return;
+    }
     if (subId === 'p2a') {
       onSelectP2ASubject(null);
       onChangeScreen('p2a');
@@ -640,6 +666,44 @@ export const PS5Workspace: React.FC<PS5WorkspaceProps> = ({
       );
     }
 
+    if (activeViewer.kind === 'bcs') {
+      return (
+        <McqStudyViewer
+          topic={mod.id}
+          onlyBcs
+          title={mod.title}
+          subtitle={`${mod.source} · BCS Questions Only`}
+          onBack={() => {
+            onSyncStats();
+            onOpenViewer(null);
+          }}
+          onStartQuiz={() => {
+            onSyncStats();
+            onOpenViewer({ kind: 'bcs-quiz', quizId: mod.id });
+          }}
+          isDarkActive={isDarkActive}
+          onToggleTheme={() => onChangeTheme(isDarkActive ? 'light' : 'dark')}
+        />
+      );
+    }
+
+    if (activeViewer.kind === 'bcs-quiz') {
+      return (
+        <NativeQuizViewer
+          activeModule={mod}
+          topic={mod.id}
+          onlyBcs
+          onBack={() => {
+            onSyncStats();
+            onOpenViewer(null);
+          }}
+          onSyncStats={onSyncStats}
+          isDarkActive={isDarkActive}
+          onToggleTheme={() => onChangeTheme(isDarkActive ? 'light' : 'dark')}
+        />
+      );
+    }
+
     if (activeViewer.kind === 'core') {
       const modeLabel =
         mod.subject === 'math'
@@ -702,7 +766,8 @@ export const PS5Workspace: React.FC<PS5WorkspaceProps> = ({
 
   const isInsideDeep =
     (activeScreen === 'p2a' && p2aSubjectId !== null) ||
-    (activeScreen === 'exam' && selectedModelTestNumber !== null);
+    (activeScreen === 'exam' && selectedModelTestNumber !== null) ||
+    (activeScreen === 'prev-bcs' && selectedPreviousBcsExamId !== null);
   const activeSpotlight =
     activeScreen !== 'hub'
       ? 'rgba(0, 128, 255, 0.22)'
@@ -878,6 +943,14 @@ export const PS5Workspace: React.FC<PS5WorkspaceProps> = ({
             isDarkActive={isDarkActive}
             onToggleTheme={() => onChangeTheme(isDarkActive ? 'light' : 'dark')}
           />
+        ) : activeScreen === 'prev-bcs' ? (
+          <PreviousBcsSection
+            selectedExamId={selectedPreviousBcsExamId}
+            onSelectExamId={onSelectPreviousBcsExamId}
+            onSyncStats={onSyncStats}
+            isDarkActive={isDarkActive}
+            onToggleTheme={() => onChangeTheme(isDarkActive ? 'light' : 'dark')}
+          />
         ) : activeScreen === 'p2a' ? (
           <P2ASuggestionSection
             selectedSubjectId={p2aSubjectId}
@@ -993,7 +1066,9 @@ export const PS5Workspace: React.FC<PS5WorkspaceProps> = ({
                           ? `${pct}%`
                           : sub.id === 'exam'
                             ? `${modelTestSummary.totalTests} tests`
-                            : `${P2A_SUBJECTS.length} sub`}
+                            : sub.id === 'prev-bcs'
+                              ? `${PREVIOUS_BCS_EXAMS.length} papers`
+                              : `${P2A_SUBJECTS.length} sub`}
                       </div>
                     </div>
                   </div>
@@ -1047,6 +1122,23 @@ export const PS5Workspace: React.FC<PS5WorkspaceProps> = ({
                       </div>
                       <div className="mt-1 text-xs text-slate-600 dark:text-slate-300 tabular-nums">
                         {modelTestSummary.unansweredPool} unanswered Qs · {modelTestSummary.completed} done
+                      </div>
+                    </div>
+                  </div>
+                ) : focusedSubject.id === 'prev-bcs' ? (
+                  <div className="ps5-glass flex items-center gap-4 rounded-3xl p-5">
+                    <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-teal-500/15 text-teal-600 dark:text-teal-400">
+                      <Landmark className="h-7 w-7" />
+                    </div>
+                    <div>
+                      <div className="text-[11px] font-bold tracking-wider text-slate-500 dark:text-slate-400">
+                        ARCHIVE · 48TH–51ST BCS
+                      </div>
+                      <div className="mt-0.5 text-xl font-bold tabular-nums text-slate-950 dark:text-white">
+                        {PREVIOUS_BCS_EXAMS.length} Question Papers
+                      </div>
+                      <div className="mt-1 text-xs text-slate-600 dark:text-slate-300 tabular-nums">
+                        {PREVIOUS_BCS_TOTAL_QUESTIONS} MCQs · PDF &amp; Quiz
                       </div>
                     </div>
                   </div>
@@ -1235,6 +1327,17 @@ export const PS5Workspace: React.FC<PS5WorkspaceProps> = ({
                   >
                     <Layers className="h-4 w-4" />
                     <span>Core ({focusedModCoreCount})</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onOpenViewer({ kind: 'bcs', quizId: focusedModMeta.id })
+                    }
+                    className="ps5-glass inline-flex min-h-[46px] items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold text-slate-800 transition-transform hover:scale-[1.03] dark:text-white whitespace-nowrap shrink-0"
+                  >
+                    <Award className="h-4 w-4" />
+                    <span>BCS Only ({countBcsQuestions(focusedModMeta.id)})</span>
                   </button>
 
                   {focusedModHasLecture && (

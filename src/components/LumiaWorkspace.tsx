@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
+  Award,
   BarChart3,
   Binary,
   BookOpen,
@@ -36,6 +37,7 @@ import lumiaSettingsArt from '../assets/images/lumia_settings_1797797934923.jpg'
 import lumiaThemeArt from '../assets/images/lumia_theme_1797797932712.jpg';
 import { BANGLA_BOOK_2012_METADATA, BANGLA_BOOK_2012_SANDHI } from '../data/banglaBook2012';
 import { getTopicConceptSummary } from '../data/coreConceptGroups';
+import { countBcsQuestions } from '../lib/bcsFilter';
 import { buildModelTestSchedule, readModelTestStore } from '../data/modelTests';
 import {
   P2A_SUBJECTS,
@@ -62,7 +64,9 @@ import { ModelTestSection } from './ModelTestSection';
 import { NativeQuizViewer } from './NativeQuizViewer';
 import { NounLectureViewer } from './NounLectureViewer';
 import { P2ASuggestionSection } from './P2ASuggestionSection';
+import { PreviousBcsSection } from './PreviousBcsSection';
 import { ProgressView } from './ProgressView';
+import { PREVIOUS_BCS_EXAMS, PREVIOUS_BCS_TOTAL_QUESTIONS, PreviousBcsExam } from '../data/previousBcsQuestions';
 import { QuizViewer } from './QuizViewer';
 import { SandhiLectureViewer } from './SandhiLectureViewer';
 import { StudioActionTarget, StudioCommandPalette } from './StudioCommandPalette';
@@ -76,6 +80,7 @@ export type LumiaScreen =
   | 'math'
   | 'mental'
   | 'exam'
+  | 'prev-bcs'
   | 'p2a'
   | 'progress'
   | 'developer';
@@ -91,6 +96,8 @@ interface LumiaWorkspaceProps {
   onSelectP2ASubject: (id: string | null) => void;
   selectedModelTestNumber: number | null;
   onSelectModelTestNumber: (testNumber: number | null) => void;
+  selectedPreviousBcsExamId: PreviousBcsExam['id'] | null;
+  onSelectPreviousBcsExamId: (examId: PreviousBcsExam['id'] | null) => void;
   statsByQuiz: Record<QuizId, QuizProgressStats>;
   onSyncStats: () => void;
   onJumpToQuiz: (id: QuizId) => void;
@@ -155,6 +162,8 @@ export const LumiaWorkspace: React.FC<LumiaWorkspaceProps> = ({
   onSelectP2ASubject,
   selectedModelTestNumber,
   onSelectModelTestNumber,
+  selectedPreviousBcsExamId,
+  onSelectPreviousBcsExamId,
   statsByQuiz,
   onSyncStats,
   onJumpToQuiz,
@@ -283,6 +292,18 @@ export const LumiaWorkspace: React.FC<LumiaWorkspaceProps> = ({
           onClick: () => {
             onSyncStats();
             onOpenViewer({ kind: 'core', quizId: mod.id });
+          },
+        },
+        {
+          id: `${mod.id}-bcs`,
+          title: 'bcs questions',
+          subtitle: 'genuine bcs preliminary & written only',
+          meta: `${countBcsQuestions(mod.id)} qs`,
+          color: TILE_COLORS.study,
+          icon: Award,
+          onClick: () => {
+            onSyncStats();
+            onOpenViewer({ kind: 'bcs', quizId: mod.id });
           },
         },
       ];
@@ -809,6 +830,44 @@ export const LumiaWorkspace: React.FC<LumiaWorkspaceProps> = ({
       );
     }
 
+    if (activeViewer.kind === 'bcs') {
+      return (
+        <McqStudyViewer
+          topic={mod.id}
+          onlyBcs
+          title={mod.title}
+          subtitle={`${mod.source} · BCS Questions Only`}
+          onBack={() => {
+            onSyncStats();
+            onOpenViewer(null);
+          }}
+          onStartQuiz={() => {
+            onSyncStats();
+            onOpenViewer({ kind: 'bcs-quiz', quizId: mod.id });
+          }}
+          isDarkActive={isDarkActive}
+          onToggleTheme={() => onChangeTheme(isDarkActive ? 'light' : 'dark')}
+        />
+      );
+    }
+
+    if (activeViewer.kind === 'bcs-quiz') {
+      return (
+        <NativeQuizViewer
+          activeModule={mod}
+          topic={mod.id}
+          onlyBcs
+          onBack={() => {
+            onSyncStats();
+            onOpenViewer(null);
+          }}
+          onSyncStats={onSyncStats}
+          isDarkActive={isDarkActive}
+          onToggleTheme={() => onChangeTheme(isDarkActive ? 'light' : 'dark')}
+        />
+      );
+    }
+
     if (activeViewer.kind === 'core') {
       const modeLabel =
         mod.subject === 'math'
@@ -871,7 +930,8 @@ export const LumiaWorkspace: React.FC<LumiaWorkspaceProps> = ({
 
   const isInsideDeep =
     (activeScreen === 'p2a' && p2aSubjectId !== null) ||
-    (activeScreen === 'exam' && selectedModelTestNumber !== null);
+    (activeScreen === 'exam' && selectedModelTestNumber !== null) ||
+    (activeScreen === 'prev-bcs' && selectedPreviousBcsExamId !== null);
 
   const pivotTabs: { id: LumiaScreen; label: string }[] = [
     { id: 'home', label: 'start' },
@@ -880,6 +940,7 @@ export const LumiaWorkspace: React.FC<LumiaWorkspaceProps> = ({
     { id: 'math', label: 'math' },
     { id: 'mental', label: 'mental' },
     { id: 'exam', label: 'model test' },
+    { id: 'prev-bcs', label: 'bcs papers' },
     { id: 'p2a', label: 'p2a' },
     { id: 'progress', label: 'progress' },
     { id: 'developer', label: 'settings' },
@@ -889,6 +950,8 @@ export const LumiaWorkspace: React.FC<LumiaWorkspaceProps> = ({
     onSyncStats();
     if (next === 'exam' && activeScreen === 'exam') {
       onSelectModelTestNumber(null);
+    } else if (next === 'prev-bcs' && activeScreen === 'prev-bcs') {
+      onSelectPreviousBcsExamId(null);
     } else if (next === 'p2a' && activeScreen === 'p2a') {
       onSelectP2ASubject(null);
     } else if (
@@ -970,6 +1033,14 @@ export const LumiaWorkspace: React.FC<LumiaWorkspaceProps> = ({
             <ModelTestSection
               selectedTestNumber={selectedModelTestNumber}
               onSelectTestNumber={onSelectModelTestNumber}
+              onSyncStats={onSyncStats}
+              isDarkActive={isDarkActive}
+              onToggleTheme={() => onChangeTheme(isDarkActive ? 'light' : 'dark')}
+            />
+          ) : activeScreen === 'prev-bcs' ? (
+            <PreviousBcsSection
+              selectedExamId={selectedPreviousBcsExamId}
+              onSelectExamId={onSelectPreviousBcsExamId}
               onSyncStats={onSyncStats}
               isDarkActive={isDarkActive}
               onToggleTheme={() => onChangeTheme(isDarkActive ? 'light' : 'dark')}
@@ -1439,6 +1510,31 @@ export const LumiaWorkspace: React.FC<LumiaWorkspaceProps> = ({
                         tap to review curated last-minute guide
                       </div>
                     </div>
+                  </div>
+                </div>
+              </button>
+
+              {/* PREVIOUS BCS QUESTIONS TILE: Teal */}
+              <button
+                type="button"
+                onClick={() => handleScreenTap('prev-bcs')}
+                style={{
+                  animationDelay: '235ms',
+                  backgroundImage: 'linear-gradient(135deg, #0f766e 0%, #0d9488 60%, #115e59 100%)',
+                }}
+                className="lumia-stagger group relative flex col-span-4 min-h-[152px] flex-col justify-between overflow-hidden p-3.5 text-left text-white md:col-span-3 md:min-h-[186px] md:p-4"
+              >
+                <div className="relative z-10 flex w-full items-start justify-between">
+                  <Landmark className="h-6 w-6 stroke-[2]" />
+                  <span className="text-3xl font-extralight leading-none tabular-nums md:text-4xl">
+                    {PREVIOUS_BCS_TOTAL_QUESTIONS}
+                    <span className="text-sm">Q</span>
+                  </span>
+                </div>
+                <div className="relative z-10 w-full">
+                  <div className="text-lg font-medium leading-tight">previous bcs</div>
+                  <div className="mt-0.5 text-[11px] text-white/90 tabular-nums">
+                    {PREVIOUS_BCS_EXAMS.length} papers · 48th–51st · pdf &amp; quiz
                   </div>
                 </div>
               </button>

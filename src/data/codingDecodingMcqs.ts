@@ -438,7 +438,7 @@ export const CODING_DECODING_MCQS: StudyMcqItem[] = [
     question: 'If PLAY is coded as 8123 and RHYME is coded as 49367, how is MALE coded?',
     options: ['6217', '6198', '6395', '6285'],
     correctIndex: 0,
-    exams: ['BKB (SO)-2012'],
+    exams: ['BKB (SO)-2012', '৪৪তম বিসিএস'],
     repeatCount: 1,
     importance: 3,
     explanation: 'P=8, L=1, A=2, Y=3, R=4, H=9, M=6, E=7। সুতরাং MALE = 6217।',

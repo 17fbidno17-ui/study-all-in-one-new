@@ -1,11 +1,13 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
+  Award,
   BookOpen,
   BookText,
   CheckSquare,
   ClipboardCheck,
   Eye,
+  Landmark,
   Layers,
   ListOrdered,
   Search,
@@ -17,9 +19,11 @@ import {
 } from '../data/quizzes';
 import { P2A_SUBJECTS } from '../data/p2aSuggestions';
 import { getTopicConceptSummary } from '../data/coreConceptGroups';
+import { countBcsQuestions } from '../lib/bcsFilter';
 
 export type StudioActionTarget =
   | { kind: 'quiz-study'; quizId: QuizId }
+  | { kind: 'quiz-bcs'; quizId: QuizId }
   | { kind: 'quiz-core'; quizId: QuizId }
   | { kind: 'quiz-start'; quizId: QuizId }
   | {
@@ -35,7 +39,8 @@ export type StudioActionTarget =
     }
   | { kind: 'book-2012' }
   | { kind: 'p2a-subject'; subjectId: string }
-  | { kind: 'model-exam' };
+  | { kind: 'model-exam' }
+  | { kind: 'prev-bcs' };
 
 interface PaletteEntry {
   id: string;
@@ -43,7 +48,7 @@ interface PaletteEntry {
   title: string;
   subtitle: string;
   keywords: string;
-  icon: 'study' | 'core' | 'quiz' | 'lecture' | 'book' | 'p2a' | 'exam';
+  icon: 'study' | 'bcs' | 'core' | 'quiz' | 'lecture' | 'book' | 'p2a' | 'exam' | 'prev-bcs';
   target: StudioActionTarget;
 }
 
@@ -81,6 +86,15 @@ export const StudioCommandPalette: React.FC<StudioCommandPaletteProps> = ({
         keywords: 'model test exam 100 marks mock full syllabus shuffled non repeating',
         icon: 'exam',
         target: { kind: 'model-exam' },
+      },
+      {
+        id: 'previous-bcs-questions',
+        group: 'Previous BCS Questions',
+        title: 'Previous BCS Questions — 48th, 49th, 50th & 51st BCS',
+        subtitle: '600 full preliminary questions · Study & Quiz modes · PDF viewer',
+        keywords: 'previous bcs questions 48th 49th 50th 51st preliminary medical special pdf',
+        icon: 'prev-bcs',
+        target: { kind: 'prev-bcs' },
       },
     ];
 
@@ -147,6 +161,17 @@ export const StudioCommandPalette: React.FC<StudioCommandPaletteProps> = ({
         keywords: `${mod.title} core rules formulas patterns ${groupLabel}`,
         icon: 'core',
         target: { kind: 'quiz-core', quizId: mod.id },
+      });
+
+      const bcsCount = countBcsQuestions(mod.id);
+      items.push({
+        id: `${mod.id}-bcs`,
+        group: groupLabel,
+        title: `${mod.title} — BCS Questions (${bcsCount} Qs)`,
+        subtitle: `Genuine BCS Preliminary & Written questions only · ${mod.source}`,
+        keywords: `${mod.title} ${mod.shortTitle} bcs বিসিএস only questions ${groupLabel}`,
+        icon: 'bcs',
+        target: { kind: 'quiz-bcs', quizId: mod.id },
       });
 
       items.push({
@@ -225,12 +250,16 @@ export const StudioCommandPalette: React.FC<StudioCommandPaletteProps> = ({
         return <Eye className="h-4 w-4" />;
       case 'core':
         return <Layers className="h-4 w-4" />;
+      case 'bcs':
+        return <Award className="h-4 w-4" />;
       case 'quiz':
         return <CheckSquare className="h-4 w-4" />;
       case 'p2a':
         return <ListOrdered className="h-4 w-4" />;
       case 'exam':
         return <ClipboardCheck className="h-4 w-4" />;
+      case 'prev-bcs':
+        return <Landmark className="h-4 w-4" />;
     }
   };
 

@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import {
+  Award,
   BookText,
   CheckSquare,
   Eye,
@@ -15,6 +16,7 @@ import {
   QuizModuleMeta,
   QuizProgressStats,
 } from '../data/quizzes';
+import { countBcsQuestions } from '../lib/bcsFilter';
 import { ExplorerBreadcrumb, ExplorerList, ExplorerRow } from './ExplorerList';
 import { GerundLectureViewer } from './GerundLectureViewer';
 import { McqStudyViewer } from './McqStudyViewer';
@@ -46,7 +48,9 @@ export type EnglishSubView =
   | 'noun-lecture'
   | 'noun-study'
   | 'noun-core'
-  | 'noun-quiz';
+  | 'noun-quiz'
+  | 'bcs-study'
+  | 'bcs-quiz';
 
 interface EnglishSectionProps {
   part: EnglishPart;
@@ -107,6 +111,41 @@ export const EnglishSection: React.FC<EnglishSectionProps> = ({
       );
     });
   }, [searchQuery]);
+
+  if (subView === 'bcs-study' && topic) {
+    const mod = ENGLISH_GRAMMAR_MODULES.find((m) => m.id === topic)!;
+    const bcsCount = countBcsQuestions(topic);
+    return (
+      <McqStudyViewer
+        topic={topic}
+        title={mod.title}
+        subtitle={`BCS Exam Questions · ${bcsCount} Qs`}
+        onlyBcs
+        onBack={() => onChangeSubView('overview')}
+        onStartQuiz={() => {
+          onSyncStats();
+          onChangeSubView('bcs-quiz');
+        }}
+        isDarkActive={isDarkActive}
+        onToggleTheme={onToggleTheme}
+      />
+    );
+  }
+
+  if (subView === 'bcs-quiz' && topic) {
+    const mod = ENGLISH_GRAMMAR_MODULES.find((m) => m.id === topic)!;
+    return (
+      <NativeQuizViewer
+        activeModule={mod}
+        topic={topic}
+        onlyBcs
+        onBack={() => onChangeSubView('overview')}
+        onSyncStats={onSyncStats}
+        isDarkActive={isDarkActive}
+        onToggleTheme={onToggleTheme}
+      />
+    );
+  }
 
   if (subView === 'preposition-study') {
     const mod = ENGLISH_GRAMMAR_MODULES[0];
@@ -553,6 +592,19 @@ export const EnglishSection: React.FC<EnglishSectionProps> = ({
                   subtitle={`${selectedTopicMeta.totalQuestions} Qs reduced to ${coreCount} formulas + examples`}
                   rightLabel={`${coreCount} rules`}
                   onClick={() => onChangeSubView(coreView)}
+                />
+                <ExplorerRow
+                  index={rowNumber++}
+                  kind="file"
+                  icon={<Award className="h-4 w-4" />}
+                  title={`BCS Questions (${countBcsQuestions(selectedTopicMeta.id)} Qs)`}
+                  subtitle={
+                    countBcsQuestions(selectedTopicMeta.id) > 0
+                      ? 'Previous BCS Preliminary & Written questions only'
+                      : 'No BCS exam tags in this chapter yet'
+                  }
+                  rightLabel="BCS Only"
+                  onClick={() => onChangeSubView('bcs-study')}
                 />
                 <ExplorerRow
                   index={rowNumber++}

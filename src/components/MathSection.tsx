@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import {
+  Award,
   BookText,
   CheckSquare,
   Eye,
@@ -15,6 +16,7 @@ import {
   QuizId,
   QuizProgressStats,
 } from '../data/quizzes';
+import { countBcsQuestions } from '../lib/bcsFilter';
 import { ExplorerBreadcrumb, ExplorerList, ExplorerRow } from './ExplorerList';
 import { MathLectureViewer } from './MathLectureViewer';
 import { McqStudyViewer } from './McqStudyViewer';
@@ -46,7 +48,9 @@ export type MathSubView =
   | 'se-lecture'
   | 'se-study'
   | 'se-core'
-  | 'se-quiz';
+  | 'se-quiz'
+  | 'bcs-study'
+  | 'bcs-quiz';
 
 interface MathSectionProps {
   part: MathPart;
@@ -135,6 +139,39 @@ export const MathSection: React.FC<MathSectionProps> = ({
       );
     });
   }, [isMathPart, part, searchQuery]);
+
+  if (subView === 'bcs-study') {
+    const bcsCount = countBcsQuestions(activeMeta.id);
+    return (
+      <McqStudyViewer
+        topic={activeMeta.id}
+        title={activeMeta.title}
+        subtitle={`BCS Exam Questions · ${bcsCount} Qs`}
+        onlyBcs
+        onBack={() => onChangeSubView('overview')}
+        onStartQuiz={() => {
+          onSyncStats();
+          onChangeSubView('bcs-quiz');
+        }}
+        isDarkActive={isDarkActive}
+        onToggleTheme={onToggleTheme}
+      />
+    );
+  }
+
+  if (subView === 'bcs-quiz') {
+    return (
+      <NativeQuizViewer
+        activeModule={activeMeta}
+        topic={activeMeta.id}
+        onlyBcs
+        onBack={() => onChangeSubView('overview')}
+        onSyncStats={onSyncStats}
+        isDarkActive={isDarkActive}
+        onToggleTheme={onToggleTheme}
+      />
+    );
+  }
 
   if (subView === 'math-lecture') {
     return (
@@ -566,6 +603,15 @@ export const MathSection: React.FC<MathSectionProps> = ({
             />
             <ExplorerRow
               index={4}
+              kind="file"
+              icon={<Award className="h-4 w-4" />}
+              title={`BCS Questions (${countBcsQuestions(activeMeta.id)} Qs)`}
+              subtitle="কেবল বিসিএস প্রিলিমিনারি ও লিখিত পরীক্ষার প্রশ্ন"
+              rightLabel="BCS Only"
+              onClick={() => onChangeSubView('bcs-study')}
+            />
+            <ExplorerRow
+              index={5}
               kind="file"
               icon={<CheckSquare className="h-4 w-4" />}
               title={

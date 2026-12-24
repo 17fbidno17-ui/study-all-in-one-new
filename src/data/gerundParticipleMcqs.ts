@@ -96,7 +96,7 @@ export const GERUND_PARTICIPLE_MCQS: StudyMcqItem[] = [
     options: ['Verbal noun', 'Participle', 'Verb', 'Gerund'],
     correctIndex: 3,
     exams: ['38th BCS'],
-    repeatCount: 2,
+    repeatCount: 1,
     importance: 3,
     explanation: 'Subject হিসেবে verb+ing বসায় "Reading" এখানে একটি Gerund।',
   },

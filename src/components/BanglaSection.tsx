@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import {
+  Award,
   BookOpen,
   BookText,
   CheckSquare,
@@ -19,9 +20,11 @@ import {
   BANGLA_BOOK_2012_METADATA,
   BANGLA_BOOK_2012_SANDHI,
 } from '../data/banglaBook2012';
+import { countBcsQuestions } from '../lib/bcsFilter';
 import { BanglaBook2012Viewer } from './BanglaBook2012Viewer';
 import { ExplorerBreadcrumb, ExplorerList, ExplorerRow } from './ExplorerList';
 import { McqStudyViewer } from './McqStudyViewer';
+import { NativeQuizViewer } from './NativeQuizViewer';
 import { ProgressRing } from './ProgressRing';
 import { QuizViewer } from './QuizViewer';
 import { SandhiLectureViewer } from './SandhiLectureViewer';
@@ -35,7 +38,9 @@ export type BanglaSubView =
   | 'sandhi-study'
   | 'sandhi-core'
   | 'sandhi-quiz'
-  | 'book-2012-sandhi';
+  | 'book-2012-sandhi'
+  | 'bcs-study'
+  | 'bcs-quiz';
 
 interface BanglaSectionProps {
   part: BanglaPart;
@@ -79,6 +84,39 @@ export const BanglaSection: React.FC<BanglaSectionProps> = ({
       'sandhi স্বরসন্ধি ব্যঞ্জনসন্ধি বিসর্গ book 2012 class 9-10 বোর্ড বই অনুশীলনী'.toLowerCase().includes(q)
     );
   }, [sandhiMeta, searchQuery]);
+
+  if (subView === 'bcs-study') {
+    const bcsCount = countBcsQuestions('sandhi');
+    return (
+      <McqStudyViewer
+        topic="sandhi"
+        title={sandhiMeta.title}
+        subtitle={`বিসিএস পরীক্ষার প্রশ্ন · ${bcsCount} Qs`}
+        onlyBcs
+        onBack={() => onChangeSubView('overview')}
+        onStartQuiz={() => {
+          onSyncStats();
+          onChangeSubView('bcs-quiz');
+        }}
+        isDarkActive={isDarkActive}
+        onToggleTheme={onToggleTheme}
+      />
+    );
+  }
+
+  if (subView === 'bcs-quiz') {
+    return (
+      <NativeQuizViewer
+        activeModule={sandhiMeta}
+        topic="sandhi"
+        onlyBcs
+        onBack={() => onChangeSubView('overview')}
+        onSyncStats={onSyncStats}
+        isDarkActive={isDarkActive}
+        onToggleTheme={onToggleTheme}
+      />
+    );
+  }
 
   if (subView === 'sandhi-lecture') {
     return (
@@ -305,6 +343,15 @@ export const BanglaSection: React.FC<BanglaSectionProps> = ({
             />
             <ExplorerRow
               index={5}
+              kind="file"
+              icon={<Award className="h-4 w-4" />}
+              title={`BCS Questions (${countBcsQuestions('sandhi')} Qs)`}
+              subtitle="কেবল বিসিএস পরীক্ষার সন্ধি প্রশ্ন ও ব্যাখ্যা"
+              rightLabel="BCS Only"
+              onClick={() => onChangeSubView('bcs-study')}
+            />
+            <ExplorerRow
+              index={6}
               kind="file"
               icon={<CheckSquare className="h-4 w-4" />}
               title={`Quiz · অনুশীলন (${sandhiMeta.totalQuestions} Qs)`}

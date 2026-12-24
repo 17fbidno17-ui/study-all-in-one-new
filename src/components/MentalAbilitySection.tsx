@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import {
+  Award,
   CheckSquare,
   Eye,
   Folder,
@@ -13,6 +14,7 @@ import {
   QuizId,
   QuizProgressStats,
 } from '../data/quizzes';
+import { countBcsQuestions } from '../lib/bcsFilter';
 import { ExplorerBreadcrumb, ExplorerList, ExplorerRow } from './ExplorerList';
 import { McqStudyViewer } from './McqStudyViewer';
 import { NativeQuizViewer } from './NativeQuizViewer';
@@ -27,7 +29,9 @@ export type MentalSubView =
   | 'coding-quiz'
   | 'blood-study'
   | 'blood-core'
-  | 'blood-quiz';
+  | 'blood-quiz'
+  | 'bcs-study'
+  | 'bcs-quiz';
 
 interface MentalAbilitySectionProps {
   selectedChapter: MentalChapterId;
@@ -77,6 +81,44 @@ export const MentalAbilitySection: React.FC<MentalAbilitySectionProps> = ({
       );
     });
   }, [searchQuery]);
+
+  if (subView === 'bcs-study' && selectedChapter) {
+    const mod = selectedChapter === 'coding' ? codingMeta : bloodMeta;
+    const bcsCount = countBcsQuestions(mod.id);
+    return (
+      <McqStudyViewer
+        topic={mod.id}
+        title={mod.title}
+        subtitle={`বিসিএস পরীক্ষার প্রশ্ন · ${bcsCount} Qs`}
+        onlyBcs
+        onBack={() => {
+          onSyncStats();
+          onChangeSubView('overview');
+        }}
+        onStartQuiz={() => {
+          onSyncStats();
+          onChangeSubView('bcs-quiz');
+        }}
+        isDarkActive={isDarkActive}
+        onToggleTheme={onToggleTheme}
+      />
+    );
+  }
+
+  if (subView === 'bcs-quiz' && selectedChapter) {
+    const mod = selectedChapter === 'coding' ? codingMeta : bloodMeta;
+    return (
+      <NativeQuizViewer
+        activeModule={mod}
+        topic={mod.id}
+        onlyBcs
+        onBack={() => onChangeSubView('overview')}
+        onSyncStats={onSyncStats}
+        isDarkActive={isDarkActive}
+        onToggleTheme={onToggleTheme}
+      />
+    );
+  }
 
   if (subView === 'coding-study') {
     return (
@@ -268,6 +310,15 @@ export const MentalAbilitySection: React.FC<MentalAbilitySectionProps> = ({
                 />
                 <ExplorerRow
                   index={3}
+                  kind="file"
+                  icon={<Award className="h-4 w-4" />}
+                  title={`BCS Questions (${countBcsQuestions(activeChapterMeta.id)} Qs)`}
+                  subtitle="কেবল বিসিএস প্রিলিমিনারি ও লিখিত পরীক্ষার প্রশ্ন"
+                  rightLabel="BCS Only"
+                  onClick={() => onChangeSubView('bcs-study')}
+                />
+                <ExplorerRow
+                  index={4}
                   kind="file"
                   icon={<CheckSquare className="h-4 w-4" />}
                   title={`MCQ Quiz (${activeChapterMeta.totalQuestions} Qs)`}

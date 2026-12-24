@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   ArrowUpRight,
+  Award,
   BarChart3,
   Binary,
   BookOpen,
@@ -28,6 +29,7 @@ import {
 } from 'lucide-react';
 import { BANGLA_BOOK_2012_METADATA, BANGLA_BOOK_2012_SANDHI } from '../data/banglaBook2012';
 import { getTopicConceptSummary } from '../data/coreConceptGroups';
+import { countBcsQuestions } from '../lib/bcsFilter';
 import { buildModelTestSchedule, readModelTestStore } from '../data/modelTests';
 import {
   P2A_SUBJECTS,
@@ -54,8 +56,10 @@ import { ModelTestSection } from './ModelTestSection';
 import { NativeQuizViewer } from './NativeQuizViewer';
 import { NounLectureViewer } from './NounLectureViewer';
 import { P2ASuggestionSection } from './P2ASuggestionSection';
+import { PreviousBcsSection } from './PreviousBcsSection';
 import { ProgressRing } from './ProgressRing';
 import { ProgressView } from './ProgressView';
+import { PREVIOUS_BCS_EXAMS, PREVIOUS_BCS_TOTAL_QUESTIONS, PreviousBcsExam } from '../data/previousBcsQuestions';
 import { QuizViewer } from './QuizViewer';
 import { SandhiLectureViewer } from './SandhiLectureViewer';
 import { StudioActionTarget, StudioCommandPalette } from './StudioCommandPalette';
@@ -69,6 +73,7 @@ export type AuraScreen =
   | 'math'
   | 'mental'
   | 'exam'
+  | 'prev-bcs'
   | 'p2a'
   | 'progress'
   | 'developer';
@@ -84,6 +89,8 @@ interface AuraWorkspaceProps {
   onSelectP2ASubject: (id: string | null) => void;
   selectedModelTestNumber: number | null;
   onSelectModelTestNumber: (testNumber: number | null) => void;
+  selectedPreviousBcsExamId: PreviousBcsExam['id'] | null;
+  onSelectPreviousBcsExamId: (examId: PreviousBcsExam['id'] | null) => void;
   statsByQuiz: Record<QuizId, QuizProgressStats>;
   onSyncStats: () => void;
   onJumpToQuiz: (id: QuizId) => void;
@@ -134,6 +141,8 @@ export const AuraWorkspace: React.FC<AuraWorkspaceProps> = ({
   onSelectP2ASubject,
   selectedModelTestNumber,
   onSelectModelTestNumber,
+  selectedPreviousBcsExamId,
+  onSelectPreviousBcsExamId,
   statsByQuiz,
   onSyncStats,
   onJumpToQuiz,
@@ -331,6 +340,16 @@ export const AuraWorkspace: React.FC<AuraWorkspaceProps> = ({
           washClass,
           icon: Layers,
           onClick: () => onOpenViewer({ kind: 'core', quizId: mod.id }),
+        },
+        {
+          id: 'bcs',
+          kicker: 'BCS Only',
+          title: `BCS Questions (${countBcsQuestions(mod.id)} Qs)`,
+          subtitle: 'Genuine BCS Preliminary & Written questions only',
+          meta: 'BCS',
+          washClass,
+          icon: Award,
+          onClick: () => onOpenViewer({ kind: 'bcs', quizId: mod.id }),
         },
         {
           id: 'quiz',
@@ -800,6 +819,44 @@ export const AuraWorkspace: React.FC<AuraWorkspaceProps> = ({
       );
     }
 
+    if (activeViewer.kind === 'bcs') {
+      return (
+        <McqStudyViewer
+          topic={mod.id}
+          onlyBcs
+          title={mod.title}
+          subtitle={`${mod.source} · BCS Questions Only`}
+          onBack={() => {
+            onSyncStats();
+            onOpenViewer(null);
+          }}
+          onStartQuiz={() => {
+            onSyncStats();
+            onOpenViewer({ kind: 'bcs-quiz', quizId: mod.id });
+          }}
+          isDarkActive={isDarkActive}
+          onToggleTheme={() => onChangeTheme(isDarkActive ? 'light' : 'dark')}
+        />
+      );
+    }
+
+    if (activeViewer.kind === 'bcs-quiz') {
+      return (
+        <NativeQuizViewer
+          activeModule={mod}
+          topic={mod.id}
+          onlyBcs
+          onBack={() => {
+            onSyncStats();
+            onOpenViewer(null);
+          }}
+          onSyncStats={onSyncStats}
+          isDarkActive={isDarkActive}
+          onToggleTheme={() => onChangeTheme(isDarkActive ? 'light' : 'dark')}
+        />
+      );
+    }
+
     if (activeViewer.kind === 'core') {
       const modeLabel =
         mod.subject === 'math'
@@ -862,7 +919,8 @@ export const AuraWorkspace: React.FC<AuraWorkspaceProps> = ({
 
   const isInsideDeep =
     (activeScreen === 'p2a' && p2aSubjectId !== null) ||
-    (activeScreen === 'exam' && selectedModelTestNumber !== null);
+    (activeScreen === 'exam' && selectedModelTestNumber !== null) ||
+    (activeScreen === 'prev-bcs' && selectedPreviousBcsExamId !== null);
 
   const sidebarGeneral: {
     id: AuraScreen;
@@ -882,6 +940,7 @@ export const AuraWorkspace: React.FC<AuraWorkspaceProps> = ({
     icon: React.ComponentType<{ className?: string }>;
   }[] = [
     { id: 'exam', label: 'Model Test 100', icon: ClipboardCheck },
+    { id: 'prev-bcs', label: 'Previous BCS', icon: Landmark },
     { id: 'p2a', label: 'P2A Suggestion', icon: ListOrdered },
     { id: 'progress', label: 'Progress', icon: BarChart3 },
     { id: 'developer', label: 'Developer', icon: User },
@@ -894,6 +953,7 @@ export const AuraWorkspace: React.FC<AuraWorkspaceProps> = ({
     { id: 'math', label: 'Math' },
     { id: 'mental', label: 'Mental' },
     { id: 'exam', label: 'Model 100' },
+    { id: 'prev-bcs', label: 'BCS Papers' },
   ];
 
   const mobileDockItems: {
@@ -907,6 +967,7 @@ export const AuraWorkspace: React.FC<AuraWorkspaceProps> = ({
     { id: 'math', label: 'Math', icon: Calculator },
     { id: 'mental', label: 'IQ', icon: Brain },
     { id: 'exam', label: 'Exam', icon: ClipboardCheck },
+    { id: 'prev-bcs', label: 'BCS', icon: Landmark },
     { id: 'p2a', label: 'P2A', icon: ListOrdered },
     { id: 'progress', label: 'Stats', icon: BarChart3 },
     { id: 'developer', label: 'Dev', icon: User },
@@ -916,6 +977,8 @@ export const AuraWorkspace: React.FC<AuraWorkspaceProps> = ({
     onSyncStats();
     if (next === 'exam' && activeScreen === 'exam') {
       onSelectModelTestNumber(null);
+    } else if (next === 'prev-bcs' && activeScreen === 'prev-bcs') {
+      onSelectPreviousBcsExamId(null);
     } else if (next === 'p2a' && activeScreen === 'p2a') {
       onSelectP2ASubject(null);
     } else if (
@@ -1157,6 +1220,14 @@ export const AuraWorkspace: React.FC<AuraWorkspaceProps> = ({
                 isDarkActive={isDarkActive}
                 onToggleTheme={() => onChangeTheme(isDarkActive ? 'light' : 'dark')}
               />
+            ) : activeScreen === 'prev-bcs' ? (
+              <PreviousBcsSection
+                selectedExamId={selectedPreviousBcsExamId}
+                onSelectExamId={onSelectPreviousBcsExamId}
+                onSyncStats={onSyncStats}
+                isDarkActive={isDarkActive}
+                onToggleTheme={() => onChangeTheme(isDarkActive ? 'light' : 'dark')}
+              />
             ) : activeScreen === 'p2a' ? (
               <P2ASuggestionSection
                 selectedSubjectId={p2aSubjectId}
@@ -1341,6 +1412,34 @@ export const AuraWorkspace: React.FC<AuraWorkspaceProps> = ({
                       <ArrowUpRight className="h-4 w-4" />
                     </span>
                   </div>
+                </button>
+
+                {/* Full-Width Previous BCS Questions Showcase Card */}
+                <button
+                  type="button"
+                  onClick={() => handleScreenTap('prev-bcs')}
+                  className="aura-glass aura-liquid-shimmer aura-liquid-delay-2 group flex flex-col justify-between gap-4 rounded-[28px] p-5 text-left sm:flex-row sm:items-center sm:p-6 md:col-span-12"
+                >
+                  <div className="flex items-center gap-4 min-w-0">
+                    <span className="aura-wash-bangla flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border-2 border-white/85 text-teal-700 dark:text-teal-300">
+                      <Landmark className="h-6 w-6" />
+                    </span>
+                    <div className="min-w-0">
+                      <div className="text-xs font-semibold text-teal-700 dark:text-teal-300 tabular-nums">
+                        {PREVIOUS_BCS_EXAMS.length} FULL PAPERS · 48TH–51ST BCS · {PREVIOUS_BCS_TOTAL_QUESTIONS} MCQS
+                      </div>
+                      <div className="mt-0.5 text-xl font-bold tracking-tight text-[#1e1d26] dark:text-white">
+                        Previous BCS Questions
+                      </div>
+                      <p className="mt-0.5 text-xs text-[#5d5b6c] dark:text-[#b7b3c9] tabular-nums">
+                        Study & Quiz modes · Original PDF preview · Step-by-step math solutions
+                      </p>
+                    </div>
+                  </div>
+                  <span className="aura-glass-strong inline-flex h-10 shrink-0 items-center gap-2 self-start rounded-full px-4 text-xs font-bold text-[#1e1d26] transition-transform group-hover:translate-x-0.5 dark:text-white sm:self-auto">
+                    <span>Open Papers</span>
+                    <ArrowUpRight className="h-4 w-4 text-teal-600 dark:text-teal-300" />
+                  </span>
                 </button>
 
                 {/* Full-Width Model Test 100 Marks Showcase Card */}

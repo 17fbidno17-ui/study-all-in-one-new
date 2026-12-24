@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
+  Award,
   BarChart3,
   Binary,
   BookOpen,
@@ -25,8 +26,10 @@ import {
 } from 'lucide-react';
 import { BANGLA_BOOK_2012_METADATA, BANGLA_BOOK_2012_SANDHI } from '../data/banglaBook2012';
 import { getTopicConceptSummary } from '../data/coreConceptGroups';
+import { countBcsQuestions } from '../lib/bcsFilter';
 import { buildModelTestSchedule, readModelTestStore } from '../data/modelTests';
 import { P2A_TOTAL_CONCEPTS, P2A_TOTAL_QUESTIONS } from '../data/p2aSuggestions';
+import { PREVIOUS_BCS_TOTAL_QUESTIONS, PreviousBcsExam } from '../data/previousBcsQuestions';
 import {
   ALL_QUIZ_MODULES,
   BANK_MATH_MODULES,
@@ -48,6 +51,7 @@ import { ModelTestSection } from './ModelTestSection';
 import { NativeQuizViewer } from './NativeQuizViewer';
 import { NounLectureViewer } from './NounLectureViewer';
 import { P2ASuggestionSection } from './P2ASuggestionSection';
+import { PreviousBcsSection } from './PreviousBcsSection';
 import { ProgressView } from './ProgressView';
 import { QuizViewer } from './QuizViewer';
 import { SandhiLectureViewer } from './SandhiLectureViewer';
@@ -62,6 +66,7 @@ export type NokiaScreen =
   | 'math'
   | 'mental'
   | 'exam'
+  | 'prev-bcs'
   | 'p2a'
   | 'progress'
   | 'developer';
@@ -77,6 +82,8 @@ interface Nokia2700WorkspaceProps {
   onSelectP2ASubject: (id: string | null) => void;
   selectedModelTestNumber: number | null;
   onSelectModelTestNumber: (testNumber: number | null) => void;
+  selectedPreviousBcsExamId: PreviousBcsExam['id'] | null;
+  onSelectPreviousBcsExamId: (examId: PreviousBcsExam['id'] | null) => void;
   statsByQuiz: Record<QuizId, QuizProgressStats>;
   onSyncStats: () => void;
   onJumpToQuiz: (id: QuizId) => void;
@@ -132,6 +139,8 @@ export const Nokia2700Workspace: React.FC<Nokia2700WorkspaceProps> = ({
   onSelectP2ASubject,
   selectedModelTestNumber,
   onSelectModelTestNumber,
+  selectedPreviousBcsExamId,
+  onSelectPreviousBcsExamId,
   statsByQuiz,
   onSyncStats,
   onJumpToQuiz,
@@ -188,6 +197,8 @@ export const Nokia2700Workspace: React.FC<Nokia2700WorkspaceProps> = ({
     onSyncStats();
     if (next === 'exam' && activeScreen === 'exam') {
       onSelectModelTestNumber(null);
+    } else if (next === 'prev-bcs' && activeScreen === 'prev-bcs') {
+      onSelectPreviousBcsExamId(null);
     } else if (next === 'p2a' && activeScreen === 'p2a') {
       onSelectP2ASubject(null);
     } else if (
@@ -285,6 +296,15 @@ export const Nokia2700Workspace: React.FC<Nokia2700WorkspaceProps> = ({
         tint: '#334155',
         onClick: () => handleScreenTap('developer'),
       },
+      {
+        key: '0',
+        id: 'prev-bcs',
+        label: 'Previous BCS',
+        sub: `${PREVIOUS_BCS_TOTAL_QUESTIONS} Qs · 48th–51st`,
+        icon: Landmark,
+        tint: '#0c4a6e',
+        onClick: () => handleScreenTap('prev-bcs'),
+      },
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
@@ -318,8 +338,16 @@ export const Nokia2700Workspace: React.FC<Nokia2700WorkspaceProps> = ({
         return;
       }
       if (activeScreen === 'menu' && !paletteOpen && !activeViewer) {
+        if (e.key === '0') {
+          const prevItem = menuGridItems.find((i) => i.key === '0');
+          if (prevItem) {
+            e.preventDefault();
+            prevItem.onClick();
+            return;
+          }
+        }
         const idx = Number(e.key) - 1;
-        if (idx >= 0 && idx < menuGridItems.length) {
+        if (idx >= 0 && idx < 9 && idx < menuGridItems.length) {
           e.preventDefault();
           setSelectedMenuIdx(idx);
           menuGridItems[idx].onClick();
@@ -414,6 +442,17 @@ export const Nokia2700Workspace: React.FC<Nokia2700WorkspaceProps> = ({
           onClick: () => {
             onSyncStats();
             onOpenViewer({ kind: 'core', quizId: mod.id });
+          },
+        },
+        {
+          id: `${mod.id}-bcs`,
+          title: 'BCS Questions',
+          subtitle: 'Genuine BCS Preliminary & Written only',
+          meta: `${countBcsQuestions(mod.id)} Qs`,
+          icon: Award,
+          onClick: () => {
+            onSyncStats();
+            onOpenViewer({ kind: 'bcs', quizId: mod.id });
           },
         },
       ];
@@ -964,6 +1003,44 @@ export const Nokia2700Workspace: React.FC<Nokia2700WorkspaceProps> = ({
       );
     }
 
+    if (activeViewer.kind === 'bcs') {
+      return (
+        <McqStudyViewer
+          topic={mod.id}
+          onlyBcs
+          title={mod.title}
+          subtitle={`${mod.source} · BCS Questions Only`}
+          onBack={() => {
+            onSyncStats();
+            onOpenViewer(null);
+          }}
+          onStartQuiz={() => {
+            onSyncStats();
+            onOpenViewer({ kind: 'bcs-quiz', quizId: mod.id });
+          }}
+          isDarkActive={isDarkActive}
+          onToggleTheme={() => onChangeTheme(isDarkActive ? 'light' : 'dark')}
+        />
+      );
+    }
+
+    if (activeViewer.kind === 'bcs-quiz') {
+      return (
+        <NativeQuizViewer
+          activeModule={mod}
+          topic={mod.id}
+          onlyBcs
+          onBack={() => {
+            onSyncStats();
+            onOpenViewer(null);
+          }}
+          onSyncStats={onSyncStats}
+          isDarkActive={isDarkActive}
+          onToggleTheme={() => onChangeTheme(isDarkActive ? 'light' : 'dark')}
+        />
+      );
+    }
+
     if (activeViewer.kind === 'core') {
       const modeLabel =
         mod.subject === 'math'
@@ -1026,7 +1103,8 @@ export const Nokia2700Workspace: React.FC<Nokia2700WorkspaceProps> = ({
 
   const isInsideDeep =
     (activeScreen === 'p2a' && p2aSubjectId !== null) ||
-    (activeScreen === 'exam' && selectedModelTestNumber !== null);
+    (activeScreen === 'exam' && selectedModelTestNumber !== null) ||
+    (activeScreen === 'prev-bcs' && selectedPreviousBcsExamId !== null);
 
   const handleSoftkeyBack = () => {
     onSyncStats();
@@ -1044,13 +1122,15 @@ export const Nokia2700Workspace: React.FC<Nokia2700WorkspaceProps> = ({
       ? 'Menu'
       : activeScreen === 'exam'
         ? 'Model Tests'
-        : activeScreen === 'p2a'
-          ? 'P2A Suggestions'
-          : activeScreen === 'progress'
-            ? 'Study Progress'
-            : activeScreen === 'developer'
-              ? 'Settings'
-              : subjectContent?.heading || 'Study';
+        : activeScreen === 'prev-bcs'
+          ? 'Previous BCS'
+          : activeScreen === 'p2a'
+            ? 'P2A Suggestions'
+            : activeScreen === 'progress'
+              ? 'Study Progress'
+              : activeScreen === 'developer'
+                ? 'Settings'
+                : subjectContent?.heading || 'Study';
 
   const batterySegments = Math.max(1, Math.min(4, Math.ceil((overallPercent || 1) / 25)));
   const clock = formatClockParts(now);
@@ -1230,6 +1310,14 @@ export const Nokia2700Workspace: React.FC<Nokia2700WorkspaceProps> = ({
             isDarkActive={isDarkActive}
             onToggleTheme={() => onChangeTheme(isDarkActive ? 'light' : 'dark')}
           />
+        ) : activeScreen === 'prev-bcs' ? (
+          <PreviousBcsSection
+            selectedExamId={selectedPreviousBcsExamId}
+            onSelectExamId={onSelectPreviousBcsExamId}
+            onSyncStats={onSyncStats}
+            isDarkActive={isDarkActive}
+            onToggleTheme={() => onChangeTheme(isDarkActive ? 'light' : 'dark')}
+          />
         ) : activeScreen === 'p2a' ? (
           <P2ASuggestionSection
             selectedSubjectId={p2aSubjectId}
@@ -1258,12 +1346,12 @@ export const Nokia2700Workspace: React.FC<Nokia2700WorkspaceProps> = ({
                 <span>{focusedMenuItem.sub}</span>
               </div>
               <span className="shrink-0 font-semibold tabular-nums text-[var(--s40-blue)] dark:text-blue-400">
-                1–9 / Arrows
+                1–9, 0 / Arrows
               </span>
             </div>
 
             <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
-              {menuGridItems.map((item, idx) => {
+              {menuGridItems.slice(0, 9).map((item, idx) => {
                 const Icon = item.icon;
                 const isSelected = selectedMenuIdx === idx;
                 return (
@@ -1305,6 +1393,42 @@ export const Nokia2700Workspace: React.FC<Nokia2700WorkspaceProps> = ({
                 );
               })}
             </div>
+
+            {/* Classic Nokia Keypad '0' Banner for Previous BCS Questions (48th–51st) */}
+            {menuGridItems[9] && (() => {
+              const prevItem = menuGridItems[9];
+              const PrevIcon = prevItem.icon;
+              return (
+                <button
+                  type="button"
+                  onClick={prevItem.onClick}
+                  className="s40-card flex w-full items-center justify-between gap-3 rounded-xl border border-[var(--s40-border)] bg-[var(--s40-lcd)] px-4 py-3 text-left transition-all hover:border-[var(--s40-blue)]/50 active:scale-[0.99]"
+                >
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span
+                      style={{
+                        background: `linear-gradient(155deg, ${prevItem.tint}ee 0%, ${prevItem.tint} 60%, #091326cc 100%)`,
+                      }}
+                      className="s40-app-icon relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-black/15 text-white"
+                    >
+                      <PrevIcon className="relative z-10 h-5 w-5" />
+                      <span className="s40-tile-key absolute -right-1.5 -top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded border border-[var(--s40-border)] bg-[var(--s40-surface)] px-1 text-[9px] font-bold tabular-nums text-[var(--s40-ink)]">
+                        0
+                      </span>
+                    </span>
+                    <div className="min-w-0">
+                      <div className="truncate text-sm font-bold tracking-tight text-[var(--s40-ink)]">
+                        Previous BCS Questions
+                      </div>
+                      <div className="truncate text-xs text-[var(--s40-muted)]">
+                        48th, 49th, 50th &amp; 51st BCS · {PREVIOUS_BCS_TOTAL_QUESTIONS} MCQs · PDF &amp; Chapterwise
+                      </div>
+                    </div>
+                  </div>
+                  <ChevronRight className="h-4 w-4 shrink-0 text-[var(--s40-muted)]" />
+                </button>
+              );
+            })()}
           </div>
         ) : subjectContent ? (
           /* S40 SUBJECT / CHAPTER / TOPIC ACTION NUMBERED LIST */

@@ -7,6 +7,13 @@ import {
 } from './mathMcqs';
 import { MATH_SIMPLE_EQUATION_MCQS } from './simpleEquationMcqs';
 import { BLOOD_RELATION_MCQS, CODING_DECODING_MCQS } from './mentalAbilityMcqs';
+import { BCS_ADDITIONAL_MCQS } from './bcsAdditionalMcqs';
+import { PREVIOUS_BCS_CHAPTERWISE_MCQS } from './previousBcsChapterwise';
+
+const bcsExtraFor = (topic: QuizId) => [
+  ...BCS_ADDITIONAL_MCQS.filter((q) => q.topic === topic),
+  ...PREVIOUS_BCS_CHAPTERWISE_MCQS.filter((q) => q.topic === topic),
+];
 
 export type SubjectId = 'english' | 'bangla' | 'math' | 'mental-ability';
 export type QuizId =
@@ -116,9 +123,12 @@ export const ENGLISH_GRAMMAR_MODULES: QuizModuleMeta[] = [
     source: 'MASTER & English Magic',
     htmlPath: '',
     storageKey: 'gerundParticipleQuiz_v1',
-    totalQuestions: GERUND_PARTICIPLE_MCQS.length,
+    totalQuestions: GERUND_PARTICIPLE_MCQS.length + bcsExtraFor('gerund-participle').length,
     hasLecture: true,
-    answerKey: GERUND_PARTICIPLE_MCQS.map((q) => q.correctIndex),
+    answerKey: [
+      ...GERUND_PARTICIPLE_MCQS,
+      ...bcsExtraFor('gerund-participle'),
+    ].map((q) => q.correctIndex),
   },
   {
     id: 'noun-determiner-article-number',
@@ -132,9 +142,14 @@ export const ENGLISH_GRAMMAR_MODULES: QuizModuleMeta[] = [
     source: 'MASTER, English Magic & Preceptors’ Digest',
     htmlPath: '',
     storageKey: 'nounDeterminerArticleNumberQuiz_v1',
-    totalQuestions: NOUN_DETERMINER_ARTICLE_NUMBER_MCQS.length,
+    totalQuestions:
+      NOUN_DETERMINER_ARTICLE_NUMBER_MCQS.length +
+      bcsExtraFor('noun-determiner-article-number').length,
     hasLecture: true,
-    answerKey: NOUN_DETERMINER_ARTICLE_NUMBER_MCQS.map((q) => q.correctIndex),
+    answerKey: [
+      ...NOUN_DETERMINER_ARTICLE_NUMBER_MCQS,
+      ...bcsExtraFor('noun-determiner-article-number'),
+    ].map((q) => q.correctIndex),
   },
 ];
 
@@ -180,9 +195,12 @@ export const MATH_MODULES: QuizModuleMeta[] = [
     source: "Khairul's Basic Math & BCS Analysis",
     htmlPath: '',
     storageKey: 'mathExponentQuiz_v1',
-    totalQuestions: MATH_EXPONENT_MCQS.length,
+    totalQuestions: MATH_EXPONENT_MCQS.length + bcsExtraFor('math-exponent').length,
     hasLecture: true,
-    answerKey: MATH_EXPONENT_MCQS.map((q) => q.correctIndex),
+    answerKey: [
+      ...MATH_EXPONENT_MCQS,
+      ...bcsExtraFor('math-exponent'),
+    ].map((q) => q.correctIndex),
   },
   {
     id: 'math-logarithm',
@@ -196,9 +214,12 @@ export const MATH_MODULES: QuizModuleMeta[] = [
     source: "Khairul's Basic Math & Preceptors' Digest",
     htmlPath: '',
     storageKey: 'mathLogarithmQuiz_v1',
-    totalQuestions: MATH_LOGARITHM_MCQS.length,
+    totalQuestions: MATH_LOGARITHM_MCQS.length + bcsExtraFor('math-logarithm').length,
     hasLecture: true,
-    answerKey: MATH_LOGARITHM_MCQS.map((q) => q.correctIndex),
+    answerKey: [
+      ...MATH_LOGARITHM_MCQS,
+      ...bcsExtraFor('math-logarithm'),
+    ].map((q) => q.correctIndex),
   },
   {
     id: 'math-simple-equation',
@@ -212,9 +233,13 @@ export const MATH_MODULES: QuizModuleMeta[] = [
     source: "Khairul's Basic Math",
     htmlPath: '',
     storageKey: 'mathSimpleEquationQuiz_v1',
-    totalQuestions: MATH_SIMPLE_EQUATION_MCQS.length,
+    totalQuestions:
+      MATH_SIMPLE_EQUATION_MCQS.length + bcsExtraFor('math-simple-equation').length,
     hasLecture: true,
-    answerKey: MATH_SIMPLE_EQUATION_MCQS.map((q) => q.correctIndex),
+    answerKey: [
+      ...MATH_SIMPLE_EQUATION_MCQS,
+      ...bcsExtraFor('math-simple-equation'),
+    ].map((q) => q.correctIndex),
   },
 ];
 
@@ -250,8 +275,11 @@ export const MENTAL_ABILITY_MODULES: QuizModuleMeta[] = [
     source: "Khairul's Mental Ability",
     htmlPath: '',
     storageKey: 'mentalCodingQuiz_v1',
-    totalQuestions: CODING_DECODING_MCQS.length,
-    answerKey: CODING_DECODING_MCQS.map((q) => q.correctIndex),
+    totalQuestions: CODING_DECODING_MCQS.length + bcsExtraFor('mental-coding').length,
+    answerKey: [
+      ...CODING_DECODING_MCQS,
+      ...bcsExtraFor('mental-coding'),
+    ].map((q) => q.correctIndex),
   },
   {
     id: 'mental-blood',
@@ -265,8 +293,11 @@ export const MENTAL_ABILITY_MODULES: QuizModuleMeta[] = [
     source: "Khairul's Mental Ability",
     htmlPath: '',
     storageKey: 'mentalBloodQuiz_v1',
-    totalQuestions: BLOOD_RELATION_MCQS.length,
-    answerKey: BLOOD_RELATION_MCQS.map((q) => q.correctIndex),
+    totalQuestions: BLOOD_RELATION_MCQS.length + bcsExtraFor('mental-blood').length,
+    answerKey: [
+      ...BLOOD_RELATION_MCQS,
+      ...bcsExtraFor('mental-blood'),
+    ].map((q) => q.correctIndex),
   },
 ];
 

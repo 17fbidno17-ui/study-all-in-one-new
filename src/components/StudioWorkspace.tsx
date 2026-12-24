@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import {
   ArrowLeft,
+  Award,
   Binary,
   BookOpen,
   BookOpenCheck,
@@ -17,6 +18,7 @@ import {
   Users,
 } from 'lucide-react';
 import { getTopicConceptSummary } from '../data/coreConceptGroups';
+import { countBcsQuestions } from '../lib/bcsFilter';
 import { BANGLA_BOOK_2012_METADATA, BANGLA_BOOK_2012_SANDHI } from '../data/banglaBook2012';
 import {
   ALL_QUIZ_MODULES,
@@ -50,6 +52,8 @@ export interface StudioFolderPath {
 export type StudioActiveViewer =
   | null
   | { kind: 'study'; quizId: QuizId }
+  | { kind: 'bcs'; quizId: QuizId }
+  | { kind: 'bcs-quiz'; quizId: QuizId }
   | { kind: 'core'; quizId: QuizId }
   | { kind: 'quiz'; quizId: QuizId }
   | {
@@ -239,6 +243,15 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = ({
           }`,
           rightLabel: 'Core',
           onClick: () => onOpenViewer({ kind: 'core', quizId: mod.id }),
+        },
+        {
+          id: 'bcs',
+          kind: 'file',
+          icon: <Award className="h-4 w-4" />,
+          title: `BCS Questions (${countBcsQuestions(mod.id)} Qs)`,
+          subtitle: 'Genuine BCS Preliminary & Written questions only',
+          rightLabel: 'BCS Only',
+          onClick: () => onOpenViewer({ kind: 'bcs', quizId: mod.id }),
         },
         {
           id: 'quiz',
@@ -660,6 +673,44 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = ({
             onSyncStats();
             onOpenViewer({ kind: 'quiz', quizId: mod.id });
           }}
+          isDarkActive={isDarkActive}
+          onToggleTheme={onToggleTheme}
+        />
+      );
+    }
+
+    if (activeViewer.kind === 'bcs') {
+      return (
+        <McqStudyViewer
+          topic={mod.id}
+          onlyBcs
+          title={mod.title}
+          subtitle={`${mod.source} · BCS Questions Only`}
+          onBack={() => {
+            onSyncStats();
+            onOpenViewer(null);
+          }}
+          onStartQuiz={() => {
+            onSyncStats();
+            onOpenViewer({ kind: 'bcs-quiz', quizId: mod.id });
+          }}
+          isDarkActive={isDarkActive}
+          onToggleTheme={onToggleTheme}
+        />
+      );
+    }
+
+    if (activeViewer.kind === 'bcs-quiz') {
+      return (
+        <NativeQuizViewer
+          activeModule={mod}
+          topic={mod.id}
+          onlyBcs
+          onBack={() => {
+            onSyncStats();
+            onOpenViewer(null);
+          }}
+          onSyncStats={onSyncStats}
           isDarkActive={isDarkActive}
           onToggleTheme={onToggleTheme}
         />

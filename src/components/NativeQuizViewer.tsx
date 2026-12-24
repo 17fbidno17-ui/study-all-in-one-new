@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { MCQ_STUDY_BANK, McqTopic, StudyMcqItem } from '../data/mcqBank';
 import { QuizModuleMeta, QuizSessionRecord } from '../data/quizzes';
+import { getBcsQuestions } from '../lib/bcsFilter';
 import { BookSolutionRenderer } from './BookSolutionRenderer';
 import { MathText } from './MathText';
 import { tryAutoFullscreen } from './QuizViewer';
@@ -17,6 +18,7 @@ import { tryAutoFullscreen } from './QuizViewer';
 interface NativeQuizViewerProps {
   activeModule: QuizModuleMeta;
   topic: McqTopic;
+  onlyBcs?: boolean;
   onBack: () => void;
   onSyncStats: () => void;
   isDarkActive?: boolean;
@@ -132,21 +134,31 @@ function msgFor(pct: number, topic: McqTopic): string {
 export const NativeQuizViewer: React.FC<NativeQuizViewerProps> = ({
   activeModule,
   topic,
+  onlyBcs = false,
   onBack,
   onSyncStats,
   isDarkActive = false,
   onToggleTheme,
 }) => {
+  const effectiveStorageKey = onlyBcs ? `${activeModule.storageKey}_bcs` : activeModule.storageKey;
   const isBengali =
-    topic === 'math-exponent' || topic === 'mental-coding' || topic === 'mental-blood';
+    topic === 'sandhi' ||
+    topic === 'math-exponent' ||
+    topic === 'math-logarithm' ||
+    topic === 'math-simple-equation' ||
+    topic === 'mental-coding' ||
+    topic === 'mental-blood';
   const isMentalAbility = topic === 'mental-coding' || topic === 'mental-blood';
   const questions: StudyMcqItem[] = useMemo(
-    () => MCQ_STUDY_BANK.filter((item) => item.topic === topic),
-    [topic]
+    () =>
+      onlyBcs
+        ? getBcsQuestions(topic)
+        : MCQ_STUDY_BANK.filter((item) => item.topic === topic),
+    [onlyBcs, topic]
   );
 
   const [quizState, setQuizState] = useState<StoredQuizState>(() =>
-    readStoredState(activeModule.storageKey)
+    readStoredState(effectiveStorageKey)
   );
   const [screen, setScreen] = useState<'home' | 'quiz' | 'result'>('home');
   const [batchSizeInput, setBatchSizeInput] = useState('25');
@@ -189,10 +201,10 @@ export const NativeQuizViewer: React.FC<NativeQuizViewerProps> = ({
   const persistState = useCallback(
     (next: StoredQuizState) => {
       setQuizState(next);
-      saveStoredState(activeModule.storageKey, next);
+      saveStoredState(effectiveStorageKey, next);
       onSyncStats();
     },
-    [activeModule.storageKey, onSyncStats]
+    [effectiveStorageKey, onSyncStats]
   );
 
   const handleBack = useCallback(() => {
@@ -481,10 +493,10 @@ export const NativeQuizViewer: React.FC<NativeQuizViewerProps> = ({
 
         <div className="min-w-0 text-center">
           <div className="text-sm font-bold text-slate-900 truncate dark:text-slate-100">
-            {activeModule.title}
+            {onlyBcs ? `${activeModule.title} · BCS Only` : activeModule.title}
           </div>
           <div className="text-[11px] text-slate-500 truncate dark:text-slate-400">
-            {activeModule.kicker} · {questions.length} Qs
+            {onlyBcs ? `BCS Questions · ${questions.length} Qs` : `${activeModule.kicker} · ${questions.length} Qs`}
           </div>
         </div>
 
@@ -518,7 +530,13 @@ export const NativeQuizViewer: React.FC<NativeQuizViewerProps> = ({
       {/* Main Centered Quiz Card (matches .app max-width: 960px in English/Bangla HTML) */}
       <div ref={scrollContainerRef} className="flex-1 overflow-y-auto p-2.5 sm:p-4">
         <div className="mx-auto w-full max-w-[960px]">
-          {screen === 'quiz' && activeBatch && activeQuestion && activeQuestionIndex !== null ? (
+          {onlyBcs && questions.length === 0 ? (
+            <div className="rounded-2xl bg-white p-8 text-center text-sm text-slate-600 shadow-[0_2px_10px_rgba(0,0,0,0.06)] dark:bg-[#1b1e24] dark:text-slate-300">
+              {isBengali
+                ? 'এই অধ্যায়ে এখনো কোনো বিসিএস পরীক্ষার প্রশ্ন ট্যাগ করা হয়নি।'
+                : 'No BCS exam questions are tagged in this chapter yet.'}
+            </div>
+          ) : screen === 'quiz' && activeBatch && activeQuestion && activeQuestionIndex !== null ? (
             /* #quiz card */
             <div className="rounded-2xl bg-white p-[18px] shadow-[0_2px_10px_rgba(0,0,0,0.06)] dark:bg-[#1b1e24]">
               <div className="flex flex-wrap items-center justify-between gap-2">

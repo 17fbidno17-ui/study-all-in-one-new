@@ -7,6 +7,7 @@ import {
   ChevronLeft,
   ChevronRight,
   ClipboardCheck,
+  Landmark,
   Languages,
   ListOrdered,
   Moon,
@@ -43,7 +44,9 @@ import { ModelTestSection } from './components/ModelTestSection';
 import { Nokia2700Workspace, NokiaScreen } from './components/Nokia2700Workspace';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { P2ASuggestionSection } from './components/P2ASuggestionSection';
+import { PreviousBcsSection } from './components/PreviousBcsSection';
 import { ProgressView } from './components/ProgressView';
+import { PreviousBcsExam } from './data/previousBcsQuestions';
 import { PS5Screen, PS5Workspace } from './components/PS5Workspace';
 import { tryAutoFullscreen } from './components/QuizViewer';
 import { StudioActionTarget } from './components/StudioCommandPalette';
@@ -72,6 +75,7 @@ type AppTab =
   | 'math'
   | 'mental'
   | 'exam'
+  | 'prev-bcs'
   | 'p2a'
   | 'progress'
   | 'developer';
@@ -119,6 +123,9 @@ export default function App() {
 
   const [p2aSubjectId, setP2aSubjectId] = useState<string | null>(null);
   const [selectedModelTestNumber, setSelectedModelTestNumber] = useState<number | null>(null);
+  const [selectedPreviousBcsExamId, setSelectedPreviousBcsExamId] = useState<
+    PreviousBcsExam['id'] | null
+  >(null);
 
   const [statsByQuiz, setStatsByQuiz] = useState<Record<QuizId, QuizProgressStats>>(() =>
     computeAllStats()
@@ -230,6 +237,8 @@ export default function App() {
           setMentalChapter(null);
         } else if (nextTab === 'exam') {
           setSelectedModelTestNumber(null);
+        } else if (nextTab === 'prev-bcs') {
+          setSelectedPreviousBcsExamId(null);
         } else if (nextTab === 'p2a') {
           setP2aSubjectId(null);
         }
@@ -391,6 +400,19 @@ export default function App() {
     [selectedModelTestNumber]
   );
 
+  const openPreviousBcsExamId = useCallback(
+    (nextExamId: PreviousBcsExam['id'] | null) => {
+      if (nextExamId !== null) {
+        tryAutoFullscreen();
+        if (selectedPreviousBcsExamId === null) {
+          window.history.pushState({ prevBcsExam: nextExamId }, '');
+        }
+      }
+      setSelectedPreviousBcsExamId(nextExamId);
+    },
+    [selectedPreviousBcsExamId]
+  );
+
   useEffect(() => {
     const onFirstTap = () => {
       tryAutoFullscreen();
@@ -407,6 +429,8 @@ export default function App() {
           setStudioActiveViewer(null);
         } else if (auraScreen === 'exam' && selectedModelTestNumber !== null) {
           setSelectedModelTestNumber(null);
+        } else if (auraScreen === 'prev-bcs' && selectedPreviousBcsExamId !== null) {
+          setSelectedPreviousBcsExamId(null);
         } else if (auraScreen === 'p2a' && p2aSubjectId !== null) {
           setP2aSubjectId(null);
         } else if (
@@ -448,6 +472,8 @@ export default function App() {
           setStudioActiveViewer(null);
         } else if (lumiaScreen === 'exam' && selectedModelTestNumber !== null) {
           setSelectedModelTestNumber(null);
+        } else if (lumiaScreen === 'prev-bcs' && selectedPreviousBcsExamId !== null) {
+          setSelectedPreviousBcsExamId(null);
         } else if (lumiaScreen === 'p2a' && p2aSubjectId !== null) {
           setP2aSubjectId(null);
         } else if (
@@ -489,6 +515,8 @@ export default function App() {
           setStudioActiveViewer(null);
         } else if (nokiaScreen === 'exam' && selectedModelTestNumber !== null) {
           setSelectedModelTestNumber(null);
+        } else if (nokiaScreen === 'prev-bcs' && selectedPreviousBcsExamId !== null) {
+          setSelectedPreviousBcsExamId(null);
         } else if (nokiaScreen === 'p2a' && p2aSubjectId !== null) {
           setP2aSubjectId(null);
         } else if (
@@ -530,6 +558,8 @@ export default function App() {
           setStudioActiveViewer(null);
         } else if (ps5Screen === 'exam' && selectedModelTestNumber !== null) {
           setSelectedModelTestNumber(null);
+        } else if (ps5Screen === 'prev-bcs' && selectedPreviousBcsExamId !== null) {
+          setSelectedPreviousBcsExamId(null);
         } else if (ps5Screen === 'p2a' && p2aSubjectId !== null) {
           setP2aSubjectId(null);
         } else if (ps5Screen !== 'hub') {
@@ -544,6 +574,8 @@ export default function App() {
           setStudioActiveViewer(null);
         } else if (activeTab === 'exam' && selectedModelTestNumber !== null) {
           setSelectedModelTestNumber(null);
+        } else if (activeTab === 'prev-bcs' && selectedPreviousBcsExamId !== null) {
+          setSelectedPreviousBcsExamId(null);
         } else if (activeTab === 'p2a' && p2aSubjectId !== null) {
           setP2aSubjectId(null);
         } else if (
@@ -622,6 +654,12 @@ export default function App() {
         } else {
           setActiveTab('english');
         }
+      } else if (activeTab === 'prev-bcs') {
+        if (selectedPreviousBcsExamId !== null) {
+          setSelectedPreviousBcsExamId(null);
+        } else {
+          setActiveTab('english');
+        }
       } else if (activeTab === 'p2a') {
         if (p2aSubjectId !== null) {
           setP2aSubjectId(null);
@@ -654,6 +692,7 @@ export default function App() {
     ps5Screen,
     ps5Subject,
     selectedModelTestNumber,
+    selectedPreviousBcsExamId,
     studioActiveViewer,
     studioFolderBySubject,
     syncStats,
@@ -716,28 +755,34 @@ export default function App() {
     uiMode === 'studio'
       ? studioActiveViewer !== null ||
         (activeTab === 'p2a' && p2aSubjectId !== null) ||
-        (activeTab === 'exam' && selectedModelTestNumber !== null)
+        (activeTab === 'exam' && selectedModelTestNumber !== null) ||
+        (activeTab === 'prev-bcs' && selectedPreviousBcsExamId !== null)
       : uiMode === 'aura'
         ? studioActiveViewer !== null ||
           (auraScreen === 'p2a' && p2aSubjectId !== null) ||
-          (auraScreen === 'exam' && selectedModelTestNumber !== null)
+          (auraScreen === 'exam' && selectedModelTestNumber !== null) ||
+          (auraScreen === 'prev-bcs' && selectedPreviousBcsExamId !== null)
         : uiMode === 'lumia'
           ? studioActiveViewer !== null ||
             (lumiaScreen === 'p2a' && p2aSubjectId !== null) ||
-            (lumiaScreen === 'exam' && selectedModelTestNumber !== null)
+            (lumiaScreen === 'exam' && selectedModelTestNumber !== null) ||
+            (lumiaScreen === 'prev-bcs' && selectedPreviousBcsExamId !== null)
           : uiMode === 'nokia2700'
             ? studioActiveViewer !== null ||
               (nokiaScreen === 'p2a' && p2aSubjectId !== null) ||
-              (nokiaScreen === 'exam' && selectedModelTestNumber !== null)
+              (nokiaScreen === 'exam' && selectedModelTestNumber !== null) ||
+              (nokiaScreen === 'prev-bcs' && selectedPreviousBcsExamId !== null)
             : uiMode === 'ps5'
             ? studioActiveViewer !== null ||
               (ps5Screen === 'p2a' && p2aSubjectId !== null) ||
-              (ps5Screen === 'exam' && selectedModelTestNumber !== null)
+              (ps5Screen === 'exam' && selectedModelTestNumber !== null) ||
+              (ps5Screen === 'prev-bcs' && selectedPreviousBcsExamId !== null)
             : (activeTab === 'english' && englishSubView !== 'overview') ||
               (activeTab === 'bangla' && banglaSubView !== 'overview') ||
               (activeTab === 'math' && mathSubView !== 'overview') ||
               (activeTab === 'mental' && mentalSubView !== 'overview') ||
               (activeTab === 'exam' && selectedModelTestNumber !== null) ||
+              (activeTab === 'prev-bcs' && selectedPreviousBcsExamId !== null) ||
               (activeTab === 'p2a' && p2aSubjectId !== null);
   const isInsideFolder =
     uiMode === 'classic' &&
@@ -828,6 +873,7 @@ export default function App() {
     { id: 'math', label: 'Math', mobileLabel: 'Math', icon: Calculator },
     { id: 'mental', label: 'Mental Ability', mobileLabel: 'IQ', icon: Brain },
     { id: 'exam', label: 'Model Test', mobileLabel: 'Exam', icon: ClipboardCheck },
+    { id: 'prev-bcs', label: 'Previous BCS', mobileLabel: 'BCS', icon: Landmark },
     { id: 'p2a', label: 'P2A', mobileLabel: 'P2A', icon: ListOrdered },
     { id: 'progress', label: 'Progress', mobileLabel: 'Stats', icon: BarChart3 },
     { id: 'developer', label: 'Developer', mobileLabel: 'Dev', icon: User },
@@ -901,6 +947,10 @@ export default function App() {
       if (next === ps5Screen) {
         if (next === 'p2a') {
           setP2aSubjectId(null);
+        } else if (next === 'prev-bcs') {
+          setSelectedPreviousBcsExamId(null);
+        } else if (next === 'exam') {
+          setSelectedModelTestNumber(null);
         }
         return;
       }
@@ -961,6 +1011,7 @@ export default function App() {
     setStudioActiveViewer(null);
     setP2aSubjectId(null);
     setSelectedModelTestNumber(null);
+    setSelectedPreviousBcsExamId(null);
     setAuraScreen('home');
     setLumiaScreen('home');
     setNokiaScreen('menu');
@@ -973,6 +1024,16 @@ export default function App() {
     (target: StudioActionTarget) => {
       syncStats();
       tryAutoFullscreen();
+      if (target.kind === 'prev-bcs') {
+        setStudioActiveViewer(null);
+        setSelectedPreviousBcsExamId(null);
+        setActiveTab('prev-bcs');
+        setAuraScreen('prev-bcs');
+        setLumiaScreen('prev-bcs');
+        setNokiaScreen('prev-bcs');
+        setPs5Screen('prev-bcs');
+        return;
+      }
       if (target.kind === 'model-exam') {
         setStudioActiveViewer(null);
         setSelectedModelTestNumber(null);
@@ -1017,6 +1078,8 @@ export default function App() {
         openStudioViewer({ kind: 'lecture', quizId: target.quizId });
       } else if (target.kind === 'quiz-study') {
         openStudioViewer({ kind: 'study', quizId: target.quizId });
+      } else if (target.kind === 'quiz-bcs') {
+        openStudioViewer({ kind: 'bcs', quizId: target.quizId });
       } else if (target.kind === 'quiz-core') {
         openStudioViewer({ kind: 'core', quizId: target.quizId });
       } else {
@@ -1139,6 +1202,8 @@ export default function App() {
           onSelectP2ASubject={openP2ASubject}
           selectedModelTestNumber={selectedModelTestNumber}
           onSelectModelTestNumber={openModelTestNumber}
+          selectedPreviousBcsExamId={selectedPreviousBcsExamId}
+          onSelectPreviousBcsExamId={openPreviousBcsExamId}
           statsByQuiz={statsByQuiz}
           onSyncStats={syncStats}
           onJumpToQuiz={handleProgressJumpToQuiz}
@@ -1170,6 +1235,8 @@ export default function App() {
           onSelectP2ASubject={openP2ASubject}
           selectedModelTestNumber={selectedModelTestNumber}
           onSelectModelTestNumber={openModelTestNumber}
+          selectedPreviousBcsExamId={selectedPreviousBcsExamId}
+          onSelectPreviousBcsExamId={openPreviousBcsExamId}
           statsByQuiz={statsByQuiz}
           onSyncStats={syncStats}
           onJumpToQuiz={handleProgressJumpToQuiz}
@@ -1201,6 +1268,8 @@ export default function App() {
           onSelectP2ASubject={openP2ASubject}
           selectedModelTestNumber={selectedModelTestNumber}
           onSelectModelTestNumber={openModelTestNumber}
+          selectedPreviousBcsExamId={selectedPreviousBcsExamId}
+          onSelectPreviousBcsExamId={openPreviousBcsExamId}
           statsByQuiz={statsByQuiz}
           onSyncStats={syncStats}
           onJumpToQuiz={handleProgressJumpToQuiz}
@@ -1232,6 +1301,8 @@ export default function App() {
           onSelectP2ASubject={openP2ASubject}
           selectedModelTestNumber={selectedModelTestNumber}
           onSelectModelTestNumber={openModelTestNumber}
+          selectedPreviousBcsExamId={selectedPreviousBcsExamId}
+          onSelectPreviousBcsExamId={openPreviousBcsExamId}
           statsByQuiz={statsByQuiz}
           onSyncStats={syncStats}
           onJumpToQuiz={handleProgressJumpToQuiz}
@@ -1265,6 +1336,8 @@ export default function App() {
             setStudioActiveViewer(null);
             if (tab === 'exam' && activeTab === 'exam') {
               setSelectedModelTestNumber(null);
+            } else if (tab === 'prev-bcs' && activeTab === 'prev-bcs') {
+              setSelectedPreviousBcsExamId(null);
             } else if (tab === 'p2a' && activeTab === 'p2a') {
               setP2aSubjectId(null);
             } else if (
@@ -1302,6 +1375,14 @@ export default function App() {
             <ModelTestSection
               selectedTestNumber={selectedModelTestNumber}
               onSelectTestNumber={openModelTestNumber}
+              onSyncStats={syncStats}
+              isDarkActive={isDarkActive}
+              onToggleTheme={() => setThemeMode(isDarkActive ? 'light' : 'dark')}
+            />
+          ) : activeTab === 'prev-bcs' ? (
+            <PreviousBcsSection
+              selectedExamId={selectedPreviousBcsExamId}
+              onSelectExamId={openPreviousBcsExamId}
               onSyncStats={syncStats}
               isDarkActive={isDarkActive}
               onToggleTheme={() => setThemeMode(isDarkActive ? 'light' : 'dark')}
@@ -1361,6 +1442,7 @@ export default function App() {
                 setMentalChapter(null);
                 setMentalSubView('overview');
                 setSelectedModelTestNumber(null);
+                setSelectedPreviousBcsExamId(null);
                 setP2aSubjectId(null);
               }}
               className="flex items-center gap-2.5 font-display text-lg font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap shrink-0"
@@ -1480,6 +1562,14 @@ export default function App() {
             isDarkActive={isDarkActive}
             onToggleTheme={() => setThemeMode(isDarkActive ? 'light' : 'dark')}
           />
+        ) : activeTab === 'prev-bcs' ? (
+          <PreviousBcsSection
+            selectedExamId={selectedPreviousBcsExamId}
+            onSelectExamId={openPreviousBcsExamId}
+            onSyncStats={syncStats}
+            isDarkActive={isDarkActive}
+            onToggleTheme={() => setThemeMode(isDarkActive ? 'light' : 'dark')}
+          />
         ) : activeTab === 'p2a' ? (
           <P2ASuggestionSection
             selectedSubjectId={p2aSubjectId}
@@ -1532,7 +1622,7 @@ export default function App() {
           aria-label="Mobile navigation"
           className="fixed bottom-0 left-0 right-0 z-40 border-t border-slate-200/80 bg-white/95 backdrop-blur-md pb-safe dark:border-[#262a34] dark:bg-[#1b1e24]/95 md:hidden"
         >
-          <div className="grid h-16 grid-cols-8 items-center">
+          <div className="grid h-16 grid-cols-9 items-center">
             {navTabs.map((tab) => {
               const Icon = tab.icon;
               const active = activeTab === tab.id;

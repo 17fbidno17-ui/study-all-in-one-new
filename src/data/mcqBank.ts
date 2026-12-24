@@ -3,6 +3,8 @@ import { NOUN_DETERMINER_ARTICLE_NUMBER_MCQS } from './nounDeterminerArticleNumb
 import { BANK_MATH_EXPONENT_MCQS, MATH_EXPONENT_MCQS, MATH_LOGARITHM_MCQS } from './mathMcqs';
 import { MATH_SIMPLE_EQUATION_MCQS } from './simpleEquationMcqs';
 import { BLOOD_RELATION_MCQS, CODING_DECODING_MCQS } from './mentalAbilityMcqs';
+import { BCS_ADDITIONAL_MCQS } from './bcsAdditionalMcqs';
+import { PREVIOUS_BCS_CHAPTERWISE_MCQS } from './previousBcsChapterwise';
 
 export type McqLanguage = 'english' | 'bangla';
 export type McqTopic =
@@ -1288,6 +1290,7 @@ export const MCQ_STUDY_BANK: StudyMcqItem[] = [
     ],
     "correctIndex": 3,
     "exams": [
+      "31st BCS",
       "Eminent 7 in 1 (Bank & Job)"
     ],
     "repeatCount": 1,
@@ -3314,7 +3317,7 @@ export const MCQ_STUDY_BANK: StudyMcqItem[] = [
     "exams": [
       "38th BCS"
     ],
-    "repeatCount": 5,
+    "repeatCount": 1,
     "importance": 3,
     "explanation": "Rule: Contrastive Complex ('Though/Although') transforms to Compound with coordinating conjunction 'but'."
   },
@@ -10360,4 +10363,6 @@ export const MCQ_STUDY_BANK: StudyMcqItem[] = [
   ...MATH_SIMPLE_EQUATION_MCQS,
   ...CODING_DECODING_MCQS,
   ...BLOOD_RELATION_MCQS,
+  ...BCS_ADDITIONAL_MCQS,
+  ...PREVIOUS_BCS_CHAPTERWISE_MCQS,
 ];
