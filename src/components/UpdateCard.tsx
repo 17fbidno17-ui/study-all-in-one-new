@@ -32,7 +32,7 @@ export const UpdateCard: React.FC = () => {
             App update
           </h2>
           <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-            Current version: {CURRENT || 'web/latest'} · Force auto-update is on (updates install automatically without asking).
+            Current version: {CURRENT || 'web/latest'}
           </p>
         </div>
 

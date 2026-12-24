@@ -76,6 +76,7 @@ if (isFirebaseConfigured) {
 
     try {
       dbInstance = initializeFirestore(appInstance, {
+        experimentalAutoDetectLongPolling: true,
         localCache: persistentLocalCache({
           tabManager: persistentSingleTabManager(undefined),
         }),

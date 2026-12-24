@@ -263,7 +263,7 @@ export function runForceUpdateCheck(options: { manual?: boolean } = {}): Promise
         setUpdateState({
           phase: 'up-to-date',
           progress: null,
-          message: 'Development build · force auto-update runs in installed app.',
+          message: 'Development build.',
         });
       }
       return false;

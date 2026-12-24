@@ -43,6 +43,23 @@ function isPermissionDenied(error: unknown): boolean {
   );
 }
 
+function isUnavailableError(error: unknown): boolean {
+  if (!error) return false;
+  const code =
+    typeof error === 'object' && error !== null && 'code' in error
+      ? String((error as { code?: unknown }).code).toLowerCase()
+      : '';
+  const message =
+    error instanceof Error ? error.message.toLowerCase() : String(error).toLowerCase();
+  return (
+    code.includes('unavailable') ||
+    message.includes('unavailable') ||
+    message.includes('could not reach cloud firestore') ||
+    message.includes('client is offline') ||
+    message.includes('network')
+  );
+}
+
 function timestampToMs(value: unknown): number | null {
   if (!value) return null;
   if (typeof value === 'number' && Number.isFinite(value)) return value;
@@ -307,6 +324,16 @@ export async function fetchPublicUserStats(): Promise<PublicUserStats> {
         error: 'Publish the updated firestore.rules in Firebase Console to enable public user counts.',
       };
     }
+    if (isUnavailableError(error)) {
+      return {
+        registeredUsers: null,
+        totalDevices: null,
+        updatedAt: null,
+        loading: false,
+        rulesRequired: false,
+        error: 'Cannot reach Cloud Firestore right now. Reconnect and tap Refresh.',
+      };
+    }
     return {
       registeredUsers: null,
       totalDevices: null,
@@ -384,7 +411,11 @@ export function subscribePublicUserStats(
     (error) => {
       regReady = true;
       if (isPermissionDenied(error)) denied = true;
-      else lastError = error.message || 'Unable to load user count.';
+      else if (isUnavailableError(error)) {
+        lastError = 'Cannot reach Cloud Firestore right now. Will update automatically when connected.';
+      } else {
+        lastError = error.message || 'Unable to load user count.';
+      }
       emit();
     }
   );
@@ -405,7 +436,11 @@ export function subscribePublicUserStats(
     (error) => {
       devReady = true;
       if (isPermissionDenied(error)) denied = true;
-      else lastError = error.message || 'Unable to load device count.';
+      else if (isUnavailableError(error)) {
+        lastError = 'Cannot reach Cloud Firestore right now. Will update automatically when connected.';
+      } else {
+        lastError = error.message || 'Unable to load device count.';
+      }
       emit();
     }
   );
