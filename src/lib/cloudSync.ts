@@ -31,6 +31,13 @@ import {
   OperationType,
   validateFirestoreConnection,
 } from './firebase';
+import {
+  ACCOUNT_REGISTERED_UID_KEY,
+  DEVICE_ID_STORAGE_KEY,
+  DEVICE_REGISTERED_STORAGE_KEY,
+  registerAccountIfNeeded,
+  registerDeviceIfNeeded,
+} from './userStats';
 
 const APP_ID = 'com.studyportal.english2ndpaper';
 const NATIVE_GOOGLE_SERVER_CLIENT_ID =
@@ -125,7 +132,10 @@ function isExcludedStorageKey(key: string): boolean {
   return (
     !key ||
     key.startsWith('firebase:') ||
-    key === CLOUD_META_STORAGE_KEY
+    key === CLOUD_META_STORAGE_KEY ||
+    key === DEVICE_ID_STORAGE_KEY ||
+    key === DEVICE_REGISTERED_STORAGE_KEY ||
+    key === ACCOUNT_REGISTERED_UID_KEY
   );
 }
 
@@ -579,6 +589,7 @@ export async function signInWithGoogleDeveloperOnly(): Promise<void> {
 
   // Back up and restore in the background so the button never waits on the database
   if (signedInUser) {
+    void registerAccountIfNeeded(signedInUser);
     void restoreProgressFromCloud(signedInUser, { isExplicitSignIn: true });
   }
 }
@@ -632,6 +643,7 @@ export async function loginWithEmail(
   }
 
   if (signedInUser) {
+    void registerAccountIfNeeded(signedInUser);
     void restoreProgressFromCloud(signedInUser, { isExplicitSignIn: true });
   }
   return true;
@@ -723,6 +735,7 @@ export function initCloudSync(): void {
   }
 
   void validateFirestoreConnection();
+  void registerDeviceIfNeeded();
 
   const existingMeta = readCloudMeta();
   if (existingMeta) {
@@ -735,6 +748,10 @@ export function initCloudSync(): void {
     syncState.authReady = true;
     syncState.user = user;
     emitState();
+
+    if (user) {
+      void registerAccountIfNeeded(user);
+    }
 
     if (user && !explicitSignInInProgress) {
       const localSnapshot = collectLocalProgressSnapshot();
@@ -752,7 +769,9 @@ export function initCloudSync(): void {
   });
 
   window.addEventListener('online', () => {
+    void registerDeviceIfNeeded();
     if (auth?.currentUser) {
+      void registerAccountIfNeeded(auth.currentUser);
       void syncLocalProgressToCloud(false);
     }
   });

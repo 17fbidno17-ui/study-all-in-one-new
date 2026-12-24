@@ -15,6 +15,8 @@ import {
   Sparkles,
   Square,
   Sun,
+  UserCheck,
+  Users,
 } from 'lucide-react';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import {
@@ -24,6 +26,13 @@ import {
   syncLocalProgressToCloud,
   type CloudSyncState,
 } from '../lib/cloudSync';
+import {
+  fetchPublicUserStats,
+  registerAccountIfNeeded,
+  registerDeviceIfNeeded,
+  subscribePublicUserStats,
+  type PublicUserStats,
+} from '../lib/userStats';
 import { LoginPage } from './LoginPage';
 import { UpdateCard } from './UpdateCard';
 
@@ -51,10 +60,44 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
   const [cloudState, setCloudState] = useState<CloudSyncState>(() => getCloudSyncState());
 
   const [showLogin, setShowLogin] = useState(false);
+  const [userStats, setUserStats] = useState<PublicUserStats>({
+    registeredUsers: null,
+    totalDevices: null,
+    updatedAt: null,
+    loading: true,
+    rulesRequired: false,
+    error: null,
+  });
+  const [refreshingStats, setRefreshingStats] = useState(false);
 
   useEffect(() => {
     return subscribeCloudSyncState(setCloudState);
   }, []);
+
+  useEffect(() => {
+    void registerDeviceIfNeeded();
+    return subscribePublicUserStats(setUserStats);
+  }, []);
+
+  useEffect(() => {
+    if (cloudState.user) {
+      void registerAccountIfNeeded(cloudState.user);
+    }
+  }, [cloudState.user]);
+
+  const handleRefreshStats = async () => {
+    setRefreshingStats(true);
+    try {
+      await registerDeviceIfNeeded();
+      if (cloudState.user) {
+        await registerAccountIfNeeded(cloudState.user);
+      }
+      const latest = await fetchPublicUserStats();
+      setUserStats(latest);
+    } finally {
+      setRefreshingStats(false);
+    }
+  };
 
   const uiOptions: {
     id: UiMode;
@@ -196,6 +239,105 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
             </a>
           </div>
         </div>
+      </div>
+
+      {/* Public Total Users & Registered Accounts Card (visible to everyone) */}
+      <div className="mt-5 overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 dark:border-[#262a34] dark:bg-[#1b1e24]">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex items-start gap-3">
+            <div
+              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
+                uiMode === 'studio'
+                  ? 'bg-[#047857]/10 text-[#047857] dark:bg-[#10b981]/15 dark:text-[#34d399]'
+                  : uiMode === 'aura'
+                    ? 'bg-[#f1724d]/10 text-[#d95b3d] dark:bg-[#f1724d]/15 dark:text-[#ff9a7a]'
+                    : uiMode === 'nokia2700'
+                      ? 'bg-[#124191]/10 text-[#124191] dark:bg-[#3b82f6]/15 dark:text-[#60a5fa]'
+                      : 'bg-[#0099FF]/10 text-[#0099FF] dark:bg-[#38BDF8]/15 dark:text-[#38BDF8]'
+              }`}
+            >
+              <Users className="h-5 w-5" />
+            </div>
+            <div>
+              <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
+                Total Users &amp; Registered
+              </h2>
+              <p className="mt-0.5 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+                Public count visible to everyone. Private account details are never shown.
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            disabled={refreshingStats || !isOnline}
+            onClick={() => void handleRefreshStats()}
+            className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-[#313644] dark:bg-[#111318] dark:text-slate-200 dark:hover:bg-[#262a34]"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${refreshingStats ? 'animate-spin' : ''}`} />
+            <span>Refresh</span>
+          </button>
+        </div>
+
+        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="flex items-center gap-3 rounded-xl border border-slate-200/80 bg-[#f5f6fa]/75 p-4 dark:border-[#262a34] dark:bg-[#111318]">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-500/12 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400">
+              <UserCheck className="h-5 w-5" />
+            </div>
+            <div className="min-w-0">
+              <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                Registered Accounts
+              </div>
+              <div className="mt-0.5 text-2xl font-bold tabular-nums text-slate-900 dark:text-slate-100">
+                {userStats.loading
+                  ? '—'
+                  : userStats.registeredUsers !== null
+                    ? userStats.registeredUsers.toLocaleString()
+                    : '—'}
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3 rounded-xl border border-slate-200/80 bg-[#f5f6fa]/75 p-4 dark:border-[#262a34] dark:bg-[#111318]">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#0099FF]/12 text-[#0099FF] dark:bg-[#38BDF8]/15 dark:text-[#38BDF8]">
+              <Users className="h-5 w-5" />
+            </div>
+            <div className="min-w-0">
+              <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                Total App Users (Devices)
+              </div>
+              <div className="mt-0.5 text-2xl font-bold tabular-nums text-slate-900 dark:text-slate-100">
+                {userStats.loading
+                  ? '—'
+                  : userStats.totalDevices !== null
+                    ? userStats.totalDevices.toLocaleString()
+                    : '—'}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {userStats.updatedAt && !userStats.error && (
+          <p className="mt-3 text-[11px] text-slate-500 dark:text-slate-400">
+            Last updated: {new Date(userStats.updatedAt).toLocaleString()}
+          </p>
+        )}
+
+        {userStats.error && (
+          <div
+            role="status"
+            className="mt-3 flex items-start gap-2.5 rounded-xl border border-amber-300/80 bg-amber-50 px-3.5 py-2.5 text-xs font-medium text-amber-900 dark:border-amber-500/35 dark:bg-amber-500/10 dark:text-amber-200"
+          >
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+            <span className="min-w-0 break-words leading-relaxed">
+              {userStats.rulesRequired
+                ? 'Live counts need the updated firestore.rules deployed to your Firebase project (study-all-in-one).'
+                : !isOnline
+                  ? 'Offline · reconnect to load live user counts.'
+                  : userStats.error}
+            </span>
+          </div>
+        )}
       </div>
 
       {/* Google Account & Cloud Backup Card (Developer tab only) */}

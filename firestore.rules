@@ -12,6 +12,69 @@ service cloud.firestore {
       allow read, write: if request.auth != null && request.auth.uid == userId;
     }
 
+    // Public aggregate counters (zero PII) visible to everyone in Developer options
+    match /stats/registered {
+      allow read: if true;
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['count', 'updatedAt'])
+        && request.resource.data.count == 1
+        && request.resource.data.updatedAt == request.time
+        && !exists(/databases/$(database)/documents/registered_users/$(request.auth.uid))
+        && existsAfter(/databases/$(database)/documents/registered_users/$(request.auth.uid));
+      allow update: if request.auth != null
+        && request.resource.data.keys().hasOnly(['count', 'updatedAt'])
+        && request.resource.data.count == resource.data.count + 1
+        && request.resource.data.updatedAt == request.time
+        && !exists(/databases/$(database)/documents/registered_users/$(request.auth.uid))
+        && existsAfter(/databases/$(database)/documents/registered_users/$(request.auth.uid));
+      allow delete: if false;
+    }
+
+    match /stats/devices {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['count', 'updatedAt', 'lastId'])
+        && request.resource.data.count == 1
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.lastId is string
+        && request.resource.data.lastId.matches('^[a-zA-Z0-9_-]{16,64}$')
+        && !exists(/databases/$(database)/documents/app_devices/$(request.resource.data.lastId))
+        && existsAfter(/databases/$(database)/documents/app_devices/$(request.resource.data.lastId));
+      allow update: if request.resource.data.keys().hasOnly(['count', 'updatedAt', 'lastId'])
+        && request.resource.data.count == resource.data.count + 1
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.lastId is string
+        && request.resource.data.lastId.matches('^[a-zA-Z0-9_-]{16,64}$')
+        && !exists(/databases/$(database)/documents/app_devices/$(request.resource.data.lastId))
+        && existsAfter(/databases/$(database)/documents/app_devices/$(request.resource.data.lastId));
+      allow delete: if false;
+    }
+
+    // Write-once per-account marker (prevents double-counting; never publicly readable or listable)
+    match /registered_users/{userId} {
+      allow get: if request.auth != null && request.auth.uid == userId;
+      allow list: if false;
+      allow create: if request.auth != null
+        && request.auth.uid == userId
+        && !exists(/databases/$(database)/documents/registered_users/$(userId))
+        && request.resource.data.keys().hasOnly(['createdAt', 'provider'])
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.provider is string
+        && request.resource.data.provider.size() <= 40;
+      allow update, delete: if false;
+    }
+
+    // Write-once anonymous per-device marker (prevents double-counting; listing forbidden)
+    match /app_devices/{deviceId} {
+      allow get: if deviceId.matches('^[a-zA-Z0-9_-]{16,64}$');
+      allow list: if false;
+      allow create: if deviceId.matches('^[a-zA-Z0-9_-]{16,64}$')
+        && !exists(/databases/$(database)/documents/app_devices/$(deviceId))
+        && request.resource.data.keys().hasOnly(['createdAt', 'platform'])
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.platform in ['web', 'android', 'ios'];
+      allow update, delete: if false;
+    }
+
     // Deny all other collections and paths by default
     match /{document=**} {
       allow read, write: if false;

@@ -134,3 +134,217 @@ export async function installUpdate(
 export function confirmAppStarted(): void {
   if (Capacitor.isNativePlatform()) void CapacitorUpdater.notifyAppReady();
 }
+
+export type ForceUpdatePhase = 'idle' | 'checking' | 'downloading' | 'applying' | 'up-to-date' | 'error';
+
+export interface ForceUpdateState {
+  phase: ForceUpdatePhase;
+  version: string | null;
+  progress: number | null;
+  message: string;
+}
+
+const updateState: ForceUpdateState = {
+  phase: 'idle',
+  version: null,
+  progress: null,
+  message: '',
+};
+
+const stateListeners = new Set<(state: ForceUpdateState) => void>();
+let inFlightForceCheck: Promise<boolean> | null = null;
+let webUpdateChecker: (() => Promise<boolean>) | null = null;
+
+function emitUpdateState(): void {
+  const snapshot: ForceUpdateState = { ...updateState };
+  stateListeners.forEach((cb) => {
+    try {
+      cb(snapshot);
+    } catch {
+      // ignore listener errors
+    }
+  });
+}
+
+function setUpdateState(patch: Partial<ForceUpdateState>): void {
+  Object.assign(updateState, patch);
+  emitUpdateState();
+}
+
+export function getUpdateState(): ForceUpdateState {
+  return { ...updateState };
+}
+
+export function subscribeUpdateState(cb: (state: ForceUpdateState) => void): () => void {
+  stateListeners.add(cb);
+  cb({ ...updateState });
+  return () => {
+    stateListeners.delete(cb);
+  };
+}
+
+/** Registers the Web/PWA service-worker update trigger from main.tsx. */
+export function registerWebUpdateChecker(fn: () => Promise<boolean>): void {
+  webUpdateChecker = fn;
+}
+
+/**
+ * Checks for a newer version and IMMEDIATELY downloads, verifies, and applies it
+ * without asking for user permission. Returns true if an update is being applied.
+ */
+export function runForceUpdateCheck(options: { manual?: boolean } = {}): Promise<boolean> {
+  const { manual = false } = options;
+  if (inFlightForceCheck) return inFlightForceCheck;
+
+  const task = (async (): Promise<boolean> => {
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      if (manual) {
+        setUpdateState({
+          phase: 'error',
+          progress: null,
+          message: 'Offline · updates install automatically when back online.',
+        });
+      }
+      return false;
+    }
+
+    // Web / PWA path: ask the registered service worker to fetch & activate the latest build immediately.
+    if (!Capacitor.isNativePlatform()) {
+      if (!webUpdateChecker) {
+        if (manual) {
+          setUpdateState({
+            phase: 'up-to-date',
+            progress: null,
+            message: 'Automatic web updates are active.',
+          });
+        }
+        return false;
+      }
+      if (manual) {
+        setUpdateState({
+          phase: 'checking',
+          progress: null,
+          message: 'Checking for web update…',
+        });
+      }
+      try {
+        const updating = await webUpdateChecker();
+        if (updating) {
+          setUpdateState({
+            phase: 'applying',
+            progress: 100,
+            message: 'Installing latest version…',
+          });
+          return true;
+        }
+        if (manual) {
+          setUpdateState({
+            phase: 'up-to-date',
+            progress: null,
+            message: 'You are on the latest version.',
+          });
+        }
+        return false;
+      } catch (err) {
+        if (manual) {
+          setUpdateState({
+            phase: 'error',
+            progress: null,
+            message: (err as Error).message || 'Could not check for web update.',
+          });
+        }
+        return false;
+      }
+    }
+
+    // Native Android APK live-update path (force download + immediate reload, no prompt).
+    if (!CURRENT) {
+      if (manual) {
+        setUpdateState({
+          phase: 'up-to-date',
+          progress: null,
+          message: 'Development build · force auto-update runs in installed app.',
+        });
+      }
+      return false;
+    }
+
+    if (manual) {
+      setUpdateState({
+        phase: 'checking',
+        progress: null,
+        message: 'Checking for update…',
+      });
+    }
+
+    try {
+      const found = await findUpdate();
+      if (!found) {
+        setUpdateState({
+          phase: manual ? 'up-to-date' : 'idle',
+          version: null,
+          progress: null,
+          message: manual ? 'You have the latest version.' : '',
+        });
+        return false;
+      }
+
+      const alreadyStaged = await hasPendingUpdate(found.version);
+      if (alreadyStaged) {
+        setUpdateState({
+          phase: 'applying',
+          version: found.version,
+          progress: 100,
+          message: `Installing update v${found.version}…`,
+        });
+        const applied = await applyPendingUpdate(found.version);
+        if (applied) return true;
+      }
+
+      setUpdateState({
+        phase: 'downloading',
+        version: found.version,
+        progress: 0,
+        message: `Installing update v${found.version}… 0%`,
+      });
+
+      await installUpdate(found, {
+        applyImmediately: true,
+        onProgress: (pct) => {
+          setUpdateState({
+            phase: pct >= 100 ? 'applying' : 'downloading',
+            version: found.version,
+            progress: pct,
+            message:
+              pct >= 100
+                ? `Applying update v${found.version}…`
+                : `Installing update v${found.version}… ${pct}%`,
+          });
+        },
+      });
+
+      setUpdateState({
+        phase: 'applying',
+        version: found.version,
+        progress: 100,
+        message: `Applying update v${found.version}…`,
+      });
+      return true;
+    } catch (error) {
+      setUpdateState({
+        phase: 'error',
+        progress: null,
+        message: manual
+          ? `Update retry pending: ${(error as Error).message}`
+          : '',
+      });
+      return false;
+    }
+  })();
+
+  inFlightForceCheck = task;
+  void task.finally(() => {
+    if (inFlightForceCheck === task) inFlightForceCheck = null;
+  });
+  return task;
+}
