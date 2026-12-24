@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
+  Activity,
   AlertCircle,
   CheckCircle2,
   Cloud,
@@ -30,9 +31,10 @@ import {
 } from '../lib/cloudSync';
 import {
   fetchPublicUserStats,
+  getInstalledPlatform,
   registerAccountIfNeeded,
-  registerDeviceIfNeeded,
   subscribePublicUserStats,
+  syncInstalledDevicePresence,
   type PublicUserStats,
 } from '../lib/userStats';
 import {
@@ -72,9 +74,11 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
   const [cloudState, setCloudState] = useState<CloudSyncState>(() => getCloudSyncState());
 
   const [showLogin, setShowLogin] = useState(false);
+  const installedPlatform = getInstalledPlatform();
   const [userStats, setUserStats] = useState<PublicUserStats>({
+    totalInstalledDevices: null,
     registeredUsers: null,
-    totalDevices: null,
+    activeDevices: null,
     updatedAt: null,
     loading: true,
     rulesRequired: false,
@@ -102,7 +106,7 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
   }, []);
 
   useEffect(() => {
-    void registerDeviceIfNeeded();
+    void syncInstalledDevicePresence(true);
     return subscribePublicUserStats(setUserStats);
   }, []);
 
@@ -115,7 +119,7 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
   const handleRefreshStats = async () => {
     setRefreshingStats(true);
     try {
-      await registerDeviceIfNeeded();
+      await syncInstalledDevicePresence(true);
       if (cloudState.user) {
         await registerAccountIfNeeded(cloudState.user);
       }
@@ -427,7 +431,7 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
         </div>
       </div>
 
-      {/* Public Total Users & Registered Accounts Card (visible to everyone) */}
+      {/* Live Installed, Registered & Active Devices Card (visible to everyone) */}
       <div className="mt-5 overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 dark:border-[#262a34] dark:bg-[#1b1e24]">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-start gap-3">
@@ -446,10 +450,10 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
             </div>
             <div>
               <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
-                Total Users &amp; Registered
+                Installed &amp; Active Devices
               </h2>
               <p className="mt-0.5 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-                Public count visible to everyone. Private account details are never shown.
+                Counts installed app devices only (Android, iOS &amp; installed app). Regular web visits are excluded.
               </p>
             </div>
           </div>
@@ -465,14 +469,35 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
           </button>
         </div>
 
-        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="flex items-center gap-3 rounded-xl border border-slate-200/80 bg-[#f5f6fa]/75 p-4 dark:border-[#262a34] dark:bg-[#111318]">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#0099FF]/12 text-[#0099FF] dark:bg-[#38BDF8]/15 dark:text-[#38BDF8]">
+              <Smartphone className="h-5 w-5" />
+            </div>
+            <div className="min-w-0">
+              <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                Total Installed Devices
+              </div>
+              <div className="mt-0.5 text-2xl font-bold tabular-nums text-slate-900 dark:text-slate-100">
+                {userStats.loading
+                  ? '—'
+                  : userStats.totalInstalledDevices !== null
+                    ? userStats.totalInstalledDevices.toLocaleString()
+                    : '—'}
+              </div>
+              <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                App installed on phones
+              </div>
+            </div>
+          </div>
+
           <div className="flex items-center gap-3 rounded-xl border border-slate-200/80 bg-[#f5f6fa]/75 p-4 dark:border-[#262a34] dark:bg-[#111318]">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-500/12 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400">
               <UserCheck className="h-5 w-5" />
             </div>
             <div className="min-w-0">
               <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                Registered Accounts
+                Total Registered Devices
               </div>
               <div className="mt-0.5 text-2xl font-bold tabular-nums text-slate-900 dark:text-slate-100">
                 {userStats.loading
@@ -481,33 +506,44 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
                     ? userStats.registeredUsers.toLocaleString()
                     : '—'}
               </div>
+              <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                Signed-in accounts
+              </div>
             </div>
           </div>
 
           <div className="flex items-center gap-3 rounded-xl border border-slate-200/80 bg-[#f5f6fa]/75 p-4 dark:border-[#262a34] dark:bg-[#111318]">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#0099FF]/12 text-[#0099FF] dark:bg-[#38BDF8]/15 dark:text-[#38BDF8]">
-              <Users className="h-5 w-5" />
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-violet-500/12 text-violet-600 dark:bg-violet-500/15 dark:text-violet-400">
+              <Activity className="h-5 w-5" />
             </div>
             <div className="min-w-0">
               <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                Total App Users (Devices)
+                Total Active Devices
               </div>
               <div className="mt-0.5 text-2xl font-bold tabular-nums text-slate-900 dark:text-slate-100">
                 {userStats.loading
                   ? '—'
-                  : userStats.totalDevices !== null
-                    ? userStats.totalDevices.toLocaleString()
+                  : userStats.activeDevices !== null
+                    ? userStats.activeDevices.toLocaleString()
                     : '—'}
+              </div>
+              <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                Active right now
               </div>
             </div>
           </div>
         </div>
 
-        {userStats.updatedAt && !userStats.error && (
-          <p className="mt-3 text-[11px] text-slate-500 dark:text-slate-400">
-            Last updated: {new Date(userStats.updatedAt).toLocaleString()}
-          </p>
-        )}
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+          <span>
+            {installedPlatform
+              ? `This device: Installed App (${installedPlatform.toUpperCase()})`
+              : 'This session: Web Browser (not counted as installed)'}
+          </span>
+          {userStats.updatedAt && !userStats.error && (
+            <span>Last updated: {new Date(userStats.updatedAt).toLocaleTimeString()}</span>
+          )}
+        </div>
 
         {userStats.error && (
           <div
@@ -519,7 +555,7 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
               {userStats.rulesRequired
                 ? 'Live counts need the updated firestore.rules deployed to your Firebase project (study-all-in-one).'
                 : !isOnline
-                  ? 'Offline · reconnect to load live user counts.'
+                  ? 'Offline · reconnect to load live device counts.'
                   : userStats.error}
             </span>
           </div>

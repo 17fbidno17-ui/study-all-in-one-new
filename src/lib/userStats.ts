@@ -1,27 +1,42 @@
 import { Capacitor } from '@capacitor/core';
 import type { User } from 'firebase/auth';
 import {
+  collection,
   doc,
+  getCountFromServer,
   getDoc,
   getDocFromServer,
   onSnapshot,
+  query,
   runTransaction,
   serverTimestamp,
-  type Timestamp,
+  setDoc,
+  Timestamp,
+  updateDoc,
+  where,
 } from 'firebase/firestore';
 import { db, isFirebaseConfigured } from './firebase';
 
 export const DEVICE_ID_STORAGE_KEY = 'shaonzx_device_id_v1';
-export const DEVICE_REGISTERED_STORAGE_KEY = 'shaonzx_device_registered_v1';
+export const INSTALLED_DEVICE_REGISTERED_KEY = 'shaonzx_installed_device_registered_v1';
 export const ACCOUNT_REGISTERED_UID_KEY = 'shaonzx_account_registered_uid_v1';
 
 const STATS_REGISTERED_DOC = ['stats', 'registered'] as const;
-const STATS_DEVICES_DOC = ['stats', 'devices'] as const;
+const INSTALLED_DEVICES_COL = 'installed_devices';
 const VALID_DEVICE_ID = /^[a-zA-Z0-9_-]{16,64}$/;
 
+// Devices with a heartbeat inside the last 3 minutes count as currently active
+const ACTIVE_DEVICE_WINDOW_MS = 3 * 60 * 1000;
+const HEARTBEAT_MIN_INTERVAL_MS = 60 * 1000;
+const HEARTBEAT_TIMER_MS = 90 * 1000;
+const STATS_POLL_INTERVAL_MS = 20 * 1000;
+
+export type InstalledPlatform = 'android' | 'ios' | 'pwa';
+
 export interface PublicUserStats {
+  totalInstalledDevices: number | null;
   registeredUsers: number | null;
-  totalDevices: number | null;
+  activeDevices: number | null;
   updatedAt: number | null;
   loading: boolean;
   rulesRequired: boolean;
@@ -98,90 +113,164 @@ function getOrCreateDeviceId(): string | null {
   }
 }
 
-function getPlatformName(): 'web' | 'android' | 'ios' {
-  const p = Capacitor.getPlatform();
-  if (p === 'android') return 'android';
-  if (p === 'ios') return 'ios';
-  return 'web';
+/**
+ * Returns the installed app platform (`android`, `ios`, or installed standalone `pwa`),
+ * or `null` if opened in a regular un-installed browser tab.
+ */
+export function getInstalledPlatform(): InstalledPlatform | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    if (Capacitor.isNativePlatform()) {
+      const p = Capacitor.getPlatform();
+      if (p === 'ios') return 'ios';
+      return 'android';
+    }
+    const standalone =
+      window.matchMedia?.('(display-mode: standalone)')?.matches ||
+      window.matchMedia?.('(display-mode: fullscreen)')?.matches ||
+      (window.navigator as { standalone?: boolean }).standalone === true;
+    if (standalone) return 'pwa';
+  } catch {
+    // ignore environment detection issues
+  }
+  return null;
 }
 
-let deviceRegInFlight: Promise<void> | null = null;
+export function isInstalledAppEnvironment(): boolean {
+  return getInstalledPlatform() !== null;
+}
+
+let heartbeatInFlight: Promise<void> | null = null;
+let lastHeartbeatAt = 0;
 let accountRegInFlight = new Map<string, Promise<void>>();
 
 /**
- * Registers this device once (anonymous UUID, zero PII) and atomically increments
- * `/stats/devices` by +1. Safe to call on startup and whenever coming back online.
+ * Registers this installed device (APK or installed PWA only) in `installed_devices/{deviceId}`
+ * and refreshes its `lastSeenAt` heartbeat so live active devices can be counted accurately.
+ * Regular un-installed browser visits are intentionally ignored.
  */
-export async function registerDeviceIfNeeded(): Promise<void> {
+export async function syncInstalledDevicePresence(force = false): Promise<void> {
   if (!db || !isFirebaseConfigured || typeof window === 'undefined') return;
   if (typeof navigator !== 'undefined' && !navigator.onLine) return;
+  if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
 
-  try {
-    if (window.localStorage.getItem(DEVICE_REGISTERED_STORAGE_KEY) === '1') return;
-  } catch {
-    // proceed
+  const platform = getInstalledPlatform();
+  if (!platform) return;
+
+  const now = Date.now();
+  if (!force && lastHeartbeatAt > 0 && now - lastHeartbeatAt < HEARTBEAT_MIN_INTERVAL_MS) {
+    return;
   }
 
-  if (deviceRegInFlight) return deviceRegInFlight;
+  if (heartbeatInFlight) return heartbeatInFlight;
 
   const deviceId = getOrCreateDeviceId();
   if (!deviceId) return;
 
   const firestore = db;
-  deviceRegInFlight = (async () => {
+  heartbeatInFlight = (async () => {
     try {
-      const markerRef = doc(firestore, 'app_devices', deviceId);
-      const existing = await getDoc(markerRef);
-      if (existing.exists()) {
-        window.localStorage.setItem(DEVICE_REGISTERED_STORAGE_KEY, '1');
-        return;
+      const ref = doc(firestore, INSTALLED_DEVICES_COL, deviceId);
+      let alreadyRegistered = false;
+      try {
+        alreadyRegistered =
+          window.localStorage.getItem(INSTALLED_DEVICE_REGISTERED_KEY) === '1';
+      } catch {
+        // proceed
       }
 
-      const counterRef = doc(firestore, STATS_DEVICES_DOC[0], STATS_DEVICES_DOC[1]);
-      await runTransaction(firestore, async (tx) => {
-        const markerSnap = await tx.get(markerRef);
-        if (markerSnap.exists()) return;
-
-        const counterSnap = await tx.get(counterRef);
-        const currentCount = counterSnap.exists()
-          ? Number((counterSnap.data() as { count?: unknown }).count)
-          : 0;
-        const safeCount = Number.isFinite(currentCount) && currentCount >= 0 ? Math.floor(currentCount) : 0;
-
-        tx.set(markerRef, {
-          createdAt: serverTimestamp(),
-          platform: getPlatformName(),
-        });
-
-        if (counterSnap.exists()) {
-          tx.update(counterRef, {
-            count: safeCount + 1,
-            updatedAt: serverTimestamp(),
-            lastId: deviceId,
+      if (alreadyRegistered) {
+        try {
+          await updateDoc(ref, {
+            lastSeenAt: serverTimestamp(),
+            platform,
           });
-        } else {
-          tx.set(counterRef, {
-            count: 1,
-            updatedAt: serverTimestamp(),
-            lastId: deviceId,
-          });
+          lastHeartbeatAt = Date.now();
+          return;
+        } catch (err) {
+          const code =
+            typeof err === 'object' && err !== null && 'code' in err
+              ? String((err as { code?: unknown }).code).toLowerCase()
+              : '';
+          if (!code.includes('not-found')) {
+            throw err;
+          }
+          // Fall through to recreate doc if missing on server
         }
-      });
+      }
 
-      window.localStorage.setItem(DEVICE_REGISTERED_STORAGE_KEY, '1');
+      const snap = await getDoc(ref);
+      if (snap.exists()) {
+        await updateDoc(ref, {
+          lastSeenAt: serverTimestamp(),
+          platform,
+        });
+      } else {
+        await setDoc(ref, {
+          createdAt: serverTimestamp(),
+          lastSeenAt: serverTimestamp(),
+          platform,
+        });
+      }
+
+      try {
+        window.localStorage.setItem(INSTALLED_DEVICE_REGISTERED_KEY, '1');
+      } catch {
+        // ignore storage failures
+      }
+      lastHeartbeatAt = Date.now();
     } catch {
-      // Silent retry next online session (or after updated Firestore rules are deployed)
+      // Silent retry next online heartbeat (or once updated firestore.rules are published)
     } finally {
-      deviceRegInFlight = null;
+      heartbeatInFlight = null;
     }
   })();
 
-  return deviceRegInFlight;
+  return heartbeatInFlight;
+}
+
+/**
+ * Starts automatic installed-device registration & foreground presence heartbeats.
+ * Returns a cleanup function.
+ */
+export function startInstalledDevicePresence(): () => void {
+  if (typeof window === 'undefined' || !isInstalledAppEnvironment()) {
+    return () => {};
+  }
+
+  void syncInstalledDevicePresence(true);
+
+  const onVisible = () => {
+    if (document.visibilityState === 'visible') {
+      void syncInstalledDevicePresence(false);
+    }
+  };
+  const onOnline = () => {
+    void syncInstalledDevicePresence(true);
+  };
+  const onAppInstalled = () => {
+    void syncInstalledDevicePresence(true);
+  };
+
+  document.addEventListener('visibilitychange', onVisible);
+  window.addEventListener('online', onOnline);
+  window.addEventListener('appinstalled', onAppInstalled);
+
+  const intervalId = window.setInterval(() => {
+    void syncInstalledDevicePresence(false);
+  }, HEARTBEAT_TIMER_MS);
+
+  return () => {
+    document.removeEventListener('visibilitychange', onVisible);
+    window.removeEventListener('online', onOnline);
+    window.removeEventListener('appinstalled', onAppInstalled);
+    window.clearInterval(intervalId);
+  };
 }
 
 /**
  * Registers a signed-in Firebase account once and atomically increments `/stats/registered`
- * by +1. Works for both brand-new signups and existing accounts opening the app.
+ * by +1.
  */
 export async function registerAccountIfNeeded(user: User): Promise<void> {
   if (!db || !isFirebaseConfigured || !user?.uid || typeof window === 'undefined') return;
@@ -218,7 +307,8 @@ export async function registerAccountIfNeeded(user: User): Promise<void> {
         const currentCount = counterSnap.exists()
           ? Number((counterSnap.data() as { count?: unknown }).count)
           : 0;
-        const safeCount = Number.isFinite(currentCount) && currentCount >= 0 ? Math.floor(currentCount) : 0;
+        const safeCount =
+          Number.isFinite(currentCount) && currentCount >= 0 ? Math.floor(currentCount) : 0;
 
         tx.set(markerRef, {
           createdAt: serverTimestamp(),
@@ -260,14 +350,40 @@ function readDocCount(data: Record<string, unknown> | undefined): {
   return { count, updatedAt: timestampToMs(data.updatedAt) };
 }
 
+async function fetchInstalledDeviceAggregates(): Promise<{
+  totalInstalledDevices: number;
+  activeDevices: number;
+}> {
+  if (!db) {
+    throw new Error('Cloud database is not configured.');
+  }
+  const colRef = collection(db, INSTALLED_DEVICES_COL);
+  const cutoff = Timestamp.fromMillis(Date.now() - ACTIVE_DEVICE_WINDOW_MS);
+  const activeQuery = query(colRef, where('lastSeenAt', '>=', cutoff));
+
+  const [totalSnap, activeSnap] = await Promise.all([
+    getCountFromServer(colRef),
+    getCountFromServer(activeQuery),
+  ]);
+
+  return {
+    totalInstalledDevices: totalSnap.data().count,
+    activeDevices: activeSnap.data().count,
+  };
+}
+
 /**
- * Fetches live public aggregate counts from the server on demand.
+ * Fetches all 3 live metrics from the server on demand:
+ * - Total Installed Devices (APK + installed PWA only)
+ * - Total Registered Devices / Accounts
+ * - Total Active Devices (active right now)
  */
 export async function fetchPublicUserStats(): Promise<PublicUserStats> {
   if (!db || !isFirebaseConfigured) {
     return {
+      totalInstalledDevices: null,
       registeredUsers: null,
-      totalDevices: null,
+      activeDevices: null,
       updatedAt: null,
       loading: false,
       rulesRequired: false,
@@ -276,39 +392,31 @@ export async function fetchPublicUserStats(): Promise<PublicUserStats> {
   }
 
   const regRef = doc(db, STATS_REGISTERED_DOC[0], STATS_REGISTERED_DOC[1]);
-  const devRef = doc(db, STATS_DEVICES_DOC[0], STATS_DEVICES_DOC[1]);
 
   try {
-    const readWithFallback = async (ref: typeof regRef) => {
+    const readRegWithFallback = async () => {
       try {
-        return await getDocFromServer(ref);
+        return await getDocFromServer(regRef);
       } catch (err) {
         if (isPermissionDenied(err)) throw err;
-        return await getDoc(ref);
+        return await getDoc(regRef);
       }
     };
 
-    const [regSnap, devSnap] = await Promise.all([
-      readWithFallback(regRef),
-      readWithFallback(devRef),
+    const [regSnap, deviceCounts] = await Promise.all([
+      readRegWithFallback(),
+      fetchInstalledDeviceAggregates(),
     ]);
 
     const reg = regSnap.exists()
       ? readDocCount(regSnap.data() as Record<string, unknown>)
       : { count: 0, updatedAt: null };
-    const dev = devSnap.exists()
-      ? readDocCount(devSnap.data() as Record<string, unknown>)
-      : { count: 0, updatedAt: null };
-
-    const latestUpdated =
-      reg.updatedAt && dev.updatedAt
-        ? Math.max(reg.updatedAt, dev.updatedAt)
-        : reg.updatedAt ?? dev.updatedAt;
 
     return {
+      totalInstalledDevices: deviceCounts.totalInstalledDevices,
       registeredUsers: reg.count,
-      totalDevices: dev.count,
-      updatedAt: latestUpdated,
+      activeDevices: deviceCounts.activeDevices,
+      updatedAt: Date.now(),
       loading: false,
       rulesRequired: false,
       error: null,
@@ -316,18 +424,21 @@ export async function fetchPublicUserStats(): Promise<PublicUserStats> {
   } catch (error) {
     if (isPermissionDenied(error)) {
       return {
+        totalInstalledDevices: null,
         registeredUsers: null,
-        totalDevices: null,
+        activeDevices: null,
         updatedAt: null,
         loading: false,
         rulesRequired: true,
-        error: 'Publish the updated firestore.rules in Firebase Console to enable public user counts.',
+        error:
+          'Publish the updated firestore.rules in Firebase Console to enable installed device counts.',
       };
     }
     if (isUnavailableError(error)) {
       return {
+        totalInstalledDevices: null,
         registeredUsers: null,
-        totalDevices: null,
+        activeDevices: null,
         updatedAt: null,
         loading: false,
         rulesRequired: false,
@@ -335,27 +446,29 @@ export async function fetchPublicUserStats(): Promise<PublicUserStats> {
       };
     }
     return {
+      totalInstalledDevices: null,
       registeredUsers: null,
-      totalDevices: null,
+      activeDevices: null,
       updatedAt: null,
       loading: false,
       rulesRequired: false,
-      error: error instanceof Error ? error.message : 'Unable to load user count right now.',
+      error: error instanceof Error ? error.message : 'Unable to load device stats right now.',
     };
   }
 }
 
 /**
- * Subscribes to live public counts (`stats/registered` and `stats/devices`) while visible.
- * Automatically cleans up listeners on unmount.
+ * Subscribes to live public counts (registered snapshot + server aggregate counts for installed
+ * & currently active devices). Automatically cleans up listeners & timers on unmount.
  */
 export function subscribePublicUserStats(
   onUpdate: (stats: PublicUserStats) => void
 ): () => void {
   if (!db || !isFirebaseConfigured) {
     onUpdate({
+      totalInstalledDevices: null,
       registeredUsers: null,
-      totalDevices: null,
+      activeDevices: null,
       updatedAt: null,
       loading: false,
       rulesRequired: false,
@@ -364,28 +477,27 @@ export function subscribePublicUserStats(
     return () => {};
   }
 
-  let regCount: number | null = null;
-  let devCount: number | null = null;
-  let regUpdated: number | null = null;
-  let devUpdated: number | null = null;
+  let totalInstalledDevices: number | null = null;
+  let registeredUsers: number | null = null;
+  let activeDevices: number | null = null;
+  let updatedAt: number | null = null;
   let regReady = false;
-  let devReady = false;
+  let devicesReady = false;
   let denied = false;
   let lastError: string | null = null;
+  let disposed = false;
 
   const emit = () => {
-    const updatedAt =
-      regUpdated && devUpdated
-        ? Math.max(regUpdated, devUpdated)
-        : regUpdated ?? devUpdated;
+    if (disposed) return;
     onUpdate({
-      registeredUsers: regCount,
-      totalDevices: devCount,
+      totalInstalledDevices,
+      registeredUsers,
+      activeDevices,
       updatedAt,
-      loading: !denied && !lastError && (!regReady || !devReady),
+      loading: !denied && !lastError && (!regReady || !devicesReady),
       rulesRequired: denied,
       error: denied
-        ? 'Publish the updated firestore.rules in Firebase Console to enable public user counts.'
+        ? 'Publish the updated firestore.rules in Firebase Console to enable installed device counts.'
         : lastError,
     });
   };
@@ -393,8 +505,6 @@ export function subscribePublicUserStats(
   emit();
 
   const regRef = doc(db, STATS_REGISTERED_DOC[0], STATS_REGISTERED_DOC[1]);
-  const devRef = doc(db, STATS_DEVICES_DOC[0], STATS_DEVICES_DOC[1]);
-
   const unsubReg = onSnapshot(
     regRef,
     (snap) => {
@@ -402,8 +512,8 @@ export function subscribePublicUserStats(
       const parsed = snap.exists()
         ? readDocCount(snap.data() as Record<string, unknown>)
         : { count: 0, updatedAt: null };
-      regCount = parsed.count;
-      regUpdated = parsed.updatedAt;
+      registeredUsers = parsed.count;
+      updatedAt = Date.now();
       denied = false;
       lastError = null;
       emit();
@@ -414,39 +524,52 @@ export function subscribePublicUserStats(
       else if (isUnavailableError(error)) {
         lastError = 'Cannot reach Cloud Firestore right now. Will update automatically when connected.';
       } else {
-        lastError = error.message || 'Unable to load user count.';
+        lastError = error.message || 'Unable to load registered count.';
       }
       emit();
     }
   );
 
-  const unsubDev = onSnapshot(
-    devRef,
-    (snap) => {
-      devReady = true;
-      const parsed = snap.exists()
-        ? readDocCount(snap.data() as Record<string, unknown>)
-        : { count: 0, updatedAt: null };
-      devCount = parsed.count;
-      devUpdated = parsed.updatedAt;
+  const pollDevices = async () => {
+    if (disposed) return;
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      devicesReady = true;
+      emit();
+      return;
+    }
+    try {
+      const counts = await fetchInstalledDeviceAggregates();
+      if (disposed) return;
+      totalInstalledDevices = counts.totalInstalledDevices;
+      activeDevices = counts.activeDevices;
+      updatedAt = Date.now();
+      devicesReady = true;
       denied = false;
       lastError = null;
       emit();
-    },
-    (error) => {
-      devReady = true;
-      if (isPermissionDenied(error)) denied = true;
-      else if (isUnavailableError(error)) {
-        lastError = 'Cannot reach Cloud Firestore right now. Will update automatically when connected.';
+    } catch (error) {
+      if (disposed) return;
+      devicesReady = true;
+      if (isPermissionDenied(error)) {
+        denied = true;
+      } else if (isUnavailableError(error)) {
+        lastError =
+          'Cannot reach Cloud Firestore right now. Will update automatically when connected.';
       } else {
-        lastError = error.message || 'Unable to load device count.';
+        lastError = error instanceof Error ? error.message : 'Unable to load installed devices.';
       }
       emit();
     }
-  );
+  };
+
+  void pollDevices();
+  const intervalId = window.setInterval(() => {
+    void pollDevices();
+  }, STATS_POLL_INTERVAL_MS);
 
   return () => {
+    disposed = true;
     unsubReg();
-    unsubDev();
+    window.clearInterval(intervalId);
   };
 }

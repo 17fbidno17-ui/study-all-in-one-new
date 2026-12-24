@@ -34,9 +34,9 @@ import {
 import {
   ACCOUNT_REGISTERED_UID_KEY,
   DEVICE_ID_STORAGE_KEY,
-  DEVICE_REGISTERED_STORAGE_KEY,
+  INSTALLED_DEVICE_REGISTERED_KEY,
   registerAccountIfNeeded,
-  registerDeviceIfNeeded,
+  syncInstalledDevicePresence,
 } from './userStats';
 
 const APP_ID = 'com.studyportal.english2ndpaper';
@@ -134,7 +134,8 @@ function isExcludedStorageKey(key: string): boolean {
     key.startsWith('firebase:') ||
     key === CLOUD_META_STORAGE_KEY ||
     key === DEVICE_ID_STORAGE_KEY ||
-    key === DEVICE_REGISTERED_STORAGE_KEY ||
+    key === INSTALLED_DEVICE_REGISTERED_KEY ||
+    key === 'shaonzx_device_registered_v1' ||
     key === ACCOUNT_REGISTERED_UID_KEY
   );
 }
@@ -735,7 +736,7 @@ export function initCloudSync(): void {
   }
 
   void validateFirestoreConnection();
-  void registerDeviceIfNeeded();
+  void syncInstalledDevicePresence(true);
 
   const existingMeta = readCloudMeta();
   if (existingMeta) {
@@ -769,7 +770,7 @@ export function initCloudSync(): void {
   });
 
   window.addEventListener('online', () => {
-    void registerDeviceIfNeeded();
+    void syncInstalledDevicePresence(true);
     if (auth?.currentUser) {
       void registerAccountIfNeeded(auth.currentUser);
       void syncLocalProgressToCloud(false);

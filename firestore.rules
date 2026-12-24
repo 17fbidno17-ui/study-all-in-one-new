@@ -63,7 +63,7 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
-    // Write-once anonymous per-device marker (prevents double-counting; listing forbidden)
+    // Write-once anonymous per-device marker (legacy)
     match /app_devices/{deviceId} {
       allow get: if deviceId.matches('^[a-zA-Z0-9_-]{16,64}$');
       allow list: if false;
@@ -73,6 +73,22 @@ service cloud.firestore {
         && request.resource.data.createdAt == request.time
         && request.resource.data.platform in ['web', 'android', 'ios'];
       allow update, delete: if false;
+    }
+
+    // Installed-only devices & live presence (APK / standalone PWA only; zero PII)
+    match /installed_devices/{deviceId} {
+      allow read: if true;
+      allow create: if deviceId.matches('^[a-zA-Z0-9_-]{16,64}$')
+        && request.resource.data.keys().hasOnly(['createdAt', 'lastSeenAt', 'platform'])
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.lastSeenAt == request.time
+        && request.resource.data.platform in ['android', 'ios', 'pwa'];
+      allow update: if deviceId.matches('^[a-zA-Z0-9_-]{16,64}$')
+        && request.resource.data.keys().hasOnly(['createdAt', 'lastSeenAt', 'platform'])
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.lastSeenAt == request.time
+        && request.resource.data.platform in ['android', 'ios', 'pwa'];
+      allow delete: if false;
     }
 
     // Deny all other collections and paths by default

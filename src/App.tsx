@@ -76,6 +76,7 @@ import {
   preloadUiAudio,
   unlockUiAudio,
 } from './lib/uiSound';
+import { startInstalledDevicePresence } from './lib/userStats';
 
 type AppTab =
   | 'english'
@@ -202,7 +203,8 @@ export default function App() {
 
   useEffect(() => {
     initCloudSync();
-    return subscribeCloudRestore(() => {
+    const stopPresence = startInstalledDevicePresence();
+    const unsubRestore = subscribeCloudRestore(() => {
       setStatsByQuiz(computeAllStats());
       if (typeof window !== 'undefined') {
         const savedTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
@@ -222,6 +224,10 @@ export default function App() {
         }
       }
     });
+    return () => {
+      stopPresence();
+      unsubRestore();
+    };
   }, []);
 
   const openTab = useCallback(
