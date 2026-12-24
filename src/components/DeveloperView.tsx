@@ -36,12 +36,14 @@ import {
   type PublicUserStats,
 } from '../lib/userStats';
 import {
-  isUiSoundEnabled,
-  playScrollPreviewSound,
+  isClickSoundEnabled,
+  isScrollSoundEnabled,
+  playFocusSound,
   playSelectSound,
-  playThemePreviewSound,
-  setUiSoundEnabled,
-  subscribeUiSoundEnabled,
+  setClickSoundEnabled,
+  setScrollSoundEnabled,
+  subscribeClickSoundEnabled,
+  subscribeScrollSoundEnabled,
 } from '../lib/uiSound';
 import { LoginPage } from './LoginPage';
 import { UpdateCard } from './UpdateCard';
@@ -79,14 +81,24 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
     error: null,
   });
   const [refreshingStats, setRefreshingStats] = useState(false);
-  const [soundEnabled, setSoundEnabled] = useState<boolean>(() => isUiSoundEnabled());
+  const [clickSoundEnabled, setClickEnabledState] = useState<boolean>(() =>
+    isClickSoundEnabled()
+  );
+  const [scrollSoundEnabled, setScrollEnabledState] = useState<boolean>(() =>
+    isScrollSoundEnabled()
+  );
 
   useEffect(() => {
     return subscribeCloudSyncState(setCloudState);
   }, []);
 
   useEffect(() => {
-    return subscribeUiSoundEnabled(setSoundEnabled);
+    const unsubClick = subscribeClickSoundEnabled(setClickEnabledState);
+    const unsubScroll = subscribeScrollSoundEnabled(setScrollEnabledState);
+    return () => {
+      unsubClick();
+      unsubScroll();
+    };
   }, []);
 
   useEffect(() => {
@@ -284,63 +296,58 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
         </div>
       </div>
 
-      {/* Prominent Theme Sound Effects ON/OFF Control */}
+      {/* Individual Click & Scroll Sound Effects ON/OFF Controls */}
       <div className="mt-5 overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 dark:border-[#262a34] dark:bg-[#1b1e24]">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex min-w-0 items-center gap-3">
-            <div
-              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
-                soundEnabled
-                  ? 'bg-[#0099FF]/12 text-[#0099FF] dark:bg-[#38BDF8]/15 dark:text-[#38BDF8]'
-                  : 'bg-slate-100 text-slate-500 dark:bg-[#262a34] dark:text-slate-400'
-              }`}
-            >
-              {soundEnabled ? <Volume2 className="h-5 w-5" /> : <VolumeX className="h-5 w-5" />}
-            </div>
-            <div className="min-w-0">
-              <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
-                UI Sound Effects
-              </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                PS5 selection &amp; scroll sounds enabled across all UI themes
-              </p>
-            </div>
+        <div className="flex items-center gap-3">
+          <div
+            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
+              clickSoundEnabled || scrollSoundEnabled
+                ? 'bg-[#0099FF]/12 text-[#0099FF] dark:bg-[#38BDF8]/15 dark:text-[#38BDF8]'
+                : 'bg-slate-100 text-slate-500 dark:bg-[#262a34] dark:text-slate-400'
+            }`}
+          >
+            {clickSoundEnabled || scrollSoundEnabled ? (
+              <Volume2 className="h-5 w-5" />
+            ) : (
+              <VolumeX className="h-5 w-5" />
+            )}
           </div>
+          <div className="min-w-0">
+            <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
+              UI Sound Effects
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              PS5 clicking &amp; scrolling sounds across all UI themes
+            </p>
+          </div>
+        </div>
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <button
-              type="button"
-              data-no-sound="true"
-              onClick={() => playThemePreviewSound(uiMode)}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-200 bg-[#f5f6fa] px-3 text-xs font-semibold text-slate-700 hover:bg-slate-200/70 dark:border-[#313644] dark:bg-[#111318] dark:text-slate-200 dark:hover:bg-[#262a34]"
-            >
-              <Volume2 className="h-3.5 w-3.5" />
-              <span>Test Click</span>
-            </button>
-            <button
-              type="button"
-              data-no-sound="true"
-              onClick={() => playScrollPreviewSound(uiMode)}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-200 bg-[#f5f6fa] px-3 text-xs font-semibold text-slate-700 hover:bg-slate-200/70 dark:border-[#313644] dark:bg-[#111318] dark:text-slate-200 dark:hover:bg-[#262a34]"
-            >
-              <Volume2 className="h-3.5 w-3.5" />
-              <span>Test Scroll</span>
-            </button>
+        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {/* Individual Clicking Sound ON/OFF */}
+          <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-[#f5f6fa]/75 px-4 py-3 dark:border-[#262a34] dark:bg-[#111318]">
+            <div className="min-w-0">
+              <div className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                Click Sound
+              </div>
+              <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                Buttons, tabs &amp; navigation
+              </div>
+            </div>
             <button
               type="button"
               role="switch"
-              aria-checked={soundEnabled}
+              aria-checked={clickSoundEnabled}
               data-no-sound="true"
               onClick={() => {
-                const next = !soundEnabled;
-                setUiSoundEnabled(next);
-                setSoundEnabled(next);
+                const next = !clickSoundEnabled;
+                setClickSoundEnabled(next);
+                setClickEnabledState(next);
                 if (next) {
                   playSelectSound(uiMode, true);
                 }
               }}
-              className={`inline-flex min-h-[40px] items-center gap-2 rounded-xl px-4 text-xs font-bold transition-colors ${
-                soundEnabled
+              className={`inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-xl px-3.5 text-xs font-bold transition-colors ${
+                clickSoundEnabled
                   ? uiMode === 'studio'
                     ? 'bg-[#047857] text-white'
                     : uiMode === 'aura'
@@ -353,15 +360,66 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
                   : 'bg-slate-200 text-slate-700 dark:bg-[#262a34] dark:text-slate-300'
               }`}
             >
-              {soundEnabled ? (
+              {clickSoundEnabled ? (
                 <>
-                  <Volume2 className="h-4 w-4" />
-                  <span>Sound ON</span>
+                  <Volume2 className="h-3.5 w-3.5" />
+                  <span>ON</span>
                 </>
               ) : (
                 <>
-                  <VolumeX className="h-4 w-4" />
-                  <span>Sound OFF</span>
+                  <VolumeX className="h-3.5 w-3.5" />
+                  <span>OFF</span>
+                </>
+              )}
+            </button>
+          </div>
+
+          {/* Individual Scrolling Sound ON/OFF */}
+          <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-[#f5f6fa]/75 px-4 py-3 dark:border-[#262a34] dark:bg-[#111318]">
+            <div className="min-w-0">
+              <div className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                Scroll Sound
+              </div>
+              <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                Scrolling &amp; carousel slide
+              </div>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={scrollSoundEnabled}
+              data-no-sound="true"
+              onClick={() => {
+                const next = !scrollSoundEnabled;
+                setScrollSoundEnabled(next);
+                setScrollEnabledState(next);
+                if (next) {
+                  playFocusSound(uiMode, true);
+                }
+              }}
+              className={`inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-xl px-3.5 text-xs font-bold transition-colors ${
+                scrollSoundEnabled
+                  ? uiMode === 'studio'
+                    ? 'bg-[#047857] text-white'
+                    : uiMode === 'aura'
+                      ? 'bg-[#f1724d] text-white'
+                      : uiMode === 'lumia'
+                        ? 'bg-[#1ba1e2] text-white'
+                        : uiMode === 'nokia2700'
+                          ? 'bg-[#124191] text-white'
+                          : 'bg-[#0099FF] text-white'
+                  : 'bg-slate-200 text-slate-700 dark:bg-[#262a34] dark:text-slate-300'
+              }`}
+            >
+              {scrollSoundEnabled ? (
+                <>
+                  <Volume2 className="h-3.5 w-3.5" />
+                  <span>ON</span>
+                </>
+              ) : (
+                <>
+                  <VolumeX className="h-3.5 w-3.5" />
+                  <span>OFF</span>
                 </>
               )}
             </button>
@@ -677,13 +735,13 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
                 data-no-sound="true"
                 onClick={() => {
                   onChangeUiMode(opt.id);
-                  if (soundEnabled) playThemePreviewSound(opt.id);
+                  if (clickSoundEnabled) playSelectSound(opt.id);
                 }}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
                     onChangeUiMode(opt.id);
-                    if (soundEnabled) playThemePreviewSound(opt.id);
+                    if (clickSoundEnabled) playSelectSound(opt.id);
                   }
                 }}
                 className={`flex min-h-[104px] cursor-pointer items-start gap-3.5 rounded-xl border p-4 text-left transition-all ${
@@ -700,38 +758,23 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
                     <span className="text-sm font-bold text-slate-900 dark:text-slate-100">
                       {opt.name}
                     </span>
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      <button
-                        type="button"
-                        data-no-sound="true"
-                        aria-label={`Preview ${opt.name} sound`}
-                        title={`Hear ${opt.name} sound`}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          playThemePreviewSound(opt.id);
-                        }}
-                        className="flex h-7 w-7 items-center justify-center rounded-lg bg-white/80 text-slate-600 hover:bg-white hover:text-[#0099FF] dark:bg-[#1b1e24] dark:text-slate-300 dark:hover:text-[#38BDF8]"
-                      >
-                        <Volume2 className="h-3.5 w-3.5" />
-                      </button>
-                      {active && (
-                        <CheckCircle2
-                          className={`h-4 w-4 shrink-0 ${
-                            opt.id === 'studio'
-                              ? 'text-[#047857] dark:text-[#34d399]'
-                              : opt.id === 'ps5'
-                                ? 'text-[#0070d1] dark:text-[#00a2ff]'
-                                : opt.id === 'aura'
-                                  ? 'text-[#f1724d] dark:text-[#ff9a7a]'
-                                  : opt.id === 'lumia'
-                                    ? 'text-[#1ba1e2] dark:text-[#38bdf8]'
-                                    : opt.id === 'nokia2700'
-                                      ? 'text-[#124191] dark:text-[#60a5fa]'
-                                      : 'text-[#0099FF] dark:text-[#38BDF8]'
-                          }`}
-                        />
-                      )}
-                    </div>
+                    {active && (
+                      <CheckCircle2
+                        className={`h-4 w-4 shrink-0 ${
+                          opt.id === 'studio'
+                            ? 'text-[#047857] dark:text-[#34d399]'
+                            : opt.id === 'ps5'
+                              ? 'text-[#0070d1] dark:text-[#00a2ff]'
+                              : opt.id === 'aura'
+                                ? 'text-[#f1724d] dark:text-[#ff9a7a]'
+                                : opt.id === 'lumia'
+                                  ? 'text-[#1ba1e2] dark:text-[#38bdf8]'
+                                  : opt.id === 'nokia2700'
+                                    ? 'text-[#124191] dark:text-[#60a5fa]'
+                                    : 'text-[#0099FF] dark:text-[#38BDF8]'
+                        }`}
+                      />
+                    )}
                   </div>
                   <div className="mt-0.5 text-[11px] font-medium text-slate-500 dark:text-slate-400">
                     {opt.badge}

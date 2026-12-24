@@ -2,7 +2,9 @@ export type SoundUiMode = 'classic' | 'studio' | 'ps5' | 'aura' | 'lumia' | 'nok
 
 type SoundKind = 'selection' | 'scroll';
 
-const STORAGE_KEY = 'eng2nd_ui_sound_enabled';
+const LEGACY_STORAGE_KEY = 'eng2nd_ui_sound_enabled';
+const CLICK_STORAGE_KEY = 'eng2nd_ui_click_sound_enabled';
+const SCROLL_STORAGE_KEY = 'eng2nd_ui_scroll_sound_enabled';
 
 const SOUND_URLS: Record<SoundKind, string> = {
   selection: '/assets/aistudio/ps5-selection-button_e6f35147.mp3',
@@ -10,13 +12,16 @@ const SOUND_URLS: Record<SoundKind, string> = {
 };
 
 const SOUND_GAIN: Record<SoundKind, number> = {
-  selection: 0.72,
-  scroll: 0.58,
+  selection: 0.62,
+  scroll: 0.48,
 };
 
+const clickListeners = new Set<(enabled: boolean) => void>();
+const scrollListeners = new Set<(enabled: boolean) => void>();
 const listeners = new Set<(enabled: boolean) => void>();
 
 let audioCtx: AudioContext | null = null;
+let masterBus: AudioNode | null = null;
 const rawBufferCache: Partial<Record<SoundKind, ArrayBuffer>> = {};
 const rawFetchPromises: Partial<Record<SoundKind, Promise<ArrayBuffer | null>>> = {};
 const decodedCache: Partial<Record<SoundKind, AudioBuffer>> = {};
@@ -29,33 +34,103 @@ let lastBackAt = 0;
 let lastScrollAt = 0;
 let lastFocusAt = 0;
 
-function readEnabled(): boolean {
+function readFlag(key: string): boolean {
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (raw === null) return true;
-    return raw === '1' || raw === 'true';
+    const raw = window.localStorage.getItem(key);
+    if (raw !== null) return raw === '1' || raw === 'true';
+    const legacy = window.localStorage.getItem(LEGACY_STORAGE_KEY);
+    if (legacy !== null) return legacy === '1' || legacy === 'true';
+    return true;
   } catch {
     return true;
   }
 }
 
-export function isUiSoundEnabled(): boolean {
-  return readEnabled();
+export function isClickSoundEnabled(): boolean {
+  return readFlag(CLICK_STORAGE_KEY);
 }
 
-export function setUiSoundEnabled(enabled: boolean): void {
+export function isScrollSoundEnabled(): boolean {
+  return readFlag(SCROLL_STORAGE_KEY);
+}
+
+export function isUiSoundEnabled(): boolean {
+  return isClickSoundEnabled() || isScrollSoundEnabled();
+}
+
+function notifyAnyListeners(): void {
+  const anyEnabled = isUiSoundEnabled();
+  listeners.forEach((cb) => {
+    try {
+      cb(anyEnabled);
+    } catch {
+      // ignore listener errors
+    }
+  });
+}
+
+export function setClickSoundEnabled(enabled: boolean): void {
   try {
-    window.localStorage.setItem(STORAGE_KEY, enabled ? '1' : '0');
+    window.localStorage.setItem(CLICK_STORAGE_KEY, enabled ? '1' : '0');
   } catch {
     // ignore storage failures
   }
-  listeners.forEach((cb) => {
+  if (enabled) {
+    preloadUiAudio();
+    unlockUiAudio();
+  }
+  clickListeners.forEach((cb) => {
     try {
       cb(enabled);
     } catch {
       // ignore listener errors
     }
   });
+  notifyAnyListeners();
+}
+
+export function setScrollSoundEnabled(enabled: boolean): void {
+  try {
+    window.localStorage.setItem(SCROLL_STORAGE_KEY, enabled ? '1' : '0');
+  } catch {
+    // ignore storage failures
+  }
+  if (enabled) {
+    preloadUiAudio();
+    unlockUiAudio();
+  }
+  scrollListeners.forEach((cb) => {
+    try {
+      cb(enabled);
+    } catch {
+      // ignore listener errors
+    }
+  });
+  notifyAnyListeners();
+}
+
+export function setUiSoundEnabled(enabled: boolean): void {
+  try {
+    window.localStorage.setItem(LEGACY_STORAGE_KEY, enabled ? '1' : '0');
+  } catch {
+    // ignore storage failures
+  }
+  setClickSoundEnabled(enabled);
+  setScrollSoundEnabled(enabled);
+}
+
+export function subscribeClickSoundEnabled(cb: (enabled: boolean) => void): () => void {
+  clickListeners.add(cb);
+  return () => {
+    clickListeners.delete(cb);
+  };
+}
+
+export function subscribeScrollSoundEnabled(cb: (enabled: boolean) => void): () => void {
+  scrollListeners.add(cb);
+  return () => {
+    scrollListeners.delete(cb);
+  };
 }
 
 export function subscribeUiSoundEnabled(cb: (enabled: boolean) => void): () => void {
@@ -93,6 +168,19 @@ function getOrCreateAudioContext(): AudioContext | null {
         (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
       if (!Ctx) return null;
       audioCtx = new Ctx();
+      // Transparent soft master limiter prevents speaker clipping on rapid overlapping taps/scrolls
+      if (typeof audioCtx.createDynamicsCompressor === 'function') {
+        const limiter = audioCtx.createDynamicsCompressor();
+        limiter.threshold.setValueAtTime(-4, audioCtx.currentTime);
+        limiter.knee.setValueAtTime(6, audioCtx.currentTime);
+        limiter.ratio.setValueAtTime(12, audioCtx.currentTime);
+        limiter.attack.setValueAtTime(0.002, audioCtx.currentTime);
+        limiter.release.setValueAtTime(0.08, audioCtx.currentTime);
+        limiter.connect(audioCtx.destination);
+        masterBus = limiter;
+      } else {
+        masterBus = audioCtx.destination;
+      }
     }
     if (audioCtx.state === 'suspended') {
       audioCtx.resume().catch(() => {});
@@ -126,7 +214,7 @@ function fetchRawBytes(kind: SoundKind): Promise<ArrayBuffer | null> {
   if (rawFetchPromises[kind]) {
     return rawFetchPromises[kind]!;
   }
-  const p = fetch(SOUND_URLS[kind])
+  const p = fetch(SOUND_URLS[kind], { cache: 'no-cache' })
     .then((res) => (res.ok ? res.arrayBuffer() : null))
     .then((buf) => {
       if (buf) {
@@ -166,24 +254,30 @@ function ensureDecodedBuffer(kind: SoundKind, ctx: AudioContext): Promise<AudioB
  * Prefetches the MP3 payloads without constructing an AudioContext prior to user interaction.
  */
 export function preloadUiAudio(): void {
-  if (typeof window === 'undefined' || !readEnabled()) return;
-  void fetchRawBytes('selection');
-  void fetchRawBytes('scroll');
-  ensureHtmlTemplate('selection');
-  ensureHtmlTemplate('scroll');
+  if (typeof window === 'undefined' || !isUiSoundEnabled()) return;
+  if (isClickSoundEnabled()) {
+    void fetchRawBytes('selection');
+    ensureHtmlTemplate('selection');
+  }
+  if (isScrollSoundEnabled()) {
+    void fetchRawBytes('scroll');
+    ensureHtmlTemplate('scroll');
+  }
 }
 
 /**
- * Unlocks Web Audio on the first user gesture and decodes both PS5 MP3 tracks into memory.
+ * Unlocks Web Audio on the first user gesture and decodes active PS5 MP3 tracks into memory.
  */
 export function unlockUiAudio(): void {
-  if (!readEnabled()) return;
+  if (!isUiSoundEnabled()) return;
   const ctx = getOrCreateAudioContext();
-  ensureHtmlTemplate('selection');
-  ensureHtmlTemplate('scroll');
-  if (ctx) {
-    void ensureDecodedBuffer('selection', ctx);
-    void ensureDecodedBuffer('scroll', ctx);
+  if (isClickSoundEnabled()) {
+    ensureHtmlTemplate('selection');
+    if (ctx) void ensureDecodedBuffer('selection', ctx);
+  }
+  if (isScrollSoundEnabled()) {
+    ensureHtmlTemplate('scroll');
+    if (ctx) void ensureDecodedBuffer('scroll', ctx);
   }
 }
 
@@ -213,13 +307,33 @@ function playSoundFile(kind: SoundKind): void {
   const cached = decodedCache[kind];
   if (cached) {
     try {
+      const now = ctx.currentTime;
+      const dur = cached.duration;
+      const targetGain = SOUND_GAIN[kind];
       const src = ctx.createBufferSource();
       src.buffer = cached;
+
+      // Micro fade-in + guaranteed clean zero fade-out tail to eliminate end clicks or buzz
       const gain = ctx.createGain();
-      gain.gain.setValueAtTime(SOUND_GAIN[kind], ctx.currentTime);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(targetGain, now + 0.003);
+      const fadeOutStart = Math.max(now + 0.02, now + dur - 0.045);
+      const fadeOutEnd = Math.max(fadeOutStart + 0.015, now + dur - 0.005);
+      gain.gain.setValueAtTime(targetGain, fadeOutStart);
+      gain.gain.exponentialRampToValueAtTime(0.0001, fadeOutEnd);
+
       src.connect(gain);
-      gain.connect(ctx.destination);
-      src.start(0);
+      gain.connect(masterBus ?? ctx.destination);
+      src.onended = () => {
+        try {
+          src.disconnect();
+          gain.disconnect();
+        } catch {
+          // ignore cleanup failures
+        }
+      };
+      src.start(now);
+      src.stop(now + dur);
       return;
     } catch {
       // fall through to HTMLAudio fallback
@@ -237,7 +351,7 @@ function canPlay(nowMs: number, lastMs: number, cooldownMs: number): boolean {
 
 // Uniform PS5 selection & scroll sound effects across all 6 UI themes
 export function playClickSound(_uiMode?: SoundUiMode, force = false): void {
-  if (!force && !readEnabled()) return;
+  if (!force && !isClickSoundEnabled()) return;
   const nowMs = performance.now();
   if (!force && !canPlay(nowMs, lastClickAt, 45)) return;
   lastClickAt = nowMs;
@@ -245,7 +359,7 @@ export function playClickSound(_uiMode?: SoundUiMode, force = false): void {
 }
 
 export function playSelectSound(_uiMode?: SoundUiMode, force = false): void {
-  if (!force && !readEnabled()) return;
+  if (!force && !isClickSoundEnabled()) return;
   const nowMs = performance.now();
   if (!force && !canPlay(nowMs, lastSelectAt, 60)) return;
   lastSelectAt = nowMs;
@@ -253,7 +367,7 @@ export function playSelectSound(_uiMode?: SoundUiMode, force = false): void {
 }
 
 export function playBackSound(_uiMode?: SoundUiMode, force = false): void {
-  if (!force && !readEnabled()) return;
+  if (!force && !isClickSoundEnabled()) return;
   const nowMs = performance.now();
   if (!force && !canPlay(nowMs, lastBackAt, 60)) return;
   lastBackAt = nowMs;
@@ -261,7 +375,7 @@ export function playBackSound(_uiMode?: SoundUiMode, force = false): void {
 }
 
 export function playFocusSound(_uiMode?: SoundUiMode, force = false): void {
-  if (!force && !readEnabled()) return;
+  if (!force && !isScrollSoundEnabled()) return;
   const nowMs = performance.now();
   if (!force && !canPlay(nowMs, lastFocusAt, 65)) return;
   lastFocusAt = nowMs;
@@ -269,7 +383,7 @@ export function playFocusSound(_uiMode?: SoundUiMode, force = false): void {
 }
 
 export function playScrollSound(_uiMode?: SoundUiMode): void {
-  if (!readEnabled()) return;
+  if (!isScrollSoundEnabled()) return;
   const nowMs = performance.now();
   if (!canPlay(nowMs, lastScrollAt, 105)) return;
   lastScrollAt = nowMs;
