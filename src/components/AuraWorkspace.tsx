@@ -22,9 +22,9 @@ import {
   Moon,
   Play,
   Search,
+  Settings,
   Sun,
   Trophy,
-  User,
   Users,
 } from 'lucide-react';
 import { BANGLA_BOOK_2012_METADATA, BANGLA_BOOK_2012_SANDHI } from '../data/banglaBook2012';
@@ -943,7 +943,7 @@ export const AuraWorkspace: React.FC<AuraWorkspaceProps> = ({
     { id: 'prev-bcs', label: 'Previous BCS', icon: Landmark },
     { id: 'p2a', label: 'P2A Suggestion', icon: ListOrdered },
     { id: 'progress', label: 'Progress', icon: BarChart3 },
-    { id: 'developer', label: 'Developer', icon: User },
+    { id: 'developer', label: 'Settings', icon: Settings },
   ];
 
   const topPills: { id: AuraScreen; label: string }[] = [
@@ -970,7 +970,7 @@ export const AuraWorkspace: React.FC<AuraWorkspaceProps> = ({
     { id: 'prev-bcs', label: 'BCS', icon: Landmark },
     { id: 'p2a', label: 'P2A', icon: ListOrdered },
     { id: 'progress', label: 'Stats', icon: BarChart3 },
-    { id: 'developer', label: 'Dev', icon: User },
+    { id: 'developer', label: 'Settings', icon: Settings },
   ];
 
   const handleScreenTap = (next: AuraScreen) => {
@@ -1649,7 +1649,7 @@ export const AuraWorkspace: React.FC<AuraWorkspaceProps> = ({
           aria-label="Aura mobile dock"
           className="fixed bottom-3 left-3 right-3 z-40 mx-auto max-w-lg pb-safe lg:hidden"
         >
-          <div className="aura-glass-dock no-scrollbar flex items-center justify-between gap-0.5 overflow-x-auto rounded-full p-1.5">
+          <div className="aura-glass-dock no-scrollbar flex items-center gap-1 overflow-x-auto overscroll-x-contain touch-pan-x snap-x rounded-full p-1.5">
             {mobileDockItems.map((item) => {
               const Icon = item.icon;
               const active = activeScreen === item.id;
@@ -1659,14 +1659,14 @@ export const AuraWorkspace: React.FC<AuraWorkspaceProps> = ({
                   type="button"
                   onClick={() => handleScreenTap(item.id)}
                   aria-label={item.label}
-                  className={`flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-1.5 rounded-full px-2.5 transition-all whitespace-nowrap ${
+                  className={`flex min-h-[44px] min-w-[52px] shrink-0 snap-center items-center justify-center gap-1.5 rounded-full px-3 transition-all whitespace-nowrap ${
                     active
                       ? 'aura-liquid-pill-active px-3.5 text-xs font-bold'
                       : 'text-[#3a3c4e] hover:bg-white/40 dark:text-[#cbc8dc]'
                   }`}
                 >
                   <Icon className="h-[18px] w-[18px] shrink-0" />
-                  {active && <span>{item.label}</span>}
+                  <span className="text-[11px] font-semibold">{item.label}</span>
                 </button>
               );
             })}

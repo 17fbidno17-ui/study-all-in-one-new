@@ -1960,7 +1960,7 @@ export const LumiaWorkspace: React.FC<LumiaWorkspaceProps> = ({
           aria-label="Lumia application bar"
           className="fixed bottom-0 left-0 right-0 z-40 border-t-2 border-[var(--lumia-border)] bg-[var(--lumia-appbar)] pb-safe"
         >
-          <div className="mx-auto flex h-[68px] max-w-[1180px] items-center justify-around px-2">
+          <div className="no-scrollbar mx-auto flex h-[68px] max-w-[1180px] items-center justify-around gap-2 overflow-x-auto overscroll-x-contain touch-pan-x px-3">
             <button
               type="button"
               onClick={handleAppBarBack}
@@ -2027,7 +2027,7 @@ export const LumiaWorkspace: React.FC<LumiaWorkspaceProps> = ({
             <button
               type="button"
               onClick={() => handleScreenTap('developer')}
-              aria-label="Settings and developer"
+              aria-label="Settings"
               className="flex flex-col items-center gap-1 text-[var(--lumia-ink)]"
             >
               <span

@@ -11,9 +11,9 @@ import {
   ListOrdered,
   Moon,
   Search,
+  Settings,
   SlidersHorizontal,
   Sun,
-  User,
 } from 'lucide-react';
 import {
   BANGLA_BEKORON_MODULES,
@@ -150,9 +150,9 @@ export const StudioShell: React.FC<StudioShellProps> = ({
     {
       id: 'developer',
       code: '09',
-      label: 'Developer & UI',
+      label: 'Settings',
       meta: 'Config',
-      icon: User,
+      icon: Settings,
     },
   ];
 
@@ -293,7 +293,7 @@ export const StudioShell: React.FC<StudioShellProps> = ({
               <button
                 type="button"
                 onClick={() => onSelectTab('developer')}
-                title="Switch UI in Developer"
+                title="Switch UI in Settings"
                 className="studio-surface flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-semibold text-[#047857] transition-colors hover:border-[#047857] dark:text-[#34d399] dark:hover:border-[#34d399]"
               >
                 <SlidersHorizontal className="h-3.5 w-3.5" />
@@ -382,15 +382,18 @@ export const StudioShell: React.FC<StudioShellProps> = ({
             aria-label="Mobile Studio dock"
             className="fixed bottom-0 left-0 right-0 z-40 border-t border-[#d8d3c8] bg-[#fffefb]/95 backdrop-blur-md pb-safe dark:border-[#24303a] dark:bg-[#101519]/95 md:hidden"
           >
-            <div className="grid h-16 grid-cols-6 items-center">
+            <div className="no-scrollbar flex h-16 items-center gap-1 overflow-x-auto overscroll-x-contain touch-pan-x snap-x px-2">
               {(
                 [
-                  { id: 'study', label: 'Subjects', icon: BookOpen, active: isStudySubjectTab },
+                  { id: 'english', label: 'English', icon: BookOpen, active: activeTab === 'english' },
+                  { id: 'bangla', label: 'Bangla', icon: Languages, active: activeTab === 'bangla' },
+                  { id: 'math', label: 'Math', icon: Calculator, active: activeTab === 'math' },
+                  { id: 'mental', label: 'Mental', icon: Brain, active: activeTab === 'mental' },
                   { id: 'exam', label: 'Model', icon: ClipboardCheck, active: activeTab === 'exam' },
                   { id: 'prev-bcs', label: 'Prev BCS', icon: Landmark, active: activeTab === 'prev-bcs' },
                   { id: 'p2a', label: 'P2A', icon: ListOrdered, active: activeTab === 'p2a' },
                   { id: 'progress', label: 'Stats', icon: BarChart3, active: activeTab === 'progress' },
-                  { id: 'developer', label: 'Dev', icon: User, active: activeTab === 'developer' },
+                  { id: 'developer', label: 'Settings', icon: Settings, active: activeTab === 'developer' },
                 ] as const
               ).map((item) => {
                 const Icon = item.icon;
@@ -398,21 +401,15 @@ export const StudioShell: React.FC<StudioShellProps> = ({
                   <button
                     key={item.id}
                     type="button"
-                    onClick={() => {
-                      if (item.id === 'study') {
-                        onSelectTab(isStudySubjectTab ? activeTab : 'english');
-                      } else {
-                        onSelectTab(item.id);
-                      }
-                    }}
-                    className={`flex min-h-[44px] flex-col items-center justify-center gap-1 px-1 text-[10px] font-semibold tracking-tight transition-colors ${
+                    onClick={() => onSelectTab(item.id)}
+                    className={`flex min-h-[48px] min-w-[66px] shrink-0 snap-center flex-col items-center justify-center gap-1 rounded-xl px-2 text-[11px] font-semibold tracking-tight transition-colors whitespace-nowrap ${
                       item.active
-                        ? 'text-[#047857] dark:text-[#34d399]'
+                        ? 'bg-[#047857]/10 text-[#047857] dark:bg-[#10b981]/15 dark:text-[#34d399]'
                         : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
                     }`}
                   >
                     <Icon className="h-[19px] w-[19px] shrink-0" />
-                    <span className="truncate max-w-full">{item.label}</span>
+                    <span>{item.label}</span>
                   </button>
                 );
               })}

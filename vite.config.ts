@@ -19,6 +19,8 @@ export default defineConfig(() => {
           'assets/aistudio/preposition_34c1530b.html',
           'assets/aistudio/_simple_complex_compound_sentence_quiz_13701a3c.html',
           'assets/aistudio/sandhi_quiz.html',
+          'assets/aistudio/ps5-selection-button_e6f35147.mp3',
+          'assets/aistudio/ps5-scroll_c5ad4827.mp3',
         ],
         manifest: {
           id: '/',

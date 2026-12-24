@@ -348,21 +348,21 @@ export const ModelTestSection: React.FC<ModelTestSectionProps> = ({
       });
 
     return (
-      <div className="fixed inset-0 z-50 flex h-dvh w-screen flex-col bg-[#f5f6fa] pt-safe pb-safe px-safe text-slate-900 dark:bg-[#111318] dark:text-slate-100">
-        <header className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-slate-200/80 bg-white px-3 sm:px-5 dark:border-[#262a34] dark:bg-[#1b1e24]">
+      <div className="fixed inset-0 z-50 flex h-dvh w-full max-w-full flex-col overflow-x-hidden overscroll-x-none bg-[#f5f6fa] pt-safe pb-safe px-safe text-slate-900 dark:bg-[#111318] dark:text-slate-100">
+        <header className="flex h-14 w-full min-w-0 shrink-0 items-center justify-between gap-2 overflow-hidden border-b border-slate-200/80 bg-white px-2.5 sm:px-5 dark:border-[#262a34] dark:bg-[#1b1e24]">
           <button
             type="button"
             onClick={() => {
               onSyncStats();
               onSelectTestNumber(null);
             }}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl px-2.5 text-sm font-semibold text-[#0099FF] hover:bg-[#f5f6fa] dark:text-[#38BDF8] dark:hover:bg-[#262a34] whitespace-nowrap shrink-0"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl px-2 text-sm font-semibold text-[#0099FF] hover:bg-[#f5f6fa] dark:text-[#38BDF8] dark:hover:bg-[#262a34] whitespace-nowrap shrink-0 sm:px-2.5"
           >
-            <ArrowLeft className="h-4 w-4" />
+            <ArrowLeft className="h-4 w-4 shrink-0" />
             <span>Model Tests</span>
           </button>
 
-          <div className="min-w-0 text-center">
+          <div className="min-w-0 flex-1 text-center">
             <div className="truncate text-sm font-bold">{activeAttempt.title} — Result</div>
             <div className="truncate text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
               {correct}/{total} Marks · {pct}% · Time {formatClock(activeAttempt.elapsedSeconds)}
@@ -379,10 +379,13 @@ export const ModelTestSection: React.FC<ModelTestSectionProps> = ({
           </button>
         </header>
 
-        <div ref={scrollContainerRef} className="flex-1 overflow-y-auto px-3 py-5 sm:px-6">
-          <div className="mx-auto max-w-4xl space-y-6">
+        <div
+          ref={scrollContainerRef}
+          className="flex-1 overflow-y-auto overflow-x-hidden overscroll-x-none touch-pan-y px-3 py-5 sm:px-6"
+        >
+          <div className="mx-auto w-full min-w-0 max-w-4xl space-y-6">
             {/* Score Hero Card */}
-            <section className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-7 dark:border-[#262a34] dark:bg-[#1b1e24]">
+            <section className="min-w-0 overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-7 dark:border-[#262a34] dark:bg-[#1b1e24]">
               <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <div className="text-xs font-semibold text-[#0099FF] dark:text-[#38BDF8]">
@@ -475,13 +478,13 @@ export const ModelTestSection: React.FC<ModelTestSectionProps> = ({
             </section>
 
             {/* Filterable Answer Review */}
-            <section className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 dark:border-[#262a34] dark:bg-[#1b1e24]">
+            <section className="min-w-0 overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-6 dark:border-[#262a34] dark:bg-[#1b1e24]">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="text-base font-bold">
+                <h2 className="min-w-0 break-words text-base font-bold">
                   Answer Key &amp; Step-by-Step Solutions ({filteredItems.length})
                 </h2>
 
-                <div className="flex flex-wrap items-center gap-1 rounded-xl bg-[#f5f6fa] p-1 dark:bg-[#111318]">
+                <div className="flex max-w-full flex-wrap items-center gap-1 rounded-xl bg-[#f5f6fa] p-1 dark:bg-[#111318]">
                   {(
                     [
                       { id: 'all', label: `All (${total})` },
@@ -516,9 +519,9 @@ export const ModelTestSection: React.FC<ModelTestSectionProps> = ({
                   const order = activeAttempt.optionOrders[q.id] ?? q.options.map((_, i) => i);
 
                   return (
-                    <article key={q.id} className="py-5 first:pt-2 last:pb-1">
+                    <article key={q.id} className="min-w-0 overflow-hidden py-5 first:pt-2 last:pb-1">
                       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
-                        <span className="font-semibold text-slate-700 dark:text-slate-300 tabular-nums">
+                        <span className="min-w-0 break-words font-semibold text-slate-700 dark:text-slate-300 tabular-nums">
                           Q{index + 1} · {topicMeta.subjectLabel} — {topicMeta.label}
                         </span>
                         <span
@@ -544,7 +547,7 @@ export const ModelTestSection: React.FC<ModelTestSectionProps> = ({
                         </span>
                       </div>
 
-                      <div className="mt-2 text-base font-semibold leading-relaxed text-slate-900 dark:text-slate-100">
+                      <div className="mt-2 min-w-0 break-words text-base font-semibold leading-relaxed text-slate-900 dark:text-slate-100">
                         <MathText text={q.question} />
                       </div>
 
@@ -564,12 +567,12 @@ export const ModelTestSection: React.FC<ModelTestSectionProps> = ({
                           return (
                             <div
                               key={origIdx}
-                              className={`flex items-start gap-2 rounded-xl border px-3 py-2 text-sm ${cls}`}
+                              className={`flex min-w-0 items-start gap-2 rounded-xl border px-3 py-2 text-sm ${cls}`}
                             >
                               <span className="font-mono text-xs font-bold opacity-80 shrink-0 mt-0.5">
                                 {optionLetter(dispIdx)}.
                               </span>
-                              <span className="min-w-0 flex-1">
+                              <span className="min-w-0 flex-1 break-words">
                                 <MathText text={q.options[origIdx]} />
                               </span>
                             </div>
@@ -578,7 +581,7 @@ export const ModelTestSection: React.FC<ModelTestSectionProps> = ({
                       </div>
 
                       {q.exams && q.exams.length > 0 && (
-                        <div className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+                        <div className="mt-2 break-words text-xs text-slate-500 dark:text-slate-400">
                           <span className="font-semibold text-slate-700 dark:text-slate-300">
                             Exams:
                           </span>{' '}
@@ -587,7 +590,7 @@ export const ModelTestSection: React.FC<ModelTestSectionProps> = ({
                       )}
 
                       {q.explanation && (
-                        <div className="mt-2 rounded-xl bg-[#f5f6fa] px-3.5 py-2.5 text-sm text-slate-700 dark:bg-[#111318] dark:text-slate-300">
+                        <div className="mt-2 min-w-0 break-words rounded-xl bg-[#f5f6fa] px-3.5 py-2.5 text-sm text-slate-700 dark:bg-[#111318] dark:text-slate-300">
                           <span className="font-semibold text-slate-900 dark:text-white">
                             Explanation:{' '}
                           </span>
@@ -596,7 +599,7 @@ export const ModelTestSection: React.FC<ModelTestSectionProps> = ({
                       )}
 
                       {q.solutionBlocks && q.solutionBlocks.length > 0 && (
-                        <div className="mt-2.5">
+                        <div className="mt-2.5 max-w-full overflow-x-auto">
                           <BookSolutionRenderer blocks={q.solutionBlocks} />
                         </div>
                       )}
@@ -651,43 +654,43 @@ export const ModelTestSection: React.FC<ModelTestSectionProps> = ({
       });
 
     return (
-      <div className="fixed inset-0 z-50 flex h-dvh w-screen flex-col bg-[#f5f6fa] pt-safe pb-safe px-safe text-slate-900 dark:bg-[#111318] dark:text-slate-100">
+      <div className="fixed inset-0 z-50 flex h-dvh w-full max-w-full flex-col overflow-x-hidden overscroll-x-none bg-[#f5f6fa] pt-safe pb-safe px-safe text-slate-900 dark:bg-[#111318] dark:text-slate-100">
         {/* Sticky Exam Top Header */}
-        <header className="shrink-0 border-b border-slate-200/80 bg-white dark:border-[#262a34] dark:bg-[#1b1e24]">
-          <div className="flex h-14 items-center justify-between gap-2 px-2.5 sm:px-4">
+        <header className="w-full min-w-0 shrink-0 overflow-hidden border-b border-slate-200/80 bg-white dark:border-[#262a34] dark:bg-[#1b1e24]">
+          <div className="flex h-14 min-w-0 items-center justify-between gap-1.5 px-2 sm:gap-2 sm:px-4">
             <button
               type="button"
               onClick={() => {
                 onSyncStats();
                 onSelectTestNumber(null);
               }}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl px-2.5 text-sm font-semibold text-[#0099FF] hover:bg-[#f5f6fa] dark:text-[#38BDF8] dark:hover:bg-[#262a34] whitespace-nowrap shrink-0"
+              className="inline-flex min-h-[40px] items-center gap-1 rounded-xl px-1.5 text-xs font-semibold text-[#0099FF] hover:bg-[#f5f6fa] dark:text-[#38BDF8] dark:hover:bg-[#262a34] whitespace-nowrap shrink-0 sm:gap-1.5 sm:px-2.5 sm:text-sm"
             >
-              <ArrowLeft className="h-4 w-4" />
+              <ArrowLeft className="h-4 w-4 shrink-0" />
               <span className="hidden sm:inline">Save &amp; Exit</span>
               <span className="sm:hidden">Exit</span>
             </button>
 
-            <div className="min-w-0 text-center">
-              <div className="truncate text-sm font-bold">{activeAttempt.title}</div>
-              <div className="flex items-center justify-center gap-2 text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
+            <div className="min-w-0 flex-1 text-center">
+              <div className="truncate text-xs font-bold sm:text-sm">{activeAttempt.title}</div>
+              <div className="flex items-center justify-center gap-1.5 truncate text-[10px] text-slate-500 dark:text-slate-400 tabular-nums sm:gap-2 sm:text-[11px]">
                 <span>
                   {answeredCount}/{total} Answered
                 </span>
                 <span aria-hidden="true">·</span>
                 <span className="inline-flex items-center gap-1">
-                  <Clock className="h-3 w-3" />
+                  <Clock className="h-3 w-3 shrink-0" />
                   {formatClock(activeAttempt.elapsedSeconds)}
                 </span>
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5 shrink-0">
+            <div className="flex items-center gap-1 shrink-0 sm:gap-1.5">
               <button
                 type="button"
                 onClick={() => setNavigatorOpen((v) => !v)}
                 aria-label="Question navigator grid"
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#f5f6fa] px-2.5 text-xs font-semibold text-slate-800 hover:bg-slate-200/70 dark:bg-[#262a34] dark:text-slate-100"
+                className="inline-flex min-h-[38px] items-center gap-1 rounded-xl bg-[#f5f6fa] px-2 text-xs font-semibold text-slate-800 hover:bg-slate-200/70 dark:bg-[#262a34] dark:text-slate-100 sm:min-h-[40px] sm:gap-1.5 sm:px-2.5"
               >
                 <LayoutGrid className="h-4 w-4 text-[#0099FF] dark:text-[#38BDF8]" />
                 <span className="hidden sm:inline tabular-nums">
@@ -701,7 +704,7 @@ export const ModelTestSection: React.FC<ModelTestSectionProps> = ({
                   setConfirmSubmitOpen(true);
                   scrollContainerRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
-                className="inline-flex min-h-[40px] items-center rounded-xl bg-emerald-600 px-3 text-xs font-bold text-white hover:bg-emerald-700 whitespace-nowrap"
+                className="inline-flex min-h-[38px] items-center rounded-xl bg-emerald-600 px-2.5 text-xs font-bold text-white hover:bg-emerald-700 whitespace-nowrap sm:min-h-[40px] sm:px-3"
               >
                 Submit
               </button>
@@ -710,7 +713,7 @@ export const ModelTestSection: React.FC<ModelTestSectionProps> = ({
                 type="button"
                 onClick={onToggleTheme}
                 aria-label="Toggle theme"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-slate-600 hover:bg-[#f5f6fa] dark:text-slate-300 dark:hover:bg-[#262a34]"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-slate-600 hover:bg-[#f5f6fa] dark:text-slate-300 dark:hover:bg-[#262a34] sm:h-10 sm:w-10"
               >
                 {isDarkActive ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
               </button>
@@ -727,8 +730,11 @@ export const ModelTestSection: React.FC<ModelTestSectionProps> = ({
         </header>
 
         {/* Scrollable Full Question List (1..N in Order) */}
-        <div ref={scrollContainerRef} className="flex-1 overflow-y-auto px-3 py-4 sm:px-6 sm:py-5">
-          <div className="mx-auto max-w-[920px] space-y-4">
+        <div
+          ref={scrollContainerRef}
+          className="flex-1 overflow-y-auto overflow-x-hidden overscroll-x-none touch-pan-y px-3 py-4 sm:px-6 sm:py-5"
+        >
+          <div className="mx-auto w-full min-w-0 max-w-[920px] space-y-4">
             {/* Inline Confirm Submit Banner */}
             {confirmSubmitOpen && (
               <div className="rounded-2xl border border-[#0099FF]/40 bg-white p-4 shadow-sm dark:border-[#38BDF8]/40 dark:bg-[#1b1e24]">
@@ -763,11 +769,11 @@ export const ModelTestSection: React.FC<ModelTestSectionProps> = ({
             )}
 
             {/* Top List Filter Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200/80 bg-white px-4 py-2.5 dark:border-[#262a34] dark:bg-[#1b1e24]">
+            <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 overflow-hidden rounded-2xl border border-slate-200/80 bg-white px-3.5 py-2.5 sm:px-4 dark:border-[#262a34] dark:bg-[#1b1e24]">
               <div className="text-xs font-semibold text-slate-600 dark:text-slate-300 tabular-nums">
                 Question Paper · {visibleQuestions.length} of {total} shown
               </div>
-              <div className="flex items-center gap-1 rounded-xl bg-[#f5f6fa] p-1 dark:bg-[#111318]">
+              <div className="flex max-w-full flex-wrap items-center gap-1 rounded-xl bg-[#f5f6fa] p-1 dark:bg-[#111318]">
                 {(
                   [
                     { id: 'all', label: `All (${total})` },
@@ -825,7 +831,7 @@ export const ModelTestSection: React.FC<ModelTestSectionProps> = ({
                       ref={(el) => {
                         questionCardRefs.current[q.id] = el;
                       }}
-                      className={`scroll-mt-4 rounded-2xl border bg-white p-4 sm:p-5 transition-colors dark:bg-[#1b1e24] ${
+                      className={`scroll-mt-4 min-w-0 overflow-hidden rounded-2xl border bg-white p-4 sm:p-5 transition-colors dark:bg-[#1b1e24] ${
                         isAnswered
                           ? 'border-[#0099FF]/35 dark:border-[#38BDF8]/35'
                           : 'border-slate-200/80 dark:border-[#262a34]'
@@ -888,7 +894,7 @@ export const ModelTestSection: React.FC<ModelTestSectionProps> = ({
                       )}
 
                       {/* Question Stem */}
-                      <div className="mt-2.5 text-base font-semibold leading-relaxed text-slate-900 dark:text-slate-100">
+                      <div className="mt-2.5 min-w-0 break-words text-base font-semibold leading-relaxed text-slate-900 dark:text-slate-100">
                         <MathText text={q.question} />
                       </div>
 
@@ -904,7 +910,7 @@ export const ModelTestSection: React.FC<ModelTestSectionProps> = ({
                                 setFocusedIdx(index);
                                 chooseOption(q.id, origIdx);
                               }}
-                              className={`flex min-h-[46px] w-full items-start gap-2.5 rounded-xl border-2 px-3 py-2.5 text-left text-sm transition-colors ${
+                              className={`flex min-h-[46px] w-full min-w-0 items-start gap-2.5 rounded-xl border-2 px-3 py-2.5 text-left text-sm transition-colors ${
                                 isPicked
                                   ? 'border-[#0099FF] bg-[#0099FF]/12 text-slate-950 dark:border-[#38BDF8] dark:bg-[#38BDF8]/15 dark:text-white'
                                   : 'border-transparent bg-[#f5f6fa] text-slate-800 hover:border-[#0099FF]/60 dark:bg-[#111318] dark:text-slate-200 dark:hover:border-[#38BDF8]/60'
@@ -919,7 +925,7 @@ export const ModelTestSection: React.FC<ModelTestSectionProps> = ({
                               >
                                 {optionLetter(dispIdx)}
                               </span>
-                              <span className="min-w-0 flex-1 leading-relaxed">
+                              <span className="min-w-0 flex-1 break-words leading-relaxed">
                                 <MathText text={q.options[origIdx]} />
                               </span>
                             </button>
@@ -1037,9 +1043,9 @@ export const ModelTestSection: React.FC<ModelTestSectionProps> = ({
       : 0;
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 sm:px-6 lg:py-8">
+    <div className="mx-auto w-full min-w-0 max-w-6xl space-y-6 overflow-x-hidden overscroll-x-none px-4 py-6 sm:px-6 lg:py-8">
       {/* Hero Summary Card */}
-      <section className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-7 dark:border-[#262a34] dark:bg-[#1b1e24]">
+      <section className="min-w-0 overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-7 dark:border-[#262a34] dark:bg-[#1b1e24]">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="max-w-2xl">
             <div className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wider text-[#0099FF] dark:text-[#38BDF8]">
@@ -1163,8 +1169,8 @@ export const ModelTestSection: React.FC<ModelTestSectionProps> = ({
       </section>
 
       {/* Filter Controls */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-1 rounded-xl border border-slate-200/80 bg-white p-1 dark:border-[#262a34] dark:bg-[#1b1e24]">
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-3">
+        <div className="flex max-w-full flex-wrap items-center gap-1 rounded-xl border border-slate-200/80 bg-white p-1 dark:border-[#262a34] dark:bg-[#1b1e24]">
           {(
             [
               { id: 'all', label: `All (${schedule.entries.length})` },
@@ -1222,7 +1228,7 @@ export const ModelTestSection: React.FC<ModelTestSectionProps> = ({
             return (
               <div
                 key={entry.testNumber}
-                className="flex flex-col gap-4 rounded-2xl border border-slate-200/80 bg-white p-4 transition-colors hover:border-[#0099FF]/50 sm:flex-row sm:items-center sm:justify-between sm:p-5 dark:border-[#262a34] dark:bg-[#1b1e24] dark:hover:border-[#38BDF8]/50"
+                className="flex min-w-0 flex-col gap-4 overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-4 transition-colors hover:border-[#0099FF]/50 sm:flex-row sm:items-center sm:justify-between sm:p-5 dark:border-[#262a34] dark:bg-[#1b1e24] dark:hover:border-[#38BDF8]/50"
               >
                 <div className="min-w-0 flex-1 space-y-1.5">
                   <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
@@ -1240,17 +1246,17 @@ export const ModelTestSection: React.FC<ModelTestSectionProps> = ({
                     </span>
                   </div>
 
-                  <div className="text-xs leading-relaxed text-slate-600 dark:text-slate-300 tabular-nums">
+                  <div className="break-words text-xs leading-relaxed text-slate-600 dark:text-slate-300 tabular-nums">
                     Eng {entry.subjectBreakdown.english} · Ban {entry.subjectBreakdown.bangla} ·
                     Math {entry.subjectBreakdown.math} · Mental {entry.subjectBreakdown.mental}
                   </div>
 
-                  <div className="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
+                  <div className="break-words text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
                     {topicSummary}
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between gap-3 sm:justify-end shrink-0">
+                <div className="flex flex-wrap items-center justify-between gap-3 sm:flex-nowrap sm:justify-end shrink-0">
                   <div className="text-left sm:text-right">
                     {isCompleted ? (
                       <>

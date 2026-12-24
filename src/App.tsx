@@ -11,8 +11,8 @@ import {
   Languages,
   ListOrdered,
   Moon,
+  Settings,
   Sun,
-  User,
 } from 'lucide-react';
 import { AuraScreen, AuraWorkspace } from './components/AuraWorkspace';
 import {
@@ -68,6 +68,14 @@ import {
   scheduleCloudSync,
   subscribeCloudRestore,
 } from './lib/cloudSync';
+import {
+  playBackSound,
+  playClickSound,
+  playScrollSound,
+  playSelectSound,
+  preloadUiAudio,
+  unlockUiAudio,
+} from './lib/uiSound';
 
 type AppTab =
   | 'english'
@@ -721,6 +729,94 @@ export default function App() {
     document.documentElement.setAttribute('data-ui', uiMode);
   }, [uiMode]);
 
+  // Global PS5 selection & scroll UI sound effects across all 6 UI modes
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    preloadUiAudio();
+    const scrollPositions = new WeakMap<EventTarget, { x: number; y: number }>();
+
+    const onUnlock = () => {
+      unlockUiAudio();
+    };
+
+    const onClick = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (!target) return;
+      const interactive = target.closest(
+        'button, a[href], [role="button"], [role="tab"], [role="radio"], [role="switch"]'
+      ) as HTMLElement | null;
+      if (!interactive) return;
+      if (interactive.dataset.noSound === 'true') return;
+      if (interactive.hasAttribute('disabled') || interactive.getAttribute('aria-disabled') === 'true') {
+        return;
+      }
+
+      const label = (
+        interactive.getAttribute('aria-label') ||
+        interactive.textContent ||
+        ''
+      )
+        .trim()
+        .toLowerCase();
+
+      if (
+        label === 'back' ||
+        label.startsWith('back ') ||
+        label === 'exit' ||
+        label.includes('save & exit') ||
+        label.startsWith('close')
+      ) {
+        playBackSound(uiMode);
+      } else if (
+        interactive.getAttribute('role') === 'tab' ||
+        interactive.getAttribute('role') === 'radio' ||
+        label.startsWith('open ') ||
+        label.startsWith('start ') ||
+        label.startsWith('resume') ||
+        label.startsWith('play ') ||
+        label.startsWith('submit')
+      ) {
+        playSelectSound(uiMode);
+      } else {
+        playClickSound(uiMode);
+      }
+    };
+
+    const onScroll = (e: Event) => {
+      const target = e.target;
+      if (!target) return;
+      const isDoc = target === document || target === document.documentElement || target === document.body;
+      const x = isDoc ? window.scrollX : (target as HTMLElement).scrollLeft ?? 0;
+      const y = isDoc ? window.scrollY : (target as HTMLElement).scrollTop ?? 0;
+      const key = isDoc ? window : target;
+      const prev = scrollPositions.get(key);
+      if (!prev) {
+        scrollPositions.set(key, { x, y });
+        return;
+      }
+      const delta = Math.abs(x - prev.x) + Math.abs(y - prev.y);
+      if (delta >= 65) {
+        scrollPositions.set(key, { x, y });
+        playScrollSound(uiMode);
+      }
+    };
+
+    window.addEventListener('pointerdown', onUnlock, { capture: true, passive: true });
+    window.addEventListener('touchstart', onUnlock, { capture: true, passive: true });
+    window.addEventListener('keydown', onUnlock, { capture: true, passive: true });
+    window.addEventListener('click', onClick, { capture: true, passive: true });
+    window.addEventListener('scroll', onScroll, { capture: true, passive: true });
+
+    return () => {
+      window.removeEventListener('pointerdown', onUnlock, { capture: true });
+      window.removeEventListener('touchstart', onUnlock, { capture: true });
+      window.removeEventListener('keydown', onUnlock, { capture: true });
+      window.removeEventListener('click', onClick, { capture: true });
+      window.removeEventListener('scroll', onScroll, { capture: true });
+    };
+  }, [uiMode]);
+
   useEffect(() => {
     const onFocus = () => syncStats();
     const onVisibility = () => {
@@ -876,7 +972,7 @@ export default function App() {
     { id: 'prev-bcs', label: 'Previous BCS', mobileLabel: 'BCS', icon: Landmark },
     { id: 'p2a', label: 'P2A', mobileLabel: 'P2A', icon: ListOrdered },
     { id: 'progress', label: 'Progress', mobileLabel: 'Stats', icon: BarChart3 },
-    { id: 'developer', label: 'Developer', mobileLabel: 'Dev', icon: User },
+    { id: 'developer', label: 'Settings', mobileLabel: 'Settings', icon: Settings },
   ] as const;
 
   const subjectForQuiz = (id: QuizId): StudioSubject =>
@@ -1456,8 +1552,8 @@ export default function App() {
               <span>Study</span>
             </button>
 
-            {/* Zone 2: Clean single-line text links (3 Base Sections + Exam + Progress + Developer) */}
-            <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600 dark:text-slate-400">
+            {/* Zone 2: Clean single-line text links */}
+            <nav className="hidden md:flex items-center gap-5 overflow-x-auto no-scrollbar text-sm font-medium text-slate-600 dark:text-slate-400">
               {navTabs.map((tab) => (
                 <button
                   key={tab.id}
@@ -1622,7 +1718,7 @@ export default function App() {
           aria-label="Mobile navigation"
           className="fixed bottom-0 left-0 right-0 z-40 border-t border-slate-200/80 bg-white/95 backdrop-blur-md pb-safe dark:border-[#262a34] dark:bg-[#1b1e24]/95 md:hidden"
         >
-          <div className="grid h-16 grid-cols-9 items-center">
+          <div className="no-scrollbar flex h-16 items-center gap-1 overflow-x-auto overscroll-x-contain touch-pan-x snap-x px-2">
             {navTabs.map((tab) => {
               const Icon = tab.icon;
               const active = activeTab === tab.id;
@@ -1634,14 +1730,14 @@ export default function App() {
                     syncStats();
                     openTab(tab.id);
                   }}
-                  className={`flex min-h-[44px] flex-col items-center justify-center gap-1 px-0.5 text-[10px] font-medium tracking-tight transition-colors ${
+                  className={`flex min-h-[48px] min-w-[66px] shrink-0 snap-center flex-col items-center justify-center gap-1 rounded-xl px-2 text-[11px] font-medium tracking-tight transition-colors whitespace-nowrap ${
                     active
-                      ? 'text-[#0099FF] dark:text-[#38BDF8]'
+                      ? 'bg-[#0099FF]/10 text-[#0099FF] dark:bg-[#38BDF8]/15 dark:text-[#38BDF8]'
                       : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
                   }`}
                 >
                   <Icon className="h-[19px] w-[19px] shrink-0" strokeWidth={active ? 2.25 : 1.75} />
-                  <span className="truncate max-w-full">{tab.mobileLabel}</span>
+                  <span>{tab.mobileLabel}</span>
                 </button>
               );
             })}

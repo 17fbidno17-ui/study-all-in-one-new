@@ -26,6 +26,7 @@ import {
 } from 'lucide-react';
 import { getTopicConceptSummary } from '../data/coreConceptGroups';
 import { countBcsQuestions } from '../lib/bcsFilter';
+import { playFocusSound } from '../lib/uiSound';
 import { buildModelTestSchedule, readModelTestStore } from '../data/modelTests';
 import { P2A_SUBJECTS, P2A_TOTAL_CONCEPTS, P2A_TOTAL_QUESTIONS } from '../data/p2aSuggestions';
 import {
@@ -537,9 +538,11 @@ export const PS5Workspace: React.FC<PS5WorkspaceProps> = ({
         const idx = subjectCircles.findIndex((s) => s.id === focusedSubject.id);
         if (e.key === 'ArrowRight' && idx >= 0 && idx < subjectCircles.length - 1) {
           e.preventDefault();
+          playFocusSound('ps5');
           setFocusedSubjectId(subjectCircles[idx + 1].id);
         } else if (e.key === 'ArrowLeft' && idx > 0) {
           e.preventDefault();
+          playFocusSound('ps5');
           setFocusedSubjectId(subjectCircles[idx - 1].id);
         } else if (e.key === 'Enter') {
           e.preventDefault();
@@ -549,9 +552,11 @@ export const PS5Workspace: React.FC<PS5WorkspaceProps> = ({
         const idx = subjectModules.findIndex((m) => m.id === focusedModule.id);
         if (e.key === 'ArrowRight' && idx >= 0 && idx < subjectModules.length - 1) {
           e.preventDefault();
+          playFocusSound('ps5');
           setFocusedModuleId(subjectModules[idx + 1].id);
         } else if (e.key === 'ArrowLeft' && idx > 0) {
           e.preventDefault();
+          playFocusSound('ps5');
           setFocusedModuleId(subjectModules[idx - 1].id);
         }
       }
@@ -980,8 +985,10 @@ export const PS5Workspace: React.FC<PS5WorkspaceProps> = ({
               <div className="hidden sm:flex items-center gap-1.5 shrink-0">
                 <button
                   type="button"
+                  data-no-sound="true"
                   onClick={() => {
                     if (focusedSubjectIdx > 0) {
+                      playFocusSound('ps5');
                       setFocusedSubjectId(subjectCircles[focusedSubjectIdx - 1].id);
                     }
                   }}
@@ -993,8 +1000,10 @@ export const PS5Workspace: React.FC<PS5WorkspaceProps> = ({
                 </button>
                 <button
                   type="button"
+                  data-no-sound="true"
                   onClick={() => {
                     if (focusedSubjectIdx < subjectCircles.length - 1) {
+                      playFocusSound('ps5');
                       setFocusedSubjectId(subjectCircles[focusedSubjectIdx + 1].id);
                     }
                   }}
@@ -1029,10 +1038,12 @@ export const PS5Workspace: React.FC<PS5WorkspaceProps> = ({
                         subjectButtonRefs.current[sub.id] = el;
                       }}
                       type="button"
+                      data-no-sound={isFocused ? undefined : 'true'}
                       onClick={() => {
                         if (isFocused) {
                           enterSubject(sub.id);
                         } else {
+                          playFocusSound('ps5');
                           setFocusedSubjectId(sub.id);
                         }
                       }}
@@ -1192,8 +1203,10 @@ export const PS5Workspace: React.FC<PS5WorkspaceProps> = ({
                 <div className="hidden sm:flex items-center gap-1.5 shrink-0">
                   <button
                     type="button"
+                    data-no-sound="true"
                     onClick={() => {
                       if (focusedModuleIdx > 0) {
+                        playFocusSound('ps5');
                         setFocusedModuleId(subjectModules[focusedModuleIdx - 1].id);
                       }
                     }}
@@ -1205,8 +1218,10 @@ export const PS5Workspace: React.FC<PS5WorkspaceProps> = ({
                   </button>
                   <button
                     type="button"
+                    data-no-sound="true"
                     onClick={() => {
                       if (focusedModuleIdx < subjectModules.length - 1) {
+                        playFocusSound('ps5');
                         setFocusedModuleId(subjectModules[focusedModuleIdx + 1].id);
                       }
                     }}
@@ -1235,7 +1250,11 @@ export const PS5Workspace: React.FC<PS5WorkspaceProps> = ({
                       moduleButtonRefs.current[tile.id] = el;
                     }}
                     type="button"
-                    onClick={() => setFocusedModuleId(tile.id)}
+                    data-no-sound={isFocused ? undefined : 'true'}
+                    onClick={() => {
+                      if (!isFocused) playFocusSound('ps5');
+                      setFocusedModuleId(tile.id);
+                    }}
                     className={`group relative flex h-[116px] w-[144px] shrink-0 snap-center flex-col justify-between overflow-hidden rounded-2xl p-3.5 text-left text-white transition-all duration-200 sm:h-[128px] sm:w-[168px] ${
                       isFocused
                         ? 'ps5-tile-active scale-[1.05]'
@@ -1416,15 +1435,15 @@ export const PS5Workspace: React.FC<PS5WorkspaceProps> = ({
         )}
       </main>
 
-      {/* Corner Floating Circular Developer / UI Switcher Button */}
+      {/* Corner Floating Circular Settings / UI Switcher Button */}
       {!isInsideDeep && (
         <button
           type="button"
           onClick={() =>
             onChangeScreen(activeScreen === 'developer' ? 'hub' : 'developer')
           }
-          aria-label="Developer & UI Switcher"
-          title="Developer & Switch UI"
+          aria-label="Settings & UI Switcher"
+          title="Settings & Switch UI"
           className={`fixed bottom-5 right-5 z-40 flex h-12 w-12 items-center justify-center rounded-full shadow-xl transition-transform hover:scale-110 active:scale-95 pb-safe ${
             activeScreen === 'developer'
               ? 'bg-[#0070d1] text-white ring-2 ring-white/80 dark:bg-[#00a2ff]'
