@@ -460,214 +460,33 @@ export const NokiaBantumiGame: React.FC<NokiaGameSharedProps> = ({
         </div>
       </div>
 
-      {/* Tactile Bantumi Board */}
+      {/* Tactile Bantumi Board / Title / Game Over */}
       <div
-        className="relative flex min-h-[350px] sm:min-h-[330px] flex-col justify-center overflow-hidden rounded-2xl border-4 p-2.5 sm:p-4 shadow-lg"
+        className="relative flex min-h-[320px] flex-col justify-center rounded-2xl border-4 p-3 sm:p-5 shadow-lg"
         style={{
-          backgroundColor: isRetro ? pal.screenBg : isDarkActive ? '#09111f' : '#0f172a',
-          borderColor: isRetro ? pal.border : '#1e293b',
-          color: isRetro ? pal.ink : '#f8fafc',
+          backgroundColor:
+            phase === 'PLAYING'
+              ? isRetro
+                ? pal.screenBg
+                : isDarkActive
+                  ? '#09111f'
+                  : '#0f172a'
+              : '#090f1d',
+          borderColor: phase === 'PLAYING' && isRetro ? pal.border : '#1e293b',
+          color: phase === 'PLAYING' && isRetro ? pal.ink : '#f8fafc',
         }}
       >
-        <div className="mb-2 flex items-center justify-between px-1 font-mono text-[10px] font-semibold opacity-70">
-          <span>← {mode === '2p' ? 'Player 2 Side' : 'CPU Side'}</span>
-          <span>Counter-clockwise Sow</span>
-          <span>Your Side →</span>
-        </div>
-
-        <div className="grid grid-cols-[44px_1fr_44px] sm:grid-cols-[68px_1fr_68px] items-stretch gap-1.5 sm:gap-3">
-          {/* Left Store (Player 2 / CPU) */}
-          <div
-            className="flex flex-col items-center justify-center rounded-xl border-2 p-1.5 sm:p-2 font-mono tabular-nums transition-all"
-            style={{
-              borderColor:
-                activePit === 13
-                  ? isRetro
-                    ? pal.head
-                    : '#fb7185'
-                  : isRetro
-                    ? pal.inkSoft
-                    : '#334155',
-              backgroundColor:
-                activePit === 13
-                  ? isRetro
-                    ? pal.head
-                    : 'rgba(244, 63, 94, 0.28)'
-                  : isRetro
-                    ? 'transparent'
-                    : 'rgba(244, 63, 94, 0.12)',
-              color:
-                activePit === 13 && isRetro ? pal.screenBg : isRetro ? pal.ink : '#f8fafc',
-            }}
-          >
-            <span className="text-[10px] font-bold uppercase opacity-75">
-              {mode === '2p' ? 'P2' : 'CPU'}
-            </span>
-            <span className="mt-1 text-xl sm:text-2xl font-bold">{board[13]}</span>
-          </div>
-
-          {/* Center 2x6 Pits */}
-          <div className="flex flex-col gap-2 sm:gap-2.5">
-            {/* Top Row (Opponent) */}
-            <div className="grid grid-cols-6 gap-1 sm:gap-2">
-              {topIndices.map((idx) => {
-                const canClick =
-                  phase === 'PLAYING' && mode === '2p' && turn === 2 && !animating && board[idx] > 0;
-                const isActive = activePit === idx;
-                return (
-                  <button
-                    key={idx}
-                    type="button"
-                    data-no-sound="true"
-                    disabled={!canClick}
-                    onClick={() => playPitMove(idx, 2, board)}
-                    className={`flex min-h-[60px] sm:min-h-[72px] flex-col items-center justify-center rounded-xl border-2 font-mono tabular-nums transition-transform ${
-                      canClick ? 'cursor-pointer hover:scale-[1.03] active:scale-95' : 'cursor-default'
-                    }`}
-                    style={{
-                      borderColor: isActive
-                        ? isRetro
-                          ? pal.head
-                          : '#fb7185'
-                        : canClick
-                          ? isRetro
-                            ? pal.head
-                            : '#f43f5e'
-                          : isRetro
-                            ? pal.inkSoft
-                            : '#334155',
-                      backgroundColor: isActive
-                        ? isRetro
-                          ? pal.ink
-                          : 'rgba(244, 63, 94, 0.28)'
-                        : isRetro
-                          ? 'transparent'
-                          : 'rgba(30, 41, 59, 0.7)',
-                      color: isActive && isRetro ? pal.screenBg : isRetro ? pal.ink : '#f8fafc',
-                    }}
-                  >
-                    <span className="text-base sm:text-xl font-bold leading-none">{board[idx]}</span>
-                    <div className="mt-1.5 flex flex-wrap justify-center gap-0.5 max-w-[26px] sm:max-w-[30px]">
-                      {Array.from({ length: Math.min(6, board[idx]) }, (_, d) => (
-                        <span
-                          key={d}
-                          className="h-1.5 w-1.5 rounded-full"
-                          style={{
-                            backgroundColor:
-                              isActive && isRetro ? pal.screenBg : isRetro ? pal.ink : '#fb7185',
-                          }}
-                        />
-                      ))}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Bottom Row (Player 1) */}
-            <div className="grid grid-cols-6 gap-1 sm:gap-2">
-              {bottomIndices.map((idx) => {
-                const canClick = phase === 'PLAYING' && turn === 1 && !animating && board[idx] > 0;
-                const isActive = activePit === idx;
-                return (
-                  <button
-                    key={idx}
-                    type="button"
-                    data-no-sound="true"
-                    disabled={!canClick}
-                    onClick={() => {
-                      setSelectedPitIdx(idx);
-                      playPitMove(idx, 1, board);
-                    }}
-                    className={`flex min-h-[60px] sm:min-h-[72px] flex-col items-center justify-center rounded-xl border-2 font-mono tabular-nums transition-transform ${
-                      canClick
-                        ? `cursor-pointer hover:scale-[1.04] active:scale-95 ${
-                            selectedPitIdx === idx ? 'ring-2 ring-amber-400/70 ring-offset-1 ring-offset-transparent' : ''
-                          }`
-                        : 'cursor-default opacity-80'
-                    }`}
-                    style={{
-                      borderColor: isActive
-                        ? isRetro
-                          ? pal.head
-                          : '#34d399'
-                        : canClick
-                          ? isRetro
-                            ? pal.head
-                            : '#10b981'
-                          : isRetro
-                            ? pal.inkSoft
-                            : '#334155',
-                      backgroundColor: isActive
-                        ? isRetro
-                          ? pal.head
-                          : 'rgba(16, 185, 129, 0.28)'
-                        : isRetro
-                          ? 'transparent'
-                          : 'rgba(15, 23, 42, 0.85)',
-                      color: isActive && isRetro ? pal.screenBg : isRetro ? pal.ink : '#f8fafc',
-                    }}
-                  >
-                    <span className="text-base sm:text-xl font-bold leading-none">{board[idx]}</span>
-                    <div className="mt-1.5 flex flex-wrap justify-center gap-0.5 max-w-[26px] sm:max-w-[30px]">
-                      {Array.from({ length: Math.min(6, board[idx]) }, (_, d) => (
-                        <span
-                          key={d}
-                          className="h-1.5 w-1.5 rounded-full"
-                          style={{
-                            backgroundColor:
-                              isActive && isRetro ? pal.screenBg : isRetro ? pal.head : '#34d399',
-                          }}
-                        />
-                      ))}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Right Store (Player 1) */}
-          <div
-            className="flex flex-col items-center justify-center rounded-xl border-2 p-1.5 sm:p-2 font-mono tabular-nums transition-all"
-            style={{
-              borderColor:
-                activePit === 6
-                  ? isRetro
-                    ? pal.head
-                    : '#34d399'
-                  : isRetro
-                    ? pal.head
-                    : '#10b981',
-              backgroundColor:
-                activePit === 6
-                  ? isRetro
-                    ? pal.head
-                    : 'rgba(16, 185, 129, 0.28)'
-                  : isRetro
-                    ? 'transparent'
-                    : 'rgba(16, 185, 129, 0.14)',
-              color:
-                activePit === 6 && isRetro ? pal.screenBg : isRetro ? pal.ink : '#f8fafc',
-            }}
-          >
-            <span className="text-[10px] font-bold uppercase opacity-75">YOU</span>
-            <span className="mt-1 text-xl sm:text-2xl font-bold">{board[6]}</span>
-          </div>
-        </div>
-
-        {/* Title Menu Overlay */}
-        {phase === 'TITLE_MENU' && (
-          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center overflow-y-auto bg-slate-950/92 p-4 text-center text-white backdrop-blur-xs">
+        {phase === 'TITLE_MENU' ? (
+          <div className="mx-auto flex w-full max-w-sm flex-col items-center py-2 text-center text-white">
             <div className="font-mono text-xs font-semibold text-emerald-400">
               {styleMode === 'retro' ? 'Retro LCD Mode' : 'Digital Neon Mode'}
             </div>
-            <h2 className="mt-0.5 text-2xl font-bold tracking-tight">Bantumi</h2>
-            <p className="mt-1 max-w-sm text-xs text-slate-300">
+            <h2 className="mt-0.5 text-2xl font-bold tracking-tight text-white">Bantumi</h2>
+            <p className="mt-1 text-xs leading-relaxed text-slate-300">
               Sow beans counter-clockwise. Land your last bean in your own store for an extra turn, or in an empty pit to capture across!
             </p>
 
-            <div className="mt-3 grid w-full max-w-sm grid-cols-2 sm:grid-cols-4 gap-1.5">
+            <div className="mt-3.5 grid w-full grid-cols-2 sm:grid-cols-4 gap-1.5">
               {(
                 [
                   ['easy', 'Easy AI'],
@@ -681,7 +500,7 @@ export const NokiaBantumiGame: React.FC<NokiaGameSharedProps> = ({
                   type="button"
                   data-no-sound="true"
                   onClick={() => setMode(k)}
-                  className={`min-h-[34px] rounded-lg px-2 text-xs font-bold whitespace-nowrap transition-colors ${
+                  className={`min-h-[36px] shrink-0 rounded-lg px-2 text-xs font-bold whitespace-nowrap transition-colors ${
                     mode === k ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-200 hover:bg-slate-700'
                   }`}
                 >
@@ -690,7 +509,7 @@ export const NokiaBantumiGame: React.FC<NokiaGameSharedProps> = ({
               ))}
             </div>
 
-            <div className="mt-2.5 flex items-center gap-2 text-xs">
+            <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-xs">
               <span className="text-slate-300">Beans per pit:</span>
               {([3, 4, 5] as const).map((n) => (
                 <button
@@ -698,7 +517,7 @@ export const NokiaBantumiGame: React.FC<NokiaGameSharedProps> = ({
                   type="button"
                   data-no-sound="true"
                   onClick={() => setSeedsPerPit(n)}
-                  className={`h-8 w-8 rounded-lg font-mono text-xs font-bold transition-colors ${
+                  className={`h-8 w-8 shrink-0 rounded-lg font-mono text-xs font-bold transition-colors ${
                     seedsPerPit === n ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-200 hover:bg-slate-700'
                   }`}
                 >
@@ -711,17 +530,14 @@ export const NokiaBantumiGame: React.FC<NokiaGameSharedProps> = ({
               type="button"
               data-no-sound="true"
               onClick={startFreshGame}
-              className="mt-4 inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-emerald-500 px-6 text-sm font-bold text-slate-950 shadow-md whitespace-nowrap transition-transform hover:scale-[1.03] active:scale-[0.98]"
+              className="mt-4 inline-flex min-h-[46px] shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-500 px-7 text-sm font-bold text-slate-950 shadow-md whitespace-nowrap active:scale-[0.98]"
             >
               <Play className="h-4 w-4 fill-current" />
               <span>Start Match</span>
             </button>
           </div>
-        )}
-
-        {/* Game Over Overlay */}
-        {phase === 'GAME_OVER' && (
-          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center overflow-y-auto bg-slate-950/92 p-4 text-center text-white backdrop-blur-xs">
+        ) : phase === 'GAME_OVER' ? (
+          <div className="mx-auto flex w-full max-w-sm flex-col items-center py-3 text-center text-white">
             <div className="font-mono text-xs font-bold text-amber-400">
               {board[6] > board[13]
                 ? 'Victory!'
@@ -738,12 +554,12 @@ export const NokiaBantumiGame: React.FC<NokiaGameSharedProps> = ({
                 : `Match Score ${lastScore} · Best: ${bestScore}`}
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
               <button
                 type="button"
                 data-no-sound="true"
                 onClick={startFreshGame}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-emerald-500 px-5 text-sm font-bold text-slate-950 whitespace-nowrap"
+                className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-xl bg-emerald-500 px-5 text-sm font-bold text-slate-950 whitespace-nowrap"
               >
                 <RotateCcw className="h-4 w-4" />
                 <span>Play Again</span>
@@ -752,7 +568,7 @@ export const NokiaBantumiGame: React.FC<NokiaGameSharedProps> = ({
                 type="button"
                 data-no-sound="true"
                 onClick={openOptions}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-slate-800 px-4 text-sm font-bold text-white whitespace-nowrap hover:bg-slate-700"
+                className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-xl bg-slate-800 px-4 text-sm font-bold text-white whitespace-nowrap hover:bg-slate-700"
               >
                 Options
               </button>
@@ -760,12 +576,201 @@ export const NokiaBantumiGame: React.FC<NokiaGameSharedProps> = ({
                 type="button"
                 data-no-sound="true"
                 onClick={onExit}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-slate-800 px-4 text-sm font-bold text-slate-200 whitespace-nowrap hover:bg-slate-700"
+                className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-xl bg-slate-800 px-4 text-sm font-bold text-slate-200 whitespace-nowrap hover:bg-slate-700"
               >
                 Games
               </button>
             </div>
           </div>
+        ) : (
+          <>
+            <div className="mb-2 flex items-center justify-between px-1 font-mono text-[10px] font-semibold opacity-70">
+              <span>← {mode === '2p' ? 'Player 2 Side' : 'CPU Side'}</span>
+              <span>Counter-clockwise Sow</span>
+              <span>Your Side →</span>
+            </div>
+
+            <div className="grid grid-cols-[44px_1fr_44px] sm:grid-cols-[68px_1fr_68px] items-stretch gap-1.5 sm:gap-3">
+              {/* Left Store (Player 2 / CPU) */}
+              <div
+                className="flex flex-col items-center justify-center rounded-xl border-2 p-1.5 sm:p-2 font-mono tabular-nums transition-all"
+                style={{
+                  borderColor:
+                    activePit === 13
+                      ? isRetro
+                        ? pal.head
+                        : '#fb7185'
+                      : isRetro
+                        ? pal.inkSoft
+                        : '#334155',
+                  backgroundColor:
+                    activePit === 13
+                      ? isRetro
+                        ? pal.head
+                        : 'rgba(244, 63, 94, 0.28)'
+                      : isRetro
+                        ? 'transparent'
+                        : 'rgba(244, 63, 94, 0.12)',
+                  color:
+                    activePit === 13 && isRetro ? pal.screenBg : isRetro ? pal.ink : '#f8fafc',
+                }}
+              >
+                <span className="text-[10px] font-bold uppercase opacity-75">
+                  {mode === '2p' ? 'P2' : 'CPU'}
+                </span>
+                <span className="mt-1 text-xl sm:text-2xl font-bold">{board[13]}</span>
+              </div>
+
+              {/* Center 2x6 Pits */}
+              <div className="flex flex-col gap-2 sm:gap-2.5">
+                {/* Top Row (Opponent) */}
+                <div className="grid grid-cols-6 gap-1 sm:gap-2">
+                  {topIndices.map((idx) => {
+                    const canClick =
+                      phase === 'PLAYING' && mode === '2p' && turn === 2 && !animating && board[idx] > 0;
+                    const isActive = activePit === idx;
+                    return (
+                      <button
+                        key={idx}
+                        type="button"
+                        data-no-sound="true"
+                        disabled={!canClick}
+                        onClick={() => playPitMove(idx, 2, board)}
+                        className={`flex min-h-[60px] sm:min-h-[72px] flex-col items-center justify-center rounded-xl border-2 font-mono tabular-nums transition-transform ${
+                          canClick ? 'cursor-pointer hover:scale-[1.03] active:scale-95' : 'cursor-default'
+                        }`}
+                        style={{
+                          borderColor: isActive
+                            ? isRetro
+                              ? pal.head
+                              : '#fb7185'
+                            : canClick
+                              ? isRetro
+                                ? pal.head
+                                : '#f43f5e'
+                              : isRetro
+                                ? pal.inkSoft
+                                : '#334155',
+                          backgroundColor: isActive
+                            ? isRetro
+                              ? pal.ink
+                              : 'rgba(244, 63, 94, 0.28)'
+                            : isRetro
+                              ? 'transparent'
+                              : 'rgba(30, 41, 59, 0.7)',
+                          color: isActive && isRetro ? pal.screenBg : isRetro ? pal.ink : '#f8fafc',
+                        }}
+                      >
+                        <span className="text-base sm:text-xl font-bold leading-none">{board[idx]}</span>
+                        <div className="mt-1.5 flex flex-wrap justify-center gap-0.5 max-w-[26px] sm:max-w-[30px]">
+                          {Array.from({ length: Math.min(6, board[idx]) }, (_, d) => (
+                            <span
+                              key={d}
+                              className="h-1.5 w-1.5 rounded-full"
+                              style={{
+                                backgroundColor:
+                                  isActive && isRetro ? pal.screenBg : isRetro ? pal.ink : '#fb7185',
+                              }}
+                            />
+                          ))}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Bottom Row (Player 1) */}
+                <div className="grid grid-cols-6 gap-1 sm:gap-2">
+                  {bottomIndices.map((idx) => {
+                    const canClick = phase === 'PLAYING' && turn === 1 && !animating && board[idx] > 0;
+                    const isActive = activePit === idx;
+                    return (
+                      <button
+                        key={idx}
+                        type="button"
+                        data-no-sound="true"
+                        disabled={!canClick}
+                        onClick={() => {
+                          setSelectedPitIdx(idx);
+                          playPitMove(idx, 1, board);
+                        }}
+                        className={`flex min-h-[60px] sm:min-h-[72px] flex-col items-center justify-center rounded-xl border-2 font-mono tabular-nums transition-transform ${
+                          canClick
+                            ? `cursor-pointer hover:scale-[1.04] active:scale-95 ${
+                                selectedPitIdx === idx ? 'ring-2 ring-amber-400/70 ring-offset-1 ring-offset-transparent' : ''
+                              }`
+                            : 'cursor-default opacity-80'
+                        }`}
+                        style={{
+                          borderColor: isActive
+                            ? isRetro
+                              ? pal.head
+                              : '#34d399'
+                            : canClick
+                              ? isRetro
+                                ? pal.head
+                                : '#10b981'
+                              : isRetro
+                                ? pal.inkSoft
+                                : '#334155',
+                          backgroundColor: isActive
+                            ? isRetro
+                              ? pal.head
+                              : 'rgba(16, 185, 129, 0.28)'
+                            : isRetro
+                              ? 'transparent'
+                              : 'rgba(15, 23, 42, 0.85)',
+                          color: isActive && isRetro ? pal.screenBg : isRetro ? pal.ink : '#f8fafc',
+                        }}
+                      >
+                        <span className="text-base sm:text-xl font-bold leading-none">{board[idx]}</span>
+                        <div className="mt-1.5 flex flex-wrap justify-center gap-0.5 max-w-[26px] sm:max-w-[30px]">
+                          {Array.from({ length: Math.min(6, board[idx]) }, (_, d) => (
+                            <span
+                              key={d}
+                              className="h-1.5 w-1.5 rounded-full"
+                              style={{
+                                backgroundColor:
+                                  isActive && isRetro ? pal.screenBg : isRetro ? pal.head : '#34d399',
+                              }}
+                            />
+                          ))}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Right Store (Player 1) */}
+              <div
+                className="flex flex-col items-center justify-center rounded-xl border-2 p-1.5 sm:p-2 font-mono tabular-nums transition-all"
+                style={{
+                  borderColor:
+                    activePit === 6
+                      ? isRetro
+                        ? pal.head
+                        : '#34d399'
+                      : isRetro
+                        ? pal.head
+                        : '#10b981',
+                  backgroundColor:
+                    activePit === 6
+                      ? isRetro
+                        ? pal.head
+                        : 'rgba(16, 185, 129, 0.28)'
+                      : isRetro
+                        ? 'transparent'
+                        : 'rgba(16, 185, 129, 0.14)',
+                  color:
+                    activePit === 6 && isRetro ? pal.screenBg : isRetro ? pal.ink : '#f8fafc',
+                }}
+              >
+                <span className="text-[10px] font-bold uppercase opacity-75">YOU</span>
+                <span className="mt-1 text-xl sm:text-2xl font-bold">{board[6]}</span>
+              </div>
+            </div>
+          </>
         )}
       </div>
 
@@ -1078,79 +1083,37 @@ export const NokiaPairsGame: React.FC<NokiaGameSharedProps> = ({
       </div>
 
       <div
-        className="relative min-h-[310px] overflow-hidden rounded-2xl border-4 p-3 sm:p-4 shadow-lg"
+        className="relative flex min-h-[310px] flex-col justify-center rounded-2xl border-4 p-3 sm:p-4 shadow-lg"
         style={{
-          backgroundColor: isRetro ? pal.screenBg : isDarkActive ? '#070b14' : '#0f172a',
-          borderColor: isRetro ? pal.border : '#1e293b',
+          backgroundColor:
+            phase === 'PLAYING'
+              ? isRetro
+                ? pal.screenBg
+                : isDarkActive
+                  ? '#070b14'
+                  : '#0f172a'
+              : '#090f1d',
+          borderColor: phase === 'PLAYING' && isRetro ? pal.border : '#1e293b',
         }}
       >
-        <div className={`grid ${colsClass} gap-2 sm:gap-2.5`}>
-          {cards.map((card) => {
-            const revealed = card.flipped || card.matched || isPeeking;
-            return (
-              <button
-                key={card.id}
-                type="button"
-                data-no-sound="true"
-                disabled={card.matched || phase !== 'PLAYING'}
-                onClick={() => handleCardTap(card.id)}
-                className="flex aspect-square min-h-[54px] items-center justify-center rounded-xl border-2 text-2xl font-bold transition-transform active:scale-95"
-                style={{
-                  borderColor: card.matched
-                    ? isRetro
-                      ? pal.inkSoft
-                      : '#10b981'
-                    : revealed
-                      ? isRetro
-                        ? pal.head
-                        : '#38bdf8'
-                      : isRetro
-                        ? pal.inkSoft
-                        : '#334155',
-                  backgroundColor: card.matched
-                    ? isRetro
-                      ? 'rgba(0,0,0,0.08)'
-                      : 'rgba(16, 185, 129, 0.16)'
-                    : revealed
-                      ? isRetro
-                        ? pal.ink
-                        : '#1e293b'
-                      : isRetro
-                        ? pal.brick1
-                        : '#0f172a',
-                  color: revealed
-                    ? isRetro
-                      ? pal.screenBg
-                      : '#f8fafc'
-                    : isRetro
-                      ? pal.screenBg
-                      : '#475569',
-                }}
-              >
-                {revealed ? PAIRS_SYMBOLS[card.symbolIdx % PAIRS_SYMBOLS.length] : '·'}
-              </button>
-            );
-          })}
-        </div>
-
-        {phase === 'TITLE_MENU' && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/90 p-5 text-center text-white backdrop-blur-xs">
+        {phase === 'TITLE_MENU' ? (
+          <div className="mx-auto flex w-full max-w-xs flex-col items-center py-2 text-center text-white">
             <div className="font-mono text-xs font-semibold text-violet-400">
               {styleMode === 'retro' ? 'Retro LCD Mode' : 'Digital Neon Mode'}
             </div>
             <h2 className="mt-0.5 text-2xl font-bold tracking-tight">Pairs II</h2>
-            <p className="mt-1 max-w-xs text-xs text-slate-300">
+            <p className="mt-1 text-xs leading-relaxed text-slate-300">
               Flip matching Nokia glyph cards back-to-back to stack combo multipliers. Use one free Peek per round!
             </p>
 
-            <div className="mt-3 grid w-full max-w-xs grid-cols-3 gap-1.5">
+            <div className="mt-3 grid w-full grid-cols-3 gap-1.5">
               {(['4x3', '4x4', '6x4'] as const).map((sz) => (
                 <button
                   key={sz}
                   type="button"
                   data-no-sound="true"
                   onClick={() => setGridSize(sz)}
-                  className={`min-h-[34px] rounded-lg font-mono text-xs font-bold ${
+                  className={`min-h-[34px] shrink-0 rounded-lg font-mono text-xs font-bold ${
                     gridSize === sz ? 'bg-violet-500 text-white' : 'bg-slate-800 text-slate-200'
                   }`}
                 >
@@ -1159,12 +1122,12 @@ export const NokiaPairsGame: React.FC<NokiaGameSharedProps> = ({
               ))}
             </div>
 
-            <div className="mt-2 grid w-full max-w-xs grid-cols-2 gap-1.5">
+            <div className="mt-2 grid w-full grid-cols-2 gap-1.5">
               <button
                 type="button"
                 data-no-sound="true"
                 onClick={() => setTimedMode(true)}
-                className={`min-h-[34px] rounded-lg text-xs font-bold ${
+                className={`min-h-[34px] shrink-0 rounded-lg text-xs font-bold ${
                   timedMode ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-200'
                 }`}
               >
@@ -1174,7 +1137,7 @@ export const NokiaPairsGame: React.FC<NokiaGameSharedProps> = ({
                 type="button"
                 data-no-sound="true"
                 onClick={() => setTimedMode(false)}
-                className={`min-h-[34px] rounded-lg text-xs font-bold ${
+                className={`min-h-[34px] shrink-0 rounded-lg text-xs font-bold ${
                   !timedMode ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-200'
                 }`}
               >
@@ -1186,16 +1149,14 @@ export const NokiaPairsGame: React.FC<NokiaGameSharedProps> = ({
               type="button"
               data-no-sound="true"
               onClick={startFreshGame}
-              className="mt-4 inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-violet-500 px-6 text-sm font-bold text-white whitespace-nowrap"
+              className="mt-4 inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-xl bg-violet-500 px-6 text-sm font-bold text-white shadow-md whitespace-nowrap"
             >
               <Play className="h-4 w-4 fill-current" />
               <span>Deal Cards</span>
             </button>
           </div>
-        )}
-
-        {phase === 'GAME_OVER' && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/90 p-5 text-center text-white backdrop-blur-xs">
+        ) : phase === 'GAME_OVER' ? (
+          <div className="mx-auto flex w-full max-w-xs flex-col items-center py-3 text-center text-white">
             <div className="font-mono text-xs font-bold text-emerald-400">
               {matchedPairs === totalPairs ? 'All Pairs Matched!' : 'Time Up'}
             </div>
@@ -1209,7 +1170,7 @@ export const NokiaPairsGame: React.FC<NokiaGameSharedProps> = ({
                 type="button"
                 data-no-sound="true"
                 onClick={startFreshGame}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-violet-500 px-5 text-sm font-bold text-white whitespace-nowrap"
+                className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-xl bg-violet-500 px-5 text-sm font-bold text-white whitespace-nowrap"
               >
                 <RotateCcw className="h-4 w-4" />
                 <span>Play Again</span>
@@ -1218,11 +1179,60 @@ export const NokiaPairsGame: React.FC<NokiaGameSharedProps> = ({
                 type="button"
                 data-no-sound="true"
                 onClick={onExit}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-slate-800 px-4 text-sm font-bold text-slate-200 whitespace-nowrap"
+                className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-xl bg-slate-800 px-4 text-sm font-bold text-slate-200 whitespace-nowrap"
               >
                 Games
               </button>
             </div>
+          </div>
+        ) : (
+          <div className={`grid ${colsClass} gap-2 sm:gap-2.5`}>
+            {cards.map((card) => {
+              const revealed = card.flipped || card.matched || isPeeking;
+              return (
+                <button
+                  key={card.id}
+                  type="button"
+                  data-no-sound="true"
+                  disabled={card.matched || phase !== 'PLAYING'}
+                  onClick={() => handleCardTap(card.id)}
+                  className="flex aspect-square min-h-[54px] items-center justify-center rounded-xl border-2 text-2xl font-bold transition-transform active:scale-95"
+                  style={{
+                    borderColor: card.matched
+                      ? isRetro
+                        ? pal.inkSoft
+                        : '#10b981'
+                      : revealed
+                        ? isRetro
+                          ? pal.head
+                          : '#38bdf8'
+                        : isRetro
+                          ? pal.inkSoft
+                          : '#334155',
+                    backgroundColor: card.matched
+                      ? isRetro
+                        ? 'rgba(0,0,0,0.08)'
+                        : 'rgba(16, 185, 129, 0.16)'
+                      : revealed
+                        ? isRetro
+                          ? pal.ink
+                          : '#1e293b'
+                        : isRetro
+                          ? pal.brick1
+                          : '#0f172a',
+                    color: revealed
+                      ? isRetro
+                        ? pal.screenBg
+                        : '#f8fafc'
+                      : isRetro
+                        ? pal.screenBg
+                        : '#475569',
+                  }}
+                >
+                  {revealed ? PAIRS_SYMBOLS[card.symbolIdx % PAIRS_SYMBOLS.length] : '·'}
+                </button>
+              );
+            })}
           </div>
         )}
       </div>

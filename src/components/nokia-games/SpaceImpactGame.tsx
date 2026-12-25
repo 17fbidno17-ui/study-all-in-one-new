@@ -1042,97 +1042,103 @@ export const NokiaSpaceImpactGame: React.FC<NokiaGameSharedProps> = ({
           />
 
           {phase === 'TITLE_MENU' && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/88 p-4 text-center text-white backdrop-blur-xs">
-              <div className="font-mono text-xs font-semibold text-sky-400">
-                {styleMode === 'retro' ? 'Retro LCD Mode' : 'Digital Neon Mode'}
-              </div>
-              <h2 className="mt-0.5 text-2xl font-bold tracking-tight">Space Impact</h2>
-              <p className="mt-1 max-w-xs text-xs text-slate-300">
-                Drag screen or use arrows to pilot. Grab Triple Spread, Missiles, Shields & Mega Bombs to defeat Sector Bosses.
-              </p>
+            <div className="absolute inset-0 flex flex-col items-center overflow-y-auto bg-slate-950/88 p-3 sm:p-4 text-center text-white backdrop-blur-xs">
+              <div className="my-auto flex w-full max-w-xs flex-col items-center">
+                <div className="font-mono text-xs font-semibold text-sky-400">
+                  {styleMode === 'retro' ? 'Retro LCD Mode' : 'Digital Neon Mode'}
+                </div>
+                <h2 className="mt-0.5 text-xl sm:text-2xl font-bold tracking-tight">Space Impact</h2>
+                <p className="mt-1 text-[11px] sm:text-xs leading-snug text-slate-300">
+                  Drag screen or use arrows to pilot. Grab Triple Spread, Missiles, Shields & Mega Bombs to defeat Sector Bosses.
+                </p>
 
-              <div className="mt-3 grid w-full max-w-xs grid-cols-3 gap-1.5">
-                {(['cadet', 'pilot', 'ace'] as const).map((diff) => (
-                  <button
-                    key={diff}
-                    type="button"
-                    data-no-sound="true"
-                    onClick={() => setDifficulty(diff)}
-                    className={`min-h-[34px] rounded-lg text-xs font-bold capitalize whitespace-nowrap transition-colors ${
-                      difficulty === diff
-                        ? 'bg-sky-500 text-slate-950'
-                        : 'bg-slate-800 text-slate-200 hover:bg-slate-700'
-                    }`}
-                  >
-                    {diff}
-                  </button>
-                ))}
-              </div>
+                <div className="mt-2.5 grid w-full grid-cols-3 gap-1.5">
+                  {(['cadet', 'pilot', 'ace'] as const).map((diff) => (
+                    <button
+                      key={diff}
+                      type="button"
+                      data-no-sound="true"
+                      onClick={() => setDifficulty(diff)}
+                      className={`min-h-[34px] shrink-0 rounded-lg text-xs font-bold capitalize whitespace-nowrap transition-colors ${
+                        difficulty === diff
+                          ? 'bg-sky-500 text-slate-950'
+                          : 'bg-slate-800 text-slate-200 hover:bg-slate-700'
+                      }`}
+                    >
+                      {diff}
+                    </button>
+                  ))}
+                </div>
 
-              <button
-                type="button"
-                data-no-sound="true"
-                onClick={startFreshGame}
-                className="mt-4 inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-sky-500 px-6 text-sm font-bold text-slate-950 shadow-md whitespace-nowrap transition-transform hover:scale-[1.03] active:scale-[0.98]"
-              >
-                <Play className="h-4 w-4 fill-current" />
-                <span>Launch Mission</span>
-              </button>
-            </div>
-          )}
-
-          {phase === 'PAUSED' && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/80 p-4 text-center text-white backdrop-blur-xs">
-              <div className="text-xl font-bold">Mission Paused</div>
-              <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
-                <button
-                  type="button"
-                  data-no-sound="true"
-                  onClick={togglePause}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-sky-500 px-5 text-sm font-bold text-slate-950 whitespace-nowrap"
-                >
-                  <Play className="h-4 w-4 fill-current" />
-                  <span>Resume</span>
-                </button>
                 <button
                   type="button"
                   data-no-sound="true"
                   onClick={startFreshGame}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-slate-800 px-4 text-sm font-bold text-white whitespace-nowrap hover:bg-slate-700"
+                  className="mt-3 inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-xl bg-sky-500 px-6 text-sm font-bold text-slate-950 shadow-md whitespace-nowrap transition-transform hover:scale-[1.03] active:scale-[0.98]"
                 >
-                  <RotateCcw className="h-4 w-4" />
-                  <span>Restart</span>
+                  <Play className="h-4 w-4 fill-current" />
+                  <span>Launch Mission</span>
                 </button>
+              </div>
+            </div>
+          )}
+
+          {phase === 'PAUSED' && (
+            <div className="absolute inset-0 flex flex-col items-center overflow-y-auto bg-slate-950/80 p-3 sm:p-4 text-center text-white backdrop-blur-xs">
+              <div className="my-auto flex flex-col items-center">
+                <div className="text-xl font-bold">Mission Paused</div>
+                <div className="mt-3.5 flex flex-wrap items-center justify-center gap-2.5">
+                  <button
+                    type="button"
+                    data-no-sound="true"
+                    onClick={togglePause}
+                    className="inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-xl bg-sky-500 px-5 text-sm font-bold text-slate-950 whitespace-nowrap"
+                  >
+                    <Play className="h-4 w-4 fill-current" />
+                    <span>Resume</span>
+                  </button>
+                  <button
+                    type="button"
+                    data-no-sound="true"
+                    onClick={startFreshGame}
+                    className="inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-xl bg-slate-800 px-4 text-sm font-bold text-white whitespace-nowrap hover:bg-slate-700"
+                  >
+                    <RotateCcw className="h-4 w-4" />
+                    <span>Restart</span>
+                  </button>
+                </div>
               </div>
             </div>
           )}
 
           {phase === 'GAME_OVER' && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/88 p-4 text-center text-white backdrop-blur-xs">
-              <div className="font-mono text-xs font-bold text-rose-400">Ship Destroyed</div>
-              <div className="mt-1 font-mono text-4xl font-bold tabular-nums">{score}</div>
-              <div className="mt-1 text-xs font-semibold text-sky-400 tabular-nums">
-                {isNewBest ? 'New High Score!' : `Sector ${sector} · Best: ${bestScore}`}
-              </div>
+            <div className="absolute inset-0 flex flex-col items-center overflow-y-auto bg-slate-950/88 p-3 sm:p-4 text-center text-white backdrop-blur-xs">
+              <div className="my-auto flex flex-col items-center">
+                <div className="font-mono text-xs font-bold text-rose-400">Ship Destroyed</div>
+                <div className="mt-1 font-mono text-3xl sm:text-4xl font-bold tabular-nums">{score}</div>
+                <div className="mt-1 text-xs font-semibold text-sky-400 tabular-nums">
+                  {isNewBest ? 'New High Score!' : `Sector ${sector} · Best: ${bestScore}`}
+                </div>
 
-              <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
-                <button
-                  type="button"
-                  data-no-sound="true"
-                  onClick={startFreshGame}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-sky-500 px-5 text-sm font-bold text-slate-950 whitespace-nowrap"
-                >
-                  <RotateCcw className="h-4 w-4" />
-                  <span>Play Again</span>
-                </button>
-                <button
-                  type="button"
-                  data-no-sound="true"
-                  onClick={onExit}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-slate-800 px-4 text-sm font-bold text-slate-200 whitespace-nowrap hover:bg-slate-700"
-                >
-                  Games
-                </button>
+                <div className="mt-3.5 flex flex-wrap items-center justify-center gap-2.5">
+                  <button
+                    type="button"
+                    data-no-sound="true"
+                    onClick={startFreshGame}
+                    className="inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-xl bg-sky-500 px-5 text-sm font-bold text-slate-950 whitespace-nowrap"
+                  >
+                    <RotateCcw className="h-4 w-4" />
+                    <span>Play Again</span>
+                  </button>
+                  <button
+                    type="button"
+                    data-no-sound="true"
+                    onClick={onExit}
+                    className="inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-xl bg-slate-800 px-4 text-sm font-bold text-slate-200 whitespace-nowrap hover:bg-slate-700"
+                  >
+                    Games
+                  </button>
+                </div>
               </div>
             </div>
           )}

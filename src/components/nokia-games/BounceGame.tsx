@@ -881,120 +881,128 @@ export const NokiaBounceGame: React.FC<NokiaGameSharedProps> = ({
           />
 
           {phase === 'TITLE_MENU' && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/88 p-4 text-center text-white backdrop-blur-xs">
-              <div className="font-mono text-xs font-semibold text-rose-400">
-                {styleMode === 'retro' ? 'Retro LCD Mode' : 'Digital Neon Mode'}
-              </div>
-              <h2 className="mt-0.5 text-2xl font-bold tracking-tight">Bounce</h2>
-              <p className="mt-1 max-w-xs text-xs text-slate-300">
-                Pass through all Golden Hoops to unlock the exit gate. Use Big pads to float in water and springs to clear thorns.
-              </p>
+            <div className="absolute inset-0 flex flex-col items-center overflow-y-auto bg-slate-950/88 p-3 sm:p-4 text-center text-white backdrop-blur-xs">
+              <div className="my-auto flex w-full max-w-xs flex-col items-center">
+                <div className="font-mono text-xs font-semibold text-rose-400">
+                  {styleMode === 'retro' ? 'Retro LCD Mode' : 'Digital Neon Mode'}
+                </div>
+                <h2 className="mt-0.5 text-xl sm:text-2xl font-bold tracking-tight">Bounce</h2>
+                <p className="mt-1 text-[11px] sm:text-xs leading-snug text-slate-300">
+                  Pass through all Golden Hoops to unlock the exit gate. Use Big pads to float in water and springs to clear thorns.
+                </p>
 
-              <div className="mt-3 grid w-full max-w-xs grid-cols-4 gap-1.5">
-                {[1, 2, 3, 4].map((lv) => {
-                  const unlocked = lv <= maxUnlocked;
-                  return (
-                    <button
-                      key={lv}
-                      type="button"
-                      data-no-sound="true"
-                      disabled={!unlocked}
-                      onClick={() => setSelectedLevel(lv)}
-                      className={`min-h-[34px] rounded-lg font-mono text-xs font-bold transition-colors ${
-                        selectedLevel === lv
-                          ? 'bg-rose-500 text-white'
-                          : unlocked
-                            ? 'bg-slate-800 text-slate-200 hover:bg-slate-700'
-                            : 'bg-slate-900 text-slate-600 cursor-not-allowed'
-                      }`}
-                    >
-                      Lv {lv}
-                    </button>
-                  );
-                })}
-              </div>
+                <div className="mt-2.5 grid w-full grid-cols-4 gap-1.5">
+                  {[1, 2, 3, 4].map((lv) => {
+                    const unlocked = lv <= maxUnlocked;
+                    return (
+                      <button
+                        key={lv}
+                        type="button"
+                        data-no-sound="true"
+                        disabled={!unlocked}
+                        onClick={() => setSelectedLevel(lv)}
+                        className={`min-h-[34px] shrink-0 rounded-lg font-mono text-xs font-bold transition-colors ${
+                          selectedLevel === lv
+                            ? 'bg-rose-500 text-white'
+                            : unlocked
+                              ? 'bg-slate-800 text-slate-200 hover:bg-slate-700'
+                              : 'bg-slate-900 text-slate-600 cursor-not-allowed'
+                        }`}
+                      >
+                        Lv {lv}
+                      </button>
+                    );
+                  })}
+                </div>
 
-              <button
-                type="button"
-                data-no-sound="true"
-                onClick={() => startFreshGame(selectedLevel)}
-                className="mt-4 inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-rose-500 px-6 text-sm font-bold text-white shadow-md whitespace-nowrap transition-transform hover:scale-[1.03] active:scale-[0.98]"
-              >
-                <Play className="h-4 w-4 fill-current" />
-                <span>Start Level {selectedLevel}</span>
-              </button>
+                <button
+                  type="button"
+                  data-no-sound="true"
+                  onClick={() => startFreshGame(selectedLevel)}
+                  className="mt-3 inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-xl bg-rose-500 px-6 text-sm font-bold text-white shadow-md whitespace-nowrap transition-transform hover:scale-[1.03] active:scale-[0.98]"
+                >
+                  <Play className="h-4 w-4 fill-current" />
+                  <span>Start Level {selectedLevel}</span>
+                </button>
+              </div>
             </div>
           )}
 
           {phase === 'PAUSED' && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/80 p-4 text-center text-white backdrop-blur-xs">
-              <div className="text-xl font-bold">Game Paused</div>
-              <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
-                <button
-                  type="button"
-                  data-no-sound="true"
-                  onClick={togglePause}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-rose-500 px-5 text-sm font-bold text-white whitespace-nowrap"
-                >
-                  <Play className="h-4 w-4 fill-current" />
-                  <span>Resume</span>
-                </button>
-                <button
-                  type="button"
-                  data-no-sound="true"
-                  onClick={() => loadLevel(levelNum, false)}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-slate-800 px-4 text-sm font-bold text-white whitespace-nowrap hover:bg-slate-700"
-                >
-                  <RotateCcw className="h-4 w-4" />
-                  <span>Restart</span>
-                </button>
+            <div className="absolute inset-0 flex flex-col items-center overflow-y-auto bg-slate-950/80 p-3 sm:p-4 text-center text-white backdrop-blur-xs">
+              <div className="my-auto flex flex-col items-center">
+                <div className="text-xl font-bold">Game Paused</div>
+                <div className="mt-3.5 flex flex-wrap items-center justify-center gap-2.5">
+                  <button
+                    type="button"
+                    data-no-sound="true"
+                    onClick={togglePause}
+                    className="inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-xl bg-rose-500 px-5 text-sm font-bold text-white whitespace-nowrap"
+                  >
+                    <Play className="h-4 w-4 fill-current" />
+                    <span>Resume</span>
+                  </button>
+                  <button
+                    type="button"
+                    data-no-sound="true"
+                    onClick={() => loadLevel(levelNum, false)}
+                    className="inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-xl bg-slate-800 px-4 text-sm font-bold text-white whitespace-nowrap hover:bg-slate-700"
+                  >
+                    <RotateCcw className="h-4 w-4" />
+                    <span>Restart</span>
+                  </button>
+                </div>
               </div>
             </div>
           )}
 
           {phase === 'STAGE_CLEAR' && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/85 p-4 text-center text-white backdrop-blur-xs">
-              <div className="font-mono text-xs font-bold text-emerald-400">
-                Level {levelNum} Complete
+            <div className="absolute inset-0 flex flex-col items-center overflow-y-auto bg-slate-950/85 p-3 sm:p-4 text-center text-white backdrop-blur-xs">
+              <div className="my-auto flex flex-col items-center">
+                <div className="font-mono text-xs font-bold text-emerald-400">
+                  Level {levelNum} Complete
+                </div>
+                <div className="mt-1 font-mono text-3xl font-bold tabular-nums">{score}</div>
+                <button
+                  type="button"
+                  data-no-sound="true"
+                  onClick={() => loadLevel(levelNum + 1, true)}
+                  className="mt-3.5 inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-xl bg-emerald-400 px-6 text-sm font-bold text-slate-950 whitespace-nowrap"
+                >
+                  <Play className="h-4 w-4 fill-current" />
+                  <span>Next Level ({levelNum + 1})</span>
+                </button>
               </div>
-              <div className="mt-1 font-mono text-3xl font-bold tabular-nums">{score}</div>
-              <button
-                type="button"
-                data-no-sound="true"
-                onClick={() => loadLevel(levelNum + 1, true)}
-                className="mt-4 inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-emerald-400 px-6 text-sm font-bold text-slate-950 whitespace-nowrap"
-              >
-                <Play className="h-4 w-4 fill-current" />
-                <span>Next Level ({levelNum + 1})</span>
-              </button>
             </div>
           )}
 
           {phase === 'GAME_OVER' && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/88 p-4 text-center text-white backdrop-blur-xs">
-              <div className="font-mono text-xs font-bold text-rose-400">Popped!</div>
-              <div className="mt-1 font-mono text-4xl font-bold tabular-nums">{score}</div>
-              <div className="mt-1 text-xs font-semibold text-amber-400 tabular-nums">
-                {isNewBest ? 'New High Score!' : `Level ${levelNum} · Best: ${bestScore}`}
-              </div>
-              <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
-                <button
-                  type="button"
-                  data-no-sound="true"
-                  onClick={() => startFreshGame(levelNum)}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-rose-500 px-5 text-sm font-bold text-white whitespace-nowrap"
-                >
-                  <RotateCcw className="h-4 w-4" />
-                  <span>Play Again</span>
-                </button>
-                <button
-                  type="button"
-                  data-no-sound="true"
-                  onClick={onExit}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-slate-800 px-4 text-sm font-bold text-slate-200 whitespace-nowrap hover:bg-slate-700"
-                >
-                  Games
-                </button>
+            <div className="absolute inset-0 flex flex-col items-center overflow-y-auto bg-slate-950/88 p-3 sm:p-4 text-center text-white backdrop-blur-xs">
+              <div className="my-auto flex flex-col items-center">
+                <div className="font-mono text-xs font-bold text-rose-400">Popped!</div>
+                <div className="mt-1 font-mono text-3xl sm:text-4xl font-bold tabular-nums">{score}</div>
+                <div className="mt-1 text-xs font-semibold text-amber-400 tabular-nums">
+                  {isNewBest ? 'New High Score!' : `Level ${levelNum} · Best: ${bestScore}`}
+                </div>
+                <div className="mt-3.5 flex flex-wrap items-center justify-center gap-2.5">
+                  <button
+                    type="button"
+                    data-no-sound="true"
+                    onClick={() => startFreshGame(levelNum)}
+                    className="inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-xl bg-rose-500 px-5 text-sm font-bold text-white whitespace-nowrap"
+                  >
+                    <RotateCcw className="h-4 w-4" />
+                    <span>Play Again</span>
+                  </button>
+                  <button
+                    type="button"
+                    data-no-sound="true"
+                    onClick={onExit}
+                    className="inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-xl bg-slate-800 px-4 text-sm font-bold text-slate-200 whitespace-nowrap hover:bg-slate-700"
+                  >
+                    Games
+                  </button>
+                </div>
               </div>
             </div>
           )}
