@@ -192,7 +192,7 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
       name: 'Nokia 1100',
       badge: 'Monochrome LCD',
       description:
-        '2003 FSTN green-lime daylight / night phosphor LCD, single-item Menu Cycler, block progress gauge, and classic 1-0 keypad deck.',
+        '2003 FSTN classic monochrome silver-grey daylight / night backlit LCD, single-item Menu Cycler, block progress gauge, and classic 1-0 keypad deck.',
       icon: Smartphone,
     },
   ];
@@ -209,7 +209,7 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
             : uiMode === 'nokia2700'
               ? 'from-[#124191] to-[#1e64c8]'
               : uiMode === 'nokia1100'
-                ? 'from-[#152b0f] to-[#486e37]'
+                ? 'from-[#272a25] to-[#5a5e57]'
                 : 'from-[#0099FF] to-[#12B7F5]';
 
   const avatarBg =
@@ -224,7 +224,7 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
             : uiMode === 'nokia2700'
               ? 'bg-[#124191]'
               : uiMode === 'nokia1100'
-                ? 'bg-[#152b0f]'
+                ? 'bg-[#272a25]'
                 : 'bg-[#0099FF]';
 
   const activeModeLabel =
@@ -254,7 +254,7 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
               : uiMode === 'nokia2700'
                 ? 'border-[#124191]/25 bg-[#124191]/[0.06] text-slate-800 dark:border-[#3b82f6]/30 dark:bg-[#2563eb]/12 dark:text-slate-100'
                 : uiMode === 'nokia1100'
-                  ? 'border-[#152b0f]/45 bg-[#92ba66]/65 text-[#0f200b] dark:border-[#74b847]/45 dark:bg-[#142811] dark:text-[#b9f17a]'
+                  ? 'border-[#272a25]/45 bg-[#b8bcb5]/75 text-[#171916] dark:border-[#6d726b]/55 dark:bg-[#222522] dark:text-[#d9dcd7]'
                   : 'border-[#0099FF]/25 bg-[#0099FF]/[0.06] text-slate-800 dark:border-[#38BDF8]/30 dark:bg-[#38BDF8]/10 dark:text-slate-100'
         }`}
       >
@@ -267,7 +267,7 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
                 : uiMode === 'nokia2700'
                   ? 'text-[#124191] dark:text-[#60a5fa]'
                   : uiMode === 'nokia1100'
-                    ? 'text-[#0f200b] dark:text-[#b9f17a]'
+                    ? 'text-[#171916] dark:text-[#d9dcd7]'
                     : 'text-[#0099FF] dark:text-[#38BDF8]'
           }`}
         />
@@ -381,7 +381,7 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
                         : uiMode === 'nokia2700'
                           ? 'bg-[#124191] text-white'
                           : uiMode === 'nokia1100'
-                            ? 'bg-[#0f200b] text-[#9fc772] dark:bg-[#74b847] dark:text-[#081207]'
+                            ? 'bg-[#171916] text-[#c4c8c0] dark:bg-[#d9dcd7] dark:text-[#121412]'
                             : 'bg-[#0099FF] text-white'
                   : 'bg-slate-200 text-slate-700 dark:bg-[#262a34] dark:text-slate-300'
               }`}
@@ -434,7 +434,7 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
                         : uiMode === 'nokia2700'
                           ? 'bg-[#124191] text-white'
                           : uiMode === 'nokia1100'
-                            ? 'bg-[#0f200b] text-[#9fc772] dark:bg-[#74b847] dark:text-[#081207]'
+                            ? 'bg-[#171916] text-[#c4c8c0] dark:bg-[#d9dcd7] dark:text-[#121412]'
                             : 'bg-[#0099FF] text-white'
                   : 'bg-slate-200 text-slate-700 dark:bg-[#262a34] dark:text-slate-300'
               }`}
@@ -468,7 +468,7 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
                     : uiMode === 'nokia2700'
                       ? 'bg-[#124191]/10 text-[#124191] dark:bg-[#3b82f6]/15 dark:text-[#60a5fa]'
                       : uiMode === 'nokia1100'
-                        ? 'bg-[#0f200b]/12 text-[#0f200b] dark:bg-[#74b847]/20 dark:text-[#b9f17a]'
+                        ? 'bg-[#171916]/12 text-[#171916] dark:bg-[#6d726b]/25 dark:text-[#d9dcd7]'
                         : 'bg-[#0099FF]/10 text-[#0099FF] dark:bg-[#38BDF8]/15 dark:text-[#38BDF8]'
               }`}
             >
@@ -601,7 +601,7 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
                     : uiMode === 'nokia2700'
                       ? 'bg-[#124191]/10 text-[#124191] dark:bg-[#3b82f6]/15 dark:text-[#60a5fa]'
                       : uiMode === 'nokia1100'
-                        ? 'bg-[#0f200b]/12 text-[#0f200b] dark:bg-[#74b847]/20 dark:text-[#b9f17a]'
+                        ? 'bg-[#171916]/12 text-[#171916] dark:bg-[#6d726b]/25 dark:text-[#d9dcd7]'
                         : 'bg-[#0099FF]/10 text-[#0099FF] dark:bg-[#38BDF8]/15 dark:text-[#38BDF8]'
               }`}
             >
@@ -739,7 +739,7 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
                       : uiMode === 'nokia2700'
                         ? 'text-[#124191] dark:text-[#60a5fa]'
                         : uiMode === 'nokia1100'
-                          ? 'text-[#152b0f] dark:text-[#b9f17a]'
+                          ? 'text-[#272a25] dark:text-[#d9dcd7]'
                           : 'text-[#0099FF] dark:text-[#38BDF8]'
             }`}
           >
@@ -767,7 +767,7 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
                       : opt.id === 'nokia2700'
                         ? 'border-[#124191] bg-[#124191]/[0.08] dark:border-[#60a5fa] dark:bg-[#2563eb]/[0.16]'
                         : opt.id === 'nokia1100'
-                          ? 'border-[#152b0f] bg-[#9fc772]/45 dark:border-[#74b847] dark:bg-[#142811]'
+                          ? 'border-[#272a25] bg-[#c4c8c0]/55 dark:border-[#6d726b] dark:bg-[#181a18]'
                           : 'border-[#0099FF] bg-[#0099FF]/[0.06] dark:border-[#38BDF8] dark:bg-[#38BDF8]/[0.1]';
             const iconBg =
               opt.id === 'studio'
@@ -792,7 +792,7 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
                           : 'bg-slate-100 text-slate-600 dark:bg-[#262a34] dark:text-slate-300'
                         : opt.id === 'nokia1100'
                           ? active
-                            ? 'bg-[#0f200b] text-[#9fc772] dark:bg-[#74b847] dark:text-[#081207]'
+                            ? 'bg-[#171916] text-[#c4c8c0] dark:bg-[#d9dcd7] dark:text-[#121412]'
                             : 'bg-slate-100 text-slate-600 dark:bg-[#262a34] dark:text-slate-300'
                           : active
                             ? 'bg-[#0099FF] text-white'
@@ -844,7 +844,7 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
                                   : opt.id === 'nokia2700'
                                     ? 'text-[#124191] dark:text-[#60a5fa]'
                                     : opt.id === 'nokia1100'
-                                      ? 'text-[#152b0f] dark:text-[#b9f17a]'
+                                      ? 'text-[#272a25] dark:text-[#d9dcd7]'
                                       : 'text-[#0099FF] dark:text-[#38BDF8]'
                         }`}
                       />
@@ -924,7 +924,7 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
                             : uiMode === 'nokia2700'
                               ? 'bg-[#124191] text-white dark:bg-[#2563eb]'
                               : uiMode === 'nokia1100'
-                                ? 'bg-[#0f200b] text-[#9fc772] dark:bg-[#74b847] dark:text-[#081207]'
+                                ? 'bg-[#171916] text-[#c4c8c0] dark:bg-[#d9dcd7] dark:text-[#121412]'
                                 : 'bg-white text-[#0099FF] shadow-xs dark:bg-[#262a34] dark:text-[#38BDF8]'
                       : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
                   }`}

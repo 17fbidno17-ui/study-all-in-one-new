@@ -1805,34 +1805,34 @@
    ===================================================================== */
 
 :root[data-ui="nokia1100"] {
-  --n11-bg: #8eb762;
-  --n11-lcd: #9fc772;
-  --n11-surface: #92ba66;
-  --n11-ink: #0f200b;
-  --n11-muted: #29451f;
-  --n11-border: #486e37;
-  --n11-border-strong: #152b0f;
-  --n11-header-ink: #9fc772;
-  --n11-header-border: rgba(159, 199, 114, 0.48);
+  --n11-bg: #b4b8b1;
+  --n11-lcd: #c4c8c0;
+  --n11-surface: #b8bcb5;
+  --n11-ink: #171916;
+  --n11-muted: #3c403a;
+  --n11-border: #767b73;
+  --n11-border-strong: #272a25;
+  --n11-header-ink: #c4c8c0;
+  --n11-header-border: rgba(196, 200, 192, 0.45);
 }
 
 :root[data-ui="nokia1100"].dark {
-  --n11-bg: #081207;
-  --n11-lcd: #0e1e0c;
-  --n11-surface: #142811;
-  --n11-ink: #b9f17a;
-  --n11-muted: #7cb64b;
-  --n11-border: #2a4d22;
-  --n11-border-strong: #74b847;
-  --n11-header-ink: #b9f17a;
-  --n11-header-border: rgba(185, 241, 122, 0.45);
+  --n11-bg: #121412;
+  --n11-lcd: #181a18;
+  --n11-surface: #222522;
+  --n11-ink: #d9dcd7;
+  --n11-muted: #9a9f98;
+  --n11-border: #363a35;
+  --n11-border-strong: #6d726b;
+  --n11-header-ink: #d9dcd7;
+  --n11-header-border: rgba(217, 220, 215, 0.42);
 }
 
 [data-ui="nokia1100"],
 [data-ui="nokia1100"] body,
 [data-ui="nokia1100"] .n11-lcd-shell {
   background-color: var(--n11-bg) !important;
-  background-image: radial-gradient(rgba(15, 32, 11, 0.08) 1px, transparent 0) !important;
+  background-image: radial-gradient(rgba(23, 25, 22, 0.06) 1px, transparent 0) !important;
   background-size: 4px 4px !important;
   color: var(--n11-ink);
 }
@@ -1841,7 +1841,7 @@
 :root[data-ui="nokia1100"].dark body,
 :root[data-ui="nokia1100"].dark .n11-lcd-shell {
   background-color: var(--n11-bg) !important;
-  background-image: radial-gradient(rgba(185, 241, 122, 0.06) 1px, transparent 0) !important;
+  background-image: radial-gradient(rgba(217, 220, 215, 0.045) 1px, transparent 0) !important;
   background-size: 4px 4px !important;
   color: var(--n11-ink);
 }
@@ -1892,11 +1892,11 @@
 .n11-card {
   background-color: var(--n11-lcd);
   border-color: var(--n11-border-strong);
-  box-shadow: 2px 2px 0 rgba(15, 32, 11, 0.16);
+  box-shadow: 2px 2px 0 rgba(23, 25, 22, 0.14);
 }
 
 :root[data-ui="nokia1100"].dark .n11-card {
-  box-shadow: 0 0 0 1px rgba(116, 184, 71, 0.18), 0 4px 14px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 0 0 1px rgba(109, 114, 107, 0.22), 0 4px 14px rgba(0, 0, 0, 0.45);
 }
 
 /* Monochrome Keypad Deck Tiles */
@@ -2061,7 +2061,7 @@
 [data-ui="nokia1100"] .fixed.inset-0,
 [data-ui="nokia1100"] .min-h-dvh {
   background-color: var(--n11-bg) !important;
-  background-image: radial-gradient(rgba(15, 32, 11, 0.08) 1px, transparent 0) !important;
+  background-image: radial-gradient(rgba(23, 25, 22, 0.06) 1px, transparent 0) !important;
   background-size: 4px 4px !important;
   color: var(--n11-ink);
 }

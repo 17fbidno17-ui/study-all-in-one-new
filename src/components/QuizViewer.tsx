@@ -94,24 +94,24 @@ export const QuizViewer: React.FC<QuizViewerProps> = ({
       styleEl.textContent = isNokia1100
         ? `
         :root, :root.light {
-          --bg: #8eb762;
-          --card: #9fc772;
-          --text: #0f200b;
-          --muted: #29451f;
-          --accent: #0f200b;
-          --picked: #0f200b;
-          --imp2: #152b0f;
-          --line: #152b0f;
+          --bg: #b4b8b1;
+          --card: #c4c8c0;
+          --text: #171916;
+          --muted: #3c403a;
+          --accent: #171916;
+          --picked: #171916;
+          --imp2: #272a25;
+          --line: #272a25;
         }
         :root.dark {
-          --bg: #081207;
-          --card: #0e1e0c;
-          --text: #b9f17a;
-          --muted: #7cb64b;
-          --accent: #b9f17a;
-          --picked: #9fe060;
-          --imp2: #9fe060;
-          --line: #4d8a32;
+          --bg: #121412;
+          --card: #181a18;
+          --text: #d9dcd7;
+          --muted: #9a9f98;
+          --accent: #d9dcd7;
+          --picked: #b6bbb4;
+          --imp2: #b6bbb4;
+          --line: #6d726b;
         }
         *, *::before, *::after {
           border-radius: 2px !important;
@@ -121,7 +121,7 @@ export const QuizViewer: React.FC<QuizViewerProps> = ({
         }
         body {
           background-color: var(--bg) !important;
-          background-image: radial-gradient(rgba(15, 32, 11, 0.08) 1px, transparent 0) !important;
+          background-image: radial-gradient(rgba(23, 25, 22, 0.06) 1px, transparent 0) !important;
           background-size: 4px 4px !important;
           color: var(--text) !important;
           font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
