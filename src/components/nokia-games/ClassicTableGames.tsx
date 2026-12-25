@@ -175,18 +175,29 @@ export const NokiaBantumiGame: React.FC<NokiaGameSharedProps> = ({
   const [turn, setTurn] = useState<1 | 2>(1);
   const [animating, setAnimating] = useState(false);
   const [activePit, setActivePit] = useState<number | null>(null);
+  const [selectedPitIdx, setSelectedPitIdx] = useState<number>(0);
   const [statusMsg, setStatusMsg] = useState('Your Turn — Select a bottom pit');
+  const [lastScore, setLastScore] = useState(0);
   const [bestScore, setBestScore] = useState(() => readStoredInt(SCORE_STORAGE_KEYS.bantumi, 0));
   const [isNewBest, setIsNewBest] = useState(false);
 
   const timersRef = useRef<number[]>([]);
+  const animatingRef = useRef(false);
+  const moveTokenRef = useRef(0);
+  const bestScoreRef = useRef(bestScore);
+
+  useEffect(() => {
+    bestScoreRef.current = bestScore;
+  }, [bestScore]);
 
   useEffect(() => {
     const engine = createArcadeSoundEngine();
     engine.setStyle(styleMode);
     soundRef.current = engine;
     return () => {
+      moveTokenRef.current += 1;
       timersRef.current.forEach((id) => window.clearTimeout(id));
+      timersRef.current = [];
       engine.dispose();
       soundRef.current = null;
     };
@@ -198,16 +209,20 @@ export const NokiaBantumiGame: React.FC<NokiaGameSharedProps> = ({
   }, [styleMode]);
 
   const clearScheduled = useCallback(() => {
+    moveTokenRef.current += 1;
     timersRef.current.forEach((id) => window.clearTimeout(id));
     timersRef.current = [];
+    animatingRef.current = false;
   }, []);
 
   const finishMatch = useCallback(
     (finalBoard: number[]) => {
       const p1 = finalBoard[6];
       const p2 = finalBoard[13];
-      const pts = p1 * 10 + Math.max(0, p1 - p2) * 5;
-      if (pts > bestScore) {
+      const pts = p1 * 10 + Math.max(0, p1 - p2) * 5 + (p1 > p2 ? 40 : 0);
+      setLastScore(pts);
+      if (pts > bestScoreRef.current) {
+        bestScoreRef.current = pts;
         setBestScore(pts);
         setIsNewBest(true);
         saveStoredInt(SCORE_STORAGE_KEYS.bantumi, pts);
@@ -219,15 +234,17 @@ export const NokiaBantumiGame: React.FC<NokiaGameSharedProps> = ({
       }
       setPhase('GAME_OVER');
     },
-    [bestScore, onHighScoreChange, soundEnabled]
+    [onHighScoreChange, soundEnabled]
   );
 
   const playPitMove = useCallback(
     (pitIdx: number, actingPlayer: 1 | 2, currentBoard: number[]) => {
-      if (animating || currentBoard[pitIdx] <= 0) return;
+      if (animatingRef.current || currentBoard[pitIdx] <= 0) return;
       soundRef.current?.unlock();
+      animatingRef.current = true;
       setAnimating(true);
 
+      const token = moveTokenRef.current;
       const temp = [...currentBoard];
       let seeds = temp[pitIdx];
       temp[pitIdx] = 0;
@@ -247,14 +264,15 @@ export const NokiaBantumiGame: React.FC<NokiaGameSharedProps> = ({
 
       steps.forEach((targetIdx, idx) => {
         const tid = window.setTimeout(() => {
+          if (moveTokenRef.current !== token) return;
           temp[targetIdx] += 1;
           setActivePit(targetIdx);
           setBoard([...temp]);
           if (soundEnabled) soundRef.current?.tick(460 + (idx % 6) * 45);
 
           if (idx === steps.length - 1) {
-            // Capture & end-of-game checks
             const finishTid = window.setTimeout(() => {
+              if (moveTokenRef.current !== token) return;
               const lastPit = targetIdx;
               const isOwnPit =
                 actingPlayer === 1 ? lastPit >= 0 && lastPit <= 5 : lastPit >= 7 && lastPit <= 12;
@@ -284,6 +302,7 @@ export const NokiaBantumiGame: React.FC<NokiaGameSharedProps> = ({
                 }
                 setBoard([...temp]);
                 setActivePit(null);
+                animatingRef.current = false;
                 setAnimating(false);
                 finishMatch(temp);
                 return;
@@ -291,6 +310,7 @@ export const NokiaBantumiGame: React.FC<NokiaGameSharedProps> = ({
 
               setBoard([...temp]);
               setActivePit(null);
+              animatingRef.current = false;
               setAnimating(false);
 
               if (lastPit === ownStore) {
@@ -310,20 +330,22 @@ export const NokiaBantumiGame: React.FC<NokiaGameSharedProps> = ({
                     : `${mode === '2p' ? 'Player 2 Turn.' : 'Nokia AI thinking...'}${capturedMsg}`
                 );
               }
-            }, 140);
+            }, 150);
             timersRef.current.push(finishTid);
           }
         }, (idx + 1) * 115);
         timersRef.current.push(tid);
       });
     },
-    [animating, finishMatch, mode, soundEnabled]
+    [finishMatch, mode, soundEnabled]
   );
 
   // Trigger AI move automatically when turn === 2 and mode !== '2p'
   useEffect(() => {
     if (phase !== 'PLAYING' || mode === '2p' || turn !== 2 || animating) return;
+    const token = moveTokenRef.current;
     const tid = window.setTimeout(() => {
+      if (moveTokenRef.current !== token) return;
       const pit = chooseAiBantumiMove(board, mode);
       if (pit >= 0) {
         playPitMove(pit, 2, board);
@@ -340,10 +362,65 @@ export const NokiaBantumiGame: React.FC<NokiaGameSharedProps> = ({
     setTurn(1);
     setAnimating(false);
     setActivePit(null);
+    setSelectedPitIdx(0);
+    setLastScore(0);
     setIsNewBest(false);
     setStatusMsg('Your Turn — Choose any bottom bowl');
     setPhase('PLAYING');
   }, [clearScheduled, seedsPerPit]);
+
+  const openOptions = useCallback(() => {
+    clearScheduled();
+    setAnimating(false);
+    setActivePit(null);
+    setPhase('TITLE_MENU');
+  }, [clearScheduled]);
+
+  // Keyboard shortcuts for desktop & Nokia D-pad style selection
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
+
+      if (phase === 'TITLE_MENU' || phase === 'GAME_OVER') {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          startFreshGame();
+        }
+        return;
+      }
+
+      if (phase !== 'PLAYING' || animatingRef.current) return;
+
+      if (e.key >= '1' && e.key <= '6') {
+        const idx = Number(e.key) - 1;
+        if (turn === 1 && board[idx] > 0) {
+          e.preventDefault();
+          setSelectedPitIdx(idx);
+          playPitMove(idx, 1, board);
+        } else if (mode === '2p' && turn === 2) {
+          const p2Idx = 12 - idx;
+          if (board[p2Idx] > 0) {
+            e.preventDefault();
+            playPitMove(p2Idx, 2, board);
+          }
+        }
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        setSelectedPitIdx((prev) => (prev + 5) % 6);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        setSelectedPitIdx((prev) => (prev + 1) % 6);
+      } else if ((e.key === 'Enter' || e.key === ' ') && turn === 1) {
+        if (board[selectedPitIdx] > 0) {
+          e.preventDefault();
+          playPitMove(selectedPitIdx, 1, board);
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [board, mode, phase, playPitMove, selectedPitIdx, startFreshGame, turn]);
 
   const isRetro = styleMode === 'retro';
   const pal = getArcadePalette(styleMode, isDarkActive);
@@ -356,19 +433,25 @@ export const NokiaBantumiGame: React.FC<NokiaGameSharedProps> = ({
         <div className="flex items-center gap-3.5 font-mono tabular-nums">
           <div>
             <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">You</div>
-            <div className="text-lg font-bold text-emerald-700 dark:text-emerald-400">{board[6]}</div>
+            <div className="text-lg font-bold leading-tight text-emerald-700 dark:text-emerald-400">
+              {board[6]}
+            </div>
           </div>
           <div className="h-7 w-px bg-slate-200 dark:bg-slate-700" />
           <div>
             <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
               {mode === '2p' ? 'Player 2' : 'CPU'}
             </div>
-            <div className="text-lg font-bold text-rose-600 dark:text-rose-400">{board[13]}</div>
+            <div className="text-lg font-bold leading-tight text-rose-600 dark:text-rose-400">
+              {board[13]}
+            </div>
           </div>
           <div className="h-7 w-px bg-slate-200 dark:bg-slate-700" />
           <div>
             <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Best</div>
-            <div className="text-lg font-bold text-slate-950 dark:text-white">{bestScore}</div>
+            <div className="text-lg font-bold leading-tight text-slate-950 dark:text-white">
+              {bestScore}
+            </div>
           </div>
         </div>
 
@@ -379,17 +462,23 @@ export const NokiaBantumiGame: React.FC<NokiaGameSharedProps> = ({
 
       {/* Tactile Bantumi Board */}
       <div
-        className="relative overflow-hidden rounded-2xl border-4 p-3 sm:p-4 shadow-lg"
+        className="relative flex min-h-[350px] sm:min-h-[330px] flex-col justify-center overflow-hidden rounded-2xl border-4 p-2.5 sm:p-4 shadow-lg"
         style={{
           backgroundColor: isRetro ? pal.screenBg : isDarkActive ? '#09111f' : '#0f172a',
           borderColor: isRetro ? pal.border : '#1e293b',
           color: isRetro ? pal.ink : '#f8fafc',
         }}
       >
-        <div className="grid grid-cols-[54px_1fr_54px] sm:grid-cols-[68px_1fr_68px] items-stretch gap-2.5 sm:gap-3">
+        <div className="mb-2 flex items-center justify-between px-1 font-mono text-[10px] font-semibold opacity-70">
+          <span>← {mode === '2p' ? 'Player 2 Side' : 'CPU Side'}</span>
+          <span>Counter-clockwise Sow</span>
+          <span>Your Side →</span>
+        </div>
+
+        <div className="grid grid-cols-[44px_1fr_44px] sm:grid-cols-[68px_1fr_68px] items-stretch gap-1.5 sm:gap-3">
           {/* Left Store (Player 2 / CPU) */}
           <div
-            className="flex flex-col items-center justify-center rounded-xl border-2 p-2 font-mono tabular-nums transition-all"
+            className="flex flex-col items-center justify-center rounded-xl border-2 p-1.5 sm:p-2 font-mono tabular-nums transition-all"
             style={{
               borderColor:
                 activePit === 13
@@ -399,19 +488,28 @@ export const NokiaBantumiGame: React.FC<NokiaGameSharedProps> = ({
                   : isRetro
                     ? pal.inkSoft
                     : '#334155',
-              backgroundColor: isRetro ? 'transparent' : 'rgba(244, 63, 94, 0.12)',
+              backgroundColor:
+                activePit === 13
+                  ? isRetro
+                    ? pal.head
+                    : 'rgba(244, 63, 94, 0.28)'
+                  : isRetro
+                    ? 'transparent'
+                    : 'rgba(244, 63, 94, 0.12)',
+              color:
+                activePit === 13 && isRetro ? pal.screenBg : isRetro ? pal.ink : '#f8fafc',
             }}
           >
             <span className="text-[10px] font-bold uppercase opacity-75">
               {mode === '2p' ? 'P2' : 'CPU'}
             </span>
-            <span className="mt-1 text-2xl font-bold">{board[13]}</span>
+            <span className="mt-1 text-xl sm:text-2xl font-bold">{board[13]}</span>
           </div>
 
           {/* Center 2x6 Pits */}
-          <div className="flex flex-col gap-2.5">
+          <div className="flex flex-col gap-2 sm:gap-2.5">
             {/* Top Row (Opponent) */}
-            <div className="grid grid-cols-6 gap-1.5 sm:gap-2">
+            <div className="grid grid-cols-6 gap-1 sm:gap-2">
               {topIndices.map((idx) => {
                 const canClick =
                   phase === 'PLAYING' && mode === '2p' && turn === 2 && !animating && board[idx] > 0;
@@ -423,7 +521,7 @@ export const NokiaBantumiGame: React.FC<NokiaGameSharedProps> = ({
                     data-no-sound="true"
                     disabled={!canClick}
                     onClick={() => playPitMove(idx, 2, board)}
-                    className={`flex min-h-[58px] sm:min-h-[68px] flex-col items-center justify-center rounded-xl border-2 font-mono tabular-nums transition-transform ${
+                    className={`flex min-h-[60px] sm:min-h-[72px] flex-col items-center justify-center rounded-xl border-2 font-mono tabular-nums transition-transform ${
                       canClick ? 'cursor-pointer hover:scale-[1.03] active:scale-95' : 'cursor-default'
                     }`}
                     style={{
@@ -432,26 +530,32 @@ export const NokiaBantumiGame: React.FC<NokiaGameSharedProps> = ({
                           ? pal.head
                           : '#fb7185'
                         : canClick
-                          ? '#f43f5e'
+                          ? isRetro
+                            ? pal.head
+                            : '#f43f5e'
                           : isRetro
                             ? pal.inkSoft
                             : '#334155',
                       backgroundColor: isActive
                         ? isRetro
-                          ? pal.inkSoft
-                          : 'rgba(244, 63, 94, 0.25)'
+                          ? pal.ink
+                          : 'rgba(244, 63, 94, 0.28)'
                         : isRetro
                           ? 'transparent'
                           : 'rgba(30, 41, 59, 0.7)',
+                      color: isActive && isRetro ? pal.screenBg : isRetro ? pal.ink : '#f8fafc',
                     }}
                   >
-                    <span className="text-lg sm:text-xl font-bold">{board[idx]}</span>
-                    <div className="mt-1 flex flex-wrap justify-center gap-0.5 max-w-[30px]">
+                    <span className="text-base sm:text-xl font-bold leading-none">{board[idx]}</span>
+                    <div className="mt-1.5 flex flex-wrap justify-center gap-0.5 max-w-[26px] sm:max-w-[30px]">
                       {Array.from({ length: Math.min(6, board[idx]) }, (_, d) => (
                         <span
                           key={d}
                           className="h-1.5 w-1.5 rounded-full"
-                          style={{ backgroundColor: isRetro ? pal.ink : '#fb7185' }}
+                          style={{
+                            backgroundColor:
+                              isActive && isRetro ? pal.screenBg : isRetro ? pal.ink : '#fb7185',
+                          }}
                         />
                       ))}
                     </div>
@@ -461,7 +565,7 @@ export const NokiaBantumiGame: React.FC<NokiaGameSharedProps> = ({
             </div>
 
             {/* Bottom Row (Player 1) */}
-            <div className="grid grid-cols-6 gap-1.5 sm:gap-2">
+            <div className="grid grid-cols-6 gap-1 sm:gap-2">
               {bottomIndices.map((idx) => {
                 const canClick = phase === 'PLAYING' && turn === 1 && !animating && board[idx] > 0;
                 const isActive = activePit === idx;
@@ -471,9 +575,16 @@ export const NokiaBantumiGame: React.FC<NokiaGameSharedProps> = ({
                     type="button"
                     data-no-sound="true"
                     disabled={!canClick}
-                    onClick={() => playPitMove(idx, 1, board)}
-                    className={`flex min-h-[58px] sm:min-h-[68px] flex-col items-center justify-center rounded-xl border-2 font-mono tabular-nums transition-transform ${
-                      canClick ? 'cursor-pointer hover:scale-[1.04] active:scale-95' : 'cursor-default opacity-80'
+                    onClick={() => {
+                      setSelectedPitIdx(idx);
+                      playPitMove(idx, 1, board);
+                    }}
+                    className={`flex min-h-[60px] sm:min-h-[72px] flex-col items-center justify-center rounded-xl border-2 font-mono tabular-nums transition-transform ${
+                      canClick
+                        ? `cursor-pointer hover:scale-[1.04] active:scale-95 ${
+                            selectedPitIdx === idx ? 'ring-2 ring-amber-400/70 ring-offset-1 ring-offset-transparent' : ''
+                          }`
+                        : 'cursor-default opacity-80'
                     }`}
                     style={{
                       borderColor: isActive
@@ -489,20 +600,24 @@ export const NokiaBantumiGame: React.FC<NokiaGameSharedProps> = ({
                             : '#334155',
                       backgroundColor: isActive
                         ? isRetro
-                          ? pal.inkSoft
-                          : 'rgba(16, 185, 129, 0.25)'
+                          ? pal.head
+                          : 'rgba(16, 185, 129, 0.28)'
                         : isRetro
                           ? 'transparent'
                           : 'rgba(15, 23, 42, 0.85)',
+                      color: isActive && isRetro ? pal.screenBg : isRetro ? pal.ink : '#f8fafc',
                     }}
                   >
-                    <span className="text-lg sm:text-xl font-bold">{board[idx]}</span>
-                    <div className="mt-1 flex flex-wrap justify-center gap-0.5 max-w-[30px]">
+                    <span className="text-base sm:text-xl font-bold leading-none">{board[idx]}</span>
+                    <div className="mt-1.5 flex flex-wrap justify-center gap-0.5 max-w-[26px] sm:max-w-[30px]">
                       {Array.from({ length: Math.min(6, board[idx]) }, (_, d) => (
                         <span
                           key={d}
                           className="h-1.5 w-1.5 rounded-full"
-                          style={{ backgroundColor: isRetro ? pal.head : '#34d399' }}
+                          style={{
+                            backgroundColor:
+                              isActive && isRetro ? pal.screenBg : isRetro ? pal.head : '#34d399',
+                          }}
                         />
                       ))}
                     </div>
@@ -514,7 +629,7 @@ export const NokiaBantumiGame: React.FC<NokiaGameSharedProps> = ({
 
           {/* Right Store (Player 1) */}
           <div
-            className="flex flex-col items-center justify-center rounded-xl border-2 p-2 font-mono tabular-nums transition-all"
+            className="flex flex-col items-center justify-center rounded-xl border-2 p-1.5 sm:p-2 font-mono tabular-nums transition-all"
             style={{
               borderColor:
                 activePit === 6
@@ -524,17 +639,26 @@ export const NokiaBantumiGame: React.FC<NokiaGameSharedProps> = ({
                   : isRetro
                     ? pal.head
                     : '#10b981',
-              backgroundColor: isRetro ? 'transparent' : 'rgba(16, 185, 129, 0.14)',
+              backgroundColor:
+                activePit === 6
+                  ? isRetro
+                    ? pal.head
+                    : 'rgba(16, 185, 129, 0.28)'
+                  : isRetro
+                    ? 'transparent'
+                    : 'rgba(16, 185, 129, 0.14)',
+              color:
+                activePit === 6 && isRetro ? pal.screenBg : isRetro ? pal.ink : '#f8fafc',
             }}
           >
             <span className="text-[10px] font-bold uppercase opacity-75">YOU</span>
-            <span className="mt-1 text-2xl font-bold">{board[6]}</span>
+            <span className="mt-1 text-xl sm:text-2xl font-bold">{board[6]}</span>
           </div>
         </div>
 
-        {/* Title / Game Over Overlay */}
+        {/* Title Menu Overlay */}
         {phase === 'TITLE_MENU' && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/90 p-4 text-center text-white backdrop-blur-xs">
+          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center overflow-y-auto bg-slate-950/92 p-4 text-center text-white backdrop-blur-xs">
             <div className="font-mono text-xs font-semibold text-emerald-400">
               {styleMode === 'retro' ? 'Retro LCD Mode' : 'Digital Neon Mode'}
             </div>
@@ -543,7 +667,7 @@ export const NokiaBantumiGame: React.FC<NokiaGameSharedProps> = ({
               Sow beans counter-clockwise. Land your last bean in your own store for an extra turn, or in an empty pit to capture across!
             </p>
 
-            <div className="mt-3 grid w-full max-w-sm grid-cols-4 gap-1.5">
+            <div className="mt-3 grid w-full max-w-sm grid-cols-2 sm:grid-cols-4 gap-1.5">
               {(
                 [
                   ['easy', 'Easy AI'],
@@ -557,8 +681,8 @@ export const NokiaBantumiGame: React.FC<NokiaGameSharedProps> = ({
                   type="button"
                   data-no-sound="true"
                   onClick={() => setMode(k)}
-                  className={`min-h-[34px] rounded-lg px-1.5 text-xs font-bold whitespace-nowrap ${
-                    mode === k ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-200'
+                  className={`min-h-[34px] rounded-lg px-2 text-xs font-bold whitespace-nowrap transition-colors ${
+                    mode === k ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-200 hover:bg-slate-700'
                   }`}
                 >
                   {lbl}
@@ -574,8 +698,8 @@ export const NokiaBantumiGame: React.FC<NokiaGameSharedProps> = ({
                   type="button"
                   data-no-sound="true"
                   onClick={() => setSeedsPerPit(n)}
-                  className={`h-8 w-8 rounded-lg font-mono text-xs font-bold ${
-                    seedsPerPit === n ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-200'
+                  className={`h-8 w-8 rounded-lg font-mono text-xs font-bold transition-colors ${
+                    seedsPerPit === n ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-200 hover:bg-slate-700'
                   }`}
                 >
                   {n}
@@ -587,7 +711,7 @@ export const NokiaBantumiGame: React.FC<NokiaGameSharedProps> = ({
               type="button"
               data-no-sound="true"
               onClick={startFreshGame}
-              className="mt-4 inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-emerald-500 px-6 text-sm font-bold text-slate-950 whitespace-nowrap"
+              className="mt-4 inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-emerald-500 px-6 text-sm font-bold text-slate-950 shadow-md whitespace-nowrap transition-transform hover:scale-[1.03] active:scale-[0.98]"
             >
               <Play className="h-4 w-4 fill-current" />
               <span>Start Match</span>
@@ -595,8 +719,9 @@ export const NokiaBantumiGame: React.FC<NokiaGameSharedProps> = ({
           </div>
         )}
 
+        {/* Game Over Overlay */}
         {phase === 'GAME_OVER' && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/90 p-4 text-center text-white backdrop-blur-xs">
+          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center overflow-y-auto bg-slate-950/92 p-4 text-center text-white backdrop-blur-xs">
             <div className="font-mono text-xs font-bold text-amber-400">
               {board[6] > board[13]
                 ? 'Victory!'
@@ -607,8 +732,10 @@ export const NokiaBantumiGame: React.FC<NokiaGameSharedProps> = ({
             <div className="mt-1 font-mono text-3xl font-bold tabular-nums">
               {board[6]} — {board[13]}
             </div>
-            <div className="mt-1 text-xs font-semibold text-emerald-400">
-              {isNewBest ? 'New Best Score Record!' : `Best Score: ${bestScore}`}
+            <div className="mt-1 text-xs font-semibold text-emerald-400 tabular-nums">
+              {isNewBest
+                ? `New Best Score: ${lastScore}!`
+                : `Match Score ${lastScore} · Best: ${bestScore}`}
             </div>
 
             <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
@@ -624,8 +751,8 @@ export const NokiaBantumiGame: React.FC<NokiaGameSharedProps> = ({
               <button
                 type="button"
                 data-no-sound="true"
-                onClick={() => setPhase('TITLE_MENU')}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-slate-800 px-4 text-sm font-bold text-white whitespace-nowrap"
+                onClick={openOptions}
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-slate-800 px-4 text-sm font-bold text-white whitespace-nowrap hover:bg-slate-700"
               >
                 Options
               </button>
@@ -633,7 +760,7 @@ export const NokiaBantumiGame: React.FC<NokiaGameSharedProps> = ({
                 type="button"
                 data-no-sound="true"
                 onClick={onExit}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-slate-800 px-4 text-sm font-bold text-slate-200 whitespace-nowrap"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-slate-800 px-4 text-sm font-bold text-slate-200 whitespace-nowrap hover:bg-slate-700"
               >
                 Games
               </button>
@@ -643,20 +770,32 @@ export const NokiaBantumiGame: React.FC<NokiaGameSharedProps> = ({
       </div>
 
       {phase === 'PLAYING' && (
-        <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
           <span className="flex items-center gap-1.5">
             <Users className="h-3.5 w-3.5" />
-            <span>{mode === '2p' ? '2-Player Pass & Play' : `Vs ${mode.toUpperCase()} AI`}</span>
+            <span>
+              {mode === '2p' ? '2-Player Pass & Play' : `Vs ${mode.toUpperCase()} AI`} · Keys 1–6
+            </span>
           </span>
-          <button
-            type="button"
-            data-no-sound="true"
-            onClick={startFreshGame}
-            className="inline-flex items-center gap-1 font-semibold hover:text-slate-900 dark:hover:text-white"
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-            <span>Reset Board</span>
-          </button>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              data-no-sound="true"
+              onClick={openOptions}
+              className="font-semibold hover:text-slate-900 dark:hover:text-white"
+            >
+              Options
+            </button>
+            <button
+              type="button"
+              data-no-sound="true"
+              onClick={startFreshGame}
+              className="inline-flex items-center gap-1 font-semibold hover:text-slate-900 dark:hover:text-white"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              <span>Reset Board</span>
+            </button>
+          </div>
         </div>
       )}
     </div>
