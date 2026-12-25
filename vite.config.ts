@@ -2,8 +2,11 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
+import {fileURLToPath} from 'url';
 import {defineConfig} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
+
+const rootDir = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig(() => {
   return {
@@ -103,7 +106,7 @@ export default defineConfig(() => {
         name: 'serve-app-zip',
         configureServer(server) {
           server.middlewares.use('/shaonzx.zip', (_req, res, next) => {
-            const zipPath = path.resolve(__dirname, 'public/shaonzx.zip');
+            const zipPath = path.resolve(rootDir, 'public/shaonzx.zip');
             if (!fs.existsSync(zipPath)) return next();
             res.setHeader('Content-Type', 'application/zip');
             res.setHeader('Content-Disposition', 'attachment; filename="shaonzx.zip"');
@@ -111,7 +114,7 @@ export default defineConfig(() => {
             fs.createReadStream(zipPath).pipe(res);
           });
           server.middlewares.use('/download.html', (_req, res, next) => {
-            const htmlPath = path.resolve(__dirname, 'public/download.html');
+            const htmlPath = path.resolve(rootDir, 'public/download.html');
             if (!fs.existsSync(htmlPath)) return next();
             res.setHeader('Content-Type', 'text/html; charset=utf-8');
             res.setHeader('Cache-Control', 'no-store');
@@ -129,8 +132,8 @@ export default defineConfig(() => {
           if (error) {
             return;
           }
-          const distDir = path.resolve(__dirname, 'dist');
-          const srcAssets = path.resolve(__dirname, 'src/assets');
+          const distDir = path.resolve(rootDir, 'dist');
+          const srcAssets = path.resolve(rootDir, 'src/assets');
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
@@ -140,11 +143,11 @@ export default defineConfig(() => {
     ],
     resolve: {
       alias: {
-        '@': path.resolve(__dirname, '.'),
+        '@': path.resolve(rootDir, '.'),
       },
     },
     build: {
-      target: ['es2019', 'chrome70', 'safari13', 'firefox68', 'edge79'],
+      target: ['es2020', 'chrome70', 'safari14', 'firefox68', 'edge79'],
     },
     server: {
       host: '0.0.0.0',

@@ -6,6 +6,7 @@ import {
   Calculator,
   ClipboardCheck,
   Compass,
+  Gamepad2,
   Landmark,
   Languages,
   ListOrdered,
@@ -35,6 +36,7 @@ export type StudioNavTab =
   | 'exam'
   | 'prev-bcs'
   | 'p2a'
+  | 'games'
   | 'progress'
   | 'developer';
 
@@ -143,15 +145,22 @@ export const StudioShell: React.FC<StudioShellProps> = ({
       icon: ListOrdered,
     },
     {
-      id: 'progress',
+      id: 'games',
       code: '08',
+      label: 'Games',
+      meta: '2 games',
+      icon: Gamepad2,
+    },
+    {
+      id: 'progress',
+      code: '09',
       label: 'Analytics',
       meta: `${overallPercent}%`,
       icon: BarChart3,
     },
     {
       id: 'developer',
-      code: '09',
+      code: '10',
       label: 'Settings',
       meta: 'Config',
       icon: Settings,
@@ -394,6 +403,7 @@ export const StudioShell: React.FC<StudioShellProps> = ({
                   { id: 'exam', label: 'Model', icon: ClipboardCheck, active: activeTab === 'exam' },
                   { id: 'prev-bcs', label: 'Prev BCS', icon: Landmark, active: activeTab === 'prev-bcs' },
                   { id: 'p2a', label: 'P2A', icon: ListOrdered, active: activeTab === 'p2a' },
+                  { id: 'games', label: 'Games', icon: Gamepad2, active: activeTab === 'games' },
                   { id: 'progress', label: 'Stats', icon: BarChart3, active: activeTab === 'progress' },
                   { id: 'developer', label: 'Settings', icon: Settings, active: activeTab === 'developer' },
                 ] as const

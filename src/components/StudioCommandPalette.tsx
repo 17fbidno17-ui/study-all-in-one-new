@@ -7,6 +7,7 @@ import {
   CheckSquare,
   ClipboardCheck,
   Eye,
+  Gamepad2,
   Landmark,
   Layers,
   ListOrdered,
@@ -20,6 +21,7 @@ import {
 import { P2A_SUBJECTS } from '../data/p2aSuggestions';
 import { getTopicConceptSummary } from '../data/coreConceptGroups';
 import { countBcsQuestions } from '../lib/bcsFilter';
+import type { NokiaGameId } from './NokiaGamesSection';
 
 export type StudioActionTarget =
   | { kind: 'quiz-study'; quizId: QuizId }
@@ -40,7 +42,8 @@ export type StudioActionTarget =
   | { kind: 'book-2012' }
   | { kind: 'p2a-subject'; subjectId: string }
   | { kind: 'model-exam' }
-  | { kind: 'prev-bcs' };
+  | { kind: 'prev-bcs' }
+  | { kind: 'games'; gameId?: NokiaGameId };
 
 interface PaletteEntry {
   id: string;
@@ -48,7 +51,7 @@ interface PaletteEntry {
   title: string;
   subtitle: string;
   keywords: string;
-  icon: 'study' | 'bcs' | 'core' | 'quiz' | 'lecture' | 'book' | 'p2a' | 'exam' | 'prev-bcs';
+  icon: 'study' | 'bcs' | 'core' | 'quiz' | 'lecture' | 'book' | 'p2a' | 'exam' | 'prev-bcs' | 'games';
   target: StudioActionTarget;
 }
 
@@ -95,6 +98,87 @@ export const StudioCommandPalette: React.FC<StudioCommandPaletteProps> = ({
         keywords: 'previous bcs questions 48th 49th 50th 51st preliminary medical special pdf',
         icon: 'prev-bcs',
         target: { kind: 'prev-bcs' },
+      },
+      {
+        id: 'nokia-games-hub',
+        group: 'Nokia Arcade',
+        title: 'Games Section — All 8 Classic Nokia Games',
+        subtitle: 'Retro LCD & Digital Neon modes · Local high scores saved',
+        keywords: 'games arcade nokia snake space impact bounce wall breaker rapid roll bantumi pairs block stack',
+        icon: 'games',
+        target: { kind: 'games' },
+      },
+      {
+        id: 'nokia-game-snake',
+        group: 'Nokia Arcade',
+        title: 'Play Nokia Snake II',
+        subtitle: '4 speeds, 4 mazes, bonus critters & trim orbs',
+        keywords: 'game snake nokia arcade retro',
+        icon: 'games',
+        target: { kind: 'games', gameId: 'snake' },
+      },
+      {
+        id: 'nokia-game-space-impact',
+        group: 'Nokia Arcade',
+        title: 'Play Space Impact',
+        subtitle: 'Side-scrolling shooter with sector bosses, spread & mega bombs',
+        keywords: 'game space impact shooter nokia 3310 arcade',
+        icon: 'games',
+        target: { kind: 'games', gameId: 'space-impact' },
+      },
+      {
+        id: 'nokia-game-wall-breaker',
+        group: 'Nokia Arcade',
+        title: 'Play Wall Breaker',
+        subtitle: '6 stages, TNT & steel bricks, Multi-Ball, Lasers & Fireball',
+        keywords: 'game wall breaker brick breaker arkanoid nokia arcade',
+        icon: 'games',
+        target: { kind: 'games', gameId: 'wall-breaker' },
+      },
+      {
+        id: 'nokia-game-bounce',
+        group: 'Nokia Arcade',
+        title: 'Play Bounce',
+        subtitle: '4 levels with hoops, big/small ball morph pads & springs',
+        keywords: 'game bounce red ball platformer nokia 1100 arcade',
+        icon: 'games',
+        target: { kind: 'games', gameId: 'bounce' },
+      },
+      {
+        id: 'nokia-game-rapid-roll',
+        group: 'Nokia Arcade',
+        title: 'Play Rapid Roll',
+        subtitle: 'Endless downward drop with springs, conveyors & fragile ledges',
+        keywords: 'game rapid roll nokia 1100 2300 runner arcade',
+        icon: 'games',
+        target: { kind: 'games', gameId: 'rapid-roll' },
+      },
+      {
+        id: 'nokia-game-bantumi',
+        group: 'Nokia Arcade',
+        title: 'Play Bantumi',
+        subtitle: 'Nokia 3310 Mancala board game vs AI or 2 Players',
+        keywords: 'game bantumi mancala board strategy nokia 3310',
+        icon: 'games',
+        target: { kind: 'games', gameId: 'bantumi' },
+      },
+      {
+        id: 'nokia-game-pairs',
+        group: 'Nokia Arcade',
+        title: 'Play Pairs II',
+        subtitle: 'Timed memory card flip with streaks and free peek',
+        keywords: 'game pairs ii memory cards puzzle nokia 3310',
+        icon: 'games',
+        target: { kind: 'games', gameId: 'pairs' },
+      },
+      {
+        id: 'nokia-game-block-drop',
+        group: 'Nokia Arcade',
+        title: 'Play Block Stack',
+        subtitle: 'Classic falling block puzzle with ghost guide & hold swap',
+        keywords: 'game block stack tetris brick puzzle nokia',
+        icon: 'games',
+        target: { kind: 'games', gameId: 'block-drop' },
       },
     ];
 
@@ -260,6 +344,8 @@ export const StudioCommandPalette: React.FC<StudioCommandPaletteProps> = ({
         return <ClipboardCheck className="h-4 w-4" />;
       case 'prev-bcs':
         return <Landmark className="h-4 w-4" />;
+      case 'games':
+        return <Gamepad2 className="h-4 w-4" />;
     }
   };
 

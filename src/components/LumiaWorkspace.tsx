@@ -14,6 +14,7 @@ import {
   ClipboardCheck,
   Eye,
   FileText,
+  Gamepad2,
   Home,
   Landmark,
   Layers,
@@ -63,6 +64,7 @@ import { MathLectureViewer } from './MathLectureViewer';
 import { McqStudyViewer } from './McqStudyViewer';
 import { ModelTestSection } from './ModelTestSection';
 import { NativeQuizViewer } from './NativeQuizViewer';
+import { NokiaGameId, NokiaGamesSection } from './NokiaGamesSection';
 import { NounLectureViewer } from './NounLectureViewer';
 import { P2ASuggestionSection } from './P2ASuggestionSection';
 import { PreviousBcsSection } from './PreviousBcsSection';
@@ -83,6 +85,7 @@ export type LumiaScreen =
   | 'exam'
   | 'prev-bcs'
   | 'p2a'
+  | 'games'
   | 'progress'
   | 'developer';
 
@@ -99,6 +102,8 @@ interface LumiaWorkspaceProps {
   onSelectModelTestNumber: (testNumber: number | null) => void;
   selectedPreviousBcsExamId: PreviousBcsExam['id'] | null;
   onSelectPreviousBcsExamId: (examId: PreviousBcsExam['id'] | null) => void;
+  selectedGame: NokiaGameId | null;
+  onSelectGame: (game: NokiaGameId | null) => void;
   statsByQuiz: Record<QuizId, QuizProgressStats>;
   onSyncStats: () => void;
   onJumpToQuiz: (id: QuizId) => void;
@@ -165,6 +170,8 @@ export const LumiaWorkspace: React.FC<LumiaWorkspaceProps> = ({
   onSelectModelTestNumber,
   selectedPreviousBcsExamId,
   onSelectPreviousBcsExamId,
+  selectedGame,
+  onSelectGame,
   statsByQuiz,
   onSyncStats,
   onJumpToQuiz,
@@ -933,7 +940,8 @@ export const LumiaWorkspace: React.FC<LumiaWorkspaceProps> = ({
   const isInsideDeep =
     (activeScreen === 'p2a' && p2aSubjectId !== null) ||
     (activeScreen === 'exam' && selectedModelTestNumber !== null) ||
-    (activeScreen === 'prev-bcs' && selectedPreviousBcsExamId !== null);
+    (activeScreen === 'prev-bcs' && selectedPreviousBcsExamId !== null) ||
+    (activeScreen === 'games' && selectedGame !== null);
 
   const pivotTabs: { id: LumiaScreen; label: string }[] = [
     { id: 'home', label: 'start' },
@@ -944,6 +952,7 @@ export const LumiaWorkspace: React.FC<LumiaWorkspaceProps> = ({
     { id: 'exam', label: 'model test' },
     { id: 'prev-bcs', label: 'bcs papers' },
     { id: 'p2a', label: 'p2a' },
+    { id: 'games', label: 'games' },
     { id: 'progress', label: 'progress' },
     { id: 'developer', label: 'settings' },
   ];
@@ -956,6 +965,8 @@ export const LumiaWorkspace: React.FC<LumiaWorkspaceProps> = ({
       onSelectPreviousBcsExamId(null);
     } else if (next === 'p2a' && activeScreen === 'p2a') {
       onSelectP2ASubject(null);
+    } else if (next === 'games' && activeScreen === 'games') {
+      onSelectGame(null);
     } else if (
       next === activeScreen &&
       (next === 'english' || next === 'bangla' || next === 'math' || next === 'mental')
@@ -1054,6 +1065,15 @@ export const LumiaWorkspace: React.FC<LumiaWorkspaceProps> = ({
               isDarkActive={isDarkActive}
               onToggleTheme={() => onChangeTheme(isDarkActive ? 'light' : 'dark')}
             />
+          ) : activeScreen === 'games' ? (
+            <div className="lumia-enter">
+              <NokiaGamesSection
+                selectedGame={selectedGame}
+                onSelectGame={onSelectGame}
+                isDarkActive={isDarkActive}
+                onToggleTheme={() => onChangeTheme(isDarkActive ? 'light' : 'dark')}
+              />
+            </div>
           ) : activeScreen === 'progress' ? (
             <div className="lumia-enter">
               <ProgressView statsByQuiz={statsByQuiz} onJumpToQuiz={onJumpToQuiz} />
@@ -1709,6 +1729,30 @@ export const LumiaWorkspace: React.FC<LumiaWorkspaceProps> = ({
                     </div>
                   </div>
                 </div>
+              </button>
+
+              {/* WIDE NOKIA ARCADE TILE: Games (Emerald) */}
+              <button
+                type="button"
+                onClick={() => handleScreenTap('games')}
+                style={{
+                  animationDelay: '295ms',
+                  backgroundImage: 'linear-gradient(135deg, #008a00 0%, #059669 60%, #065f46 100%)',
+                }}
+                className="lumia-stagger group relative flex col-span-4 min-h-[112px] items-center justify-between gap-4 overflow-hidden p-4 text-left text-white md:col-span-8 md:min-h-[118px]"
+              >
+                <div className="min-w-0">
+                  <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-white/85">
+                    nokia arcade · 2 games
+                  </div>
+                  <div className="mt-0.5 text-2xl font-light tracking-tight leading-tight">
+                    snake &amp; wall breaker
+                  </div>
+                  <div className="mt-0.5 text-xs text-white/90">
+                    classic retro arcade games with local high scores
+                  </div>
+                </div>
+                <Gamepad2 className="h-9 w-9 shrink-0 opacity-90 stroke-[1.75]" />
               </button>
 
               {/* 4 COMPACT ILLUSTRATED METRO UTILITY TILES (4x1 full-width mobile & desktop strip) */}

@@ -15,6 +15,7 @@ import {
   Eye,
   FileText,
   Flashlight,
+  Gamepad2,
   Grid2x2,
   Landmark,
   Layers,
@@ -53,6 +54,7 @@ import { MathLectureViewer } from './MathLectureViewer';
 import { McqStudyViewer } from './McqStudyViewer';
 import { ModelTestSection } from './ModelTestSection';
 import { NativeQuizViewer } from './NativeQuizViewer';
+import { NokiaGameId, NokiaGamesSection } from './NokiaGamesSection';
 import { NounLectureViewer } from './NounLectureViewer';
 import { P2ASuggestionSection } from './P2ASuggestionSection';
 import { PreviousBcsSection } from './PreviousBcsSection';
@@ -72,6 +74,7 @@ export type Nokia1100Screen =
   | 'exam'
   | 'prev-bcs'
   | 'p2a'
+  | 'games'
   | 'progress'
   | 'developer';
 
@@ -88,6 +91,8 @@ interface Nokia1100WorkspaceProps {
   onSelectModelTestNumber: (testNumber: number | null) => void;
   selectedPreviousBcsExamId: PreviousBcsExam['id'] | null;
   onSelectPreviousBcsExamId: (examId: PreviousBcsExam['id'] | null) => void;
+  selectedGame: NokiaGameId | null;
+  onSelectGame: (game: NokiaGameId | null) => void;
   statsByQuiz: Record<QuizId, QuizProgressStats>;
   onSyncStats: () => void;
   onJumpToQuiz: (id: QuizId) => void;
@@ -170,6 +175,8 @@ export const Nokia1100Workspace: React.FC<Nokia1100WorkspaceProps> = ({
   onSelectModelTestNumber,
   selectedPreviousBcsExamId,
   onSelectPreviousBcsExamId,
+  selectedGame,
+  onSelectGame,
   statsByQuiz,
   onSyncStats,
   onJumpToQuiz,
@@ -231,6 +238,8 @@ export const Nokia1100Workspace: React.FC<Nokia1100WorkspaceProps> = ({
       onSelectPreviousBcsExamId(null);
     } else if (next === 'p2a' && activeScreen === 'p2a') {
       onSelectP2ASubject(null);
+    } else if (next === 'games' && activeScreen === 'games') {
+      onSelectGame(null);
     } else if (
       next === activeScreen &&
       (next === 'english' || next === 'bangla' || next === 'math' || next === 'mental')
@@ -348,6 +357,16 @@ export const Nokia1100Workspace: React.FC<Nokia1100WorkspaceProps> = ({
         icon: Landmark,
         onClick: () => handleScreenTap('prev-bcs'),
       },
+      {
+        key: '*',
+        id: 'games',
+        label: 'Games',
+        sub: '8 Classic Nokia Games',
+        detail: 'Snake II, Space Impact, Wall Breaker, Bounce & 4 more',
+        percent: undefined,
+        icon: Gamepad2,
+        onClick: () => handleScreenTap('games'),
+      },
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
@@ -383,8 +402,8 @@ export const Nokia1100Workspace: React.FC<Nokia1100WorkspaceProps> = ({
         return;
       }
       if (activeScreen === 'menu' && !paletteOpen && !activeViewer) {
-        if (e.key === '0') {
-          const prevIdx = menuItems.findIndex((i) => i.key === '0');
+        if (e.key === '0' || e.key === '*') {
+          const prevIdx = menuItems.findIndex((i) => i.key === e.key);
           if (prevIdx >= 0) {
             e.preventDefault();
             setSelectedMenuIdx(prevIdx);
@@ -1147,7 +1166,8 @@ export const Nokia1100Workspace: React.FC<Nokia1100WorkspaceProps> = ({
   const isInsideDeep =
     (activeScreen === 'p2a' && p2aSubjectId !== null) ||
     (activeScreen === 'exam' && selectedModelTestNumber !== null) ||
-    (activeScreen === 'prev-bcs' && selectedPreviousBcsExamId !== null);
+    (activeScreen === 'prev-bcs' && selectedPreviousBcsExamId !== null) ||
+    (activeScreen === 'games' && selectedGame !== null);
 
   const handleSoftkeyBack = () => {
     onSyncStats();
@@ -1169,11 +1189,13 @@ export const Nokia1100Workspace: React.FC<Nokia1100WorkspaceProps> = ({
           ? 'Previous BCS'
           : activeScreen === 'p2a'
             ? 'P2A Notes'
-            : activeScreen === 'progress'
-              ? 'Progress'
-              : activeScreen === 'developer'
-                ? 'Settings'
-                : subjectContent?.heading || 'Study';
+            : activeScreen === 'games'
+              ? 'Games'
+              : activeScreen === 'progress'
+                ? 'Progress'
+                : activeScreen === 'developer'
+                  ? 'Settings'
+                  : subjectContent?.heading || 'Study';
 
   const batterySegments = Math.max(1, Math.min(4, Math.ceil((overallPercent || 1) / 25)));
   const clock = formatClockParts(now);
@@ -1184,7 +1206,7 @@ export const Nokia1100Workspace: React.FC<Nokia1100WorkspaceProps> = ({
     activeScreen === 'mental'
       ? `${folderBySubject[activeScreen].part ?? ''}:${folderBySubject[activeScreen].topic ?? ''}`
       : '';
-  const screenAnimKey = `${activeScreen}:${subjectFolder}:${p2aSubjectId ?? ''}:${selectedModelTestNumber ?? ''}`;
+  const screenAnimKey = `${activeScreen}:${subjectFolder}:${p2aSubjectId ?? ''}:${selectedModelTestNumber ?? ''}:${selectedGame ?? ''}`;
   const focusedItem = menuItems[selectedMenuIdx] ?? menuItems[0];
   const FocusedIcon = focusedItem.icon;
 
@@ -1349,6 +1371,13 @@ export const Nokia1100Workspace: React.FC<Nokia1100WorkspaceProps> = ({
             isDarkActive={isDarkActive}
             onToggleTheme={() => onChangeTheme(isDarkActive ? 'light' : 'dark')}
           />
+        ) : activeScreen === 'games' ? (
+          <NokiaGamesSection
+            selectedGame={selectedGame}
+            onSelectGame={onSelectGame}
+            isDarkActive={isDarkActive}
+            onToggleTheme={() => onChangeTheme(isDarkActive ? 'light' : 'dark')}
+          />
         ) : activeScreen === 'progress' ? (
           <ProgressView statsByQuiz={statsByQuiz} onJumpToQuiz={onJumpToQuiz} />
         ) : activeScreen === 'developer' ? (
@@ -1494,6 +1523,43 @@ export const Nokia1100Workspace: React.FC<Nokia1100WorkspaceProps> = ({
                       </div>
                       <div className="n11-tile-sub truncate text-xs">
                         48th, 49th, 50th &amp; 51st BCS · {PREVIOUS_BCS_TOTAL_QUESTIONS} MCQs · PDF &amp; Chapterwise
+                      </div>
+                    </div>
+                  </div>
+                  <ChevronRight className="h-4 w-4 shrink-0" />
+                </button>
+              );
+            })()}
+
+            {/* Keypad '*' Wide Strip: Nokia Games (Snake & Wall Breaker) */}
+            {menuItems[10] && (() => {
+              const gamesItem = menuItems[10];
+              const GamesIcon = gamesItem.icon;
+              const isSelected = selectedMenuIdx === 10;
+              return (
+                <button
+                  type="button"
+                  data-selected={isSelected ? 'true' : undefined}
+                  onMouseEnter={() => setSelectedMenuIdx(10)}
+                  onClick={() => {
+                    setSelectedMenuIdx(10);
+                    gamesItem.onClick();
+                  }}
+                  className="n11-deck-tile flex w-full items-center justify-between gap-3 rounded-[3px] border-2 px-4 py-3 text-left"
+                >
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span className="n11-tile-icon relative flex h-10 w-10 shrink-0 items-center justify-center rounded-[2px] border border-[var(--n11-border-strong)]">
+                      <GamesIcon className="h-5 w-5" strokeWidth={2.1} />
+                      <span className="n11-tile-key absolute -right-1.5 -top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-[2px] border border-[var(--n11-border-strong)] px-1 font-mono text-[9px] font-bold tabular-nums">
+                        *
+                      </span>
+                    </span>
+                    <div className="min-w-0">
+                      <div className="truncate font-mono text-sm font-bold tracking-tight">
+                        Games — 8 Classic Nokia Titles
+                      </div>
+                      <div className="n11-tile-sub truncate text-xs">
+                        Snake II, Space Impact, Wall Breaker, Bounce, Rapid Roll &amp; more
                       </div>
                     </div>
                   </div>

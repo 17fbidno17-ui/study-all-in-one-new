@@ -15,6 +15,7 @@ import {
   ClipboardCheck,
   Eye,
   FileText,
+  Gamepad2,
   Home,
   Landmark,
   Layers,
@@ -55,6 +56,7 @@ import { MathLectureViewer } from './MathLectureViewer';
 import { McqStudyViewer } from './McqStudyViewer';
 import { ModelTestSection } from './ModelTestSection';
 import { NativeQuizViewer } from './NativeQuizViewer';
+import { NokiaGameId, NokiaGamesSection } from './NokiaGamesSection';
 import { NounLectureViewer } from './NounLectureViewer';
 import { P2ASuggestionSection } from './P2ASuggestionSection';
 import { PreviousBcsSection } from './PreviousBcsSection';
@@ -76,6 +78,7 @@ export type AuraScreen =
   | 'exam'
   | 'prev-bcs'
   | 'p2a'
+  | 'games'
   | 'progress'
   | 'developer';
 
@@ -92,6 +95,8 @@ interface AuraWorkspaceProps {
   onSelectModelTestNumber: (testNumber: number | null) => void;
   selectedPreviousBcsExamId: PreviousBcsExam['id'] | null;
   onSelectPreviousBcsExamId: (examId: PreviousBcsExam['id'] | null) => void;
+  selectedGame: NokiaGameId | null;
+  onSelectGame: (game: NokiaGameId | null) => void;
   statsByQuiz: Record<QuizId, QuizProgressStats>;
   onSyncStats: () => void;
   onJumpToQuiz: (id: QuizId) => void;
@@ -144,6 +149,8 @@ export const AuraWorkspace: React.FC<AuraWorkspaceProps> = ({
   onSelectModelTestNumber,
   selectedPreviousBcsExamId,
   onSelectPreviousBcsExamId,
+  selectedGame,
+  onSelectGame,
   statsByQuiz,
   onSyncStats,
   onJumpToQuiz,
@@ -922,7 +929,8 @@ export const AuraWorkspace: React.FC<AuraWorkspaceProps> = ({
   const isInsideDeep =
     (activeScreen === 'p2a' && p2aSubjectId !== null) ||
     (activeScreen === 'exam' && selectedModelTestNumber !== null) ||
-    (activeScreen === 'prev-bcs' && selectedPreviousBcsExamId !== null);
+    (activeScreen === 'prev-bcs' && selectedPreviousBcsExamId !== null) ||
+    (activeScreen === 'games' && selectedGame !== null);
 
   const sidebarGeneral: {
     id: AuraScreen;
@@ -944,6 +952,7 @@ export const AuraWorkspace: React.FC<AuraWorkspaceProps> = ({
     { id: 'exam', label: 'Model Test 100', icon: ClipboardCheck },
     { id: 'prev-bcs', label: 'Previous BCS', icon: Landmark },
     { id: 'p2a', label: 'P2A Suggestion', icon: ListOrdered },
+    { id: 'games', label: 'Games', icon: Gamepad2 },
     { id: 'progress', label: 'Progress', icon: BarChart3 },
     { id: 'developer', label: 'Settings', icon: Settings },
   ];
@@ -956,6 +965,7 @@ export const AuraWorkspace: React.FC<AuraWorkspaceProps> = ({
     { id: 'mental', label: 'Mental' },
     { id: 'exam', label: 'Model 100' },
     { id: 'prev-bcs', label: 'BCS Papers' },
+    { id: 'games', label: 'Games' },
   ];
 
   const mobileDockItems: {
@@ -971,6 +981,7 @@ export const AuraWorkspace: React.FC<AuraWorkspaceProps> = ({
     { id: 'exam', label: 'Exam', icon: ClipboardCheck },
     { id: 'prev-bcs', label: 'BCS', icon: Landmark },
     { id: 'p2a', label: 'P2A', icon: ListOrdered },
+    { id: 'games', label: 'Games', icon: Gamepad2 },
     { id: 'progress', label: 'Stats', icon: BarChart3 },
     { id: 'developer', label: 'Settings', icon: Settings },
   ];
@@ -983,6 +994,8 @@ export const AuraWorkspace: React.FC<AuraWorkspaceProps> = ({
       onSelectPreviousBcsExamId(null);
     } else if (next === 'p2a' && activeScreen === 'p2a') {
       onSelectP2ASubject(null);
+    } else if (next === 'games' && activeScreen === 'games') {
+      onSelectGame(null);
     } else if (
       next === activeScreen &&
       (next === 'english' || next === 'bangla' || next === 'math' || next === 'mental')
@@ -1237,6 +1250,15 @@ export const AuraWorkspace: React.FC<AuraWorkspaceProps> = ({
                 isDarkActive={isDarkActive}
                 onToggleTheme={() => onChangeTheme(isDarkActive ? 'light' : 'dark')}
               />
+            ) : activeScreen === 'games' ? (
+              <div className="aura-enter">
+                <NokiaGamesSection
+                  selectedGame={selectedGame}
+                  onSelectGame={onSelectGame}
+                  isDarkActive={isDarkActive}
+                  onToggleTheme={() => onChangeTheme(isDarkActive ? 'light' : 'dark')}
+                />
+              </div>
             ) : activeScreen === 'progress' ? (
               <div className="aura-enter">
                 <ProgressView statsByQuiz={statsByQuiz} onJumpToQuiz={onJumpToQuiz} />
@@ -1469,6 +1491,34 @@ export const AuraWorkspace: React.FC<AuraWorkspaceProps> = ({
                   <span className="aura-glass-strong inline-flex h-10 shrink-0 items-center gap-2 self-start rounded-full px-4 text-xs font-bold text-[#1e1d26] transition-transform group-hover:translate-x-0.5 dark:text-white sm:self-auto">
                     <span>Open Tests</span>
                     <ArrowUpRight className="h-4 w-4 text-[#f1724d]" />
+                  </span>
+                </button>
+
+                {/* Full-Width Nokia Arcade Games Card */}
+                <button
+                  type="button"
+                  onClick={() => handleScreenTap('games')}
+                  className="aura-glass aura-liquid-shimmer aura-liquid-delay-3 group flex flex-col justify-between gap-4 rounded-[28px] p-5 text-left sm:flex-row sm:items-center sm:p-6 md:col-span-12"
+                >
+                  <div className="flex items-center gap-4 min-w-0">
+                    <span className="aura-wash-mental flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border-2 border-white/85 text-emerald-700 dark:text-emerald-300">
+                      <Gamepad2 className="h-6 w-6" />
+                    </span>
+                    <div className="min-w-0">
+                      <div className="text-xs font-semibold text-emerald-700 dark:text-emerald-300 tabular-nums">
+                        NOKIA ARCADE · 8 CLASSIC GAMES
+                      </div>
+                      <div className="mt-0.5 text-xl font-bold tracking-tight text-[#1e1d26] dark:text-white">
+                        Classic Nokia Game Suite
+                      </div>
+                      <p className="mt-0.5 text-xs text-[#5d5b6c] dark:text-[#b7b3c9]">
+                        Snake II, Space Impact, Wall Breaker, Bounce, Rapid Roll, Bantumi, Pairs II &amp; Block Stack in Retro &amp; Digital modes
+                      </p>
+                    </div>
+                  </div>
+                  <span className="aura-glass-strong inline-flex h-10 shrink-0 items-center gap-2 self-start rounded-full px-4 text-xs font-bold text-[#1e1d26] transition-transform group-hover:translate-x-0.5 dark:text-white sm:self-auto">
+                    <span>Open Arcade</span>
+                    <ArrowUpRight className="h-4 w-4 text-emerald-600 dark:text-emerald-300" />
                   </span>
                 </button>
               </div>

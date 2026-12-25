@@ -48,6 +48,7 @@ import { MathLectureViewer } from './MathLectureViewer';
 import { McqStudyViewer } from './McqStudyViewer';
 import { ModelTestSection } from './ModelTestSection';
 import { NativeQuizViewer } from './NativeQuizViewer';
+import { NokiaGameId, NokiaGamesSection } from './NokiaGamesSection';
 import { NounLectureViewer } from './NounLectureViewer';
 import { P2ASuggestionSection } from './P2ASuggestionSection';
 import { PreviousBcsSection } from './PreviousBcsSection';
@@ -60,8 +61,8 @@ import { StudioActionTarget, StudioCommandPalette } from './StudioCommandPalette
 import { StudioActiveViewer, StudioSubject } from './StudioWorkspace';
 import { TopicCoreRulesViewer } from './TopicCoreRulesViewer';
 
-export type PS5Screen = 'hub' | 'exam' | 'prev-bcs' | 'p2a' | 'progress' | 'developer';
-export type PS5SubjectId = StudioSubject | 'exam' | 'prev-bcs' | 'p2a';
+export type PS5Screen = 'hub' | 'exam' | 'prev-bcs' | 'p2a' | 'games' | 'progress' | 'developer';
+export type PS5SubjectId = StudioSubject | 'exam' | 'prev-bcs' | 'p2a' | 'games';
 
 interface PS5SubjectCircleItem {
   id: PS5SubjectId;
@@ -104,6 +105,8 @@ interface PS5WorkspaceProps {
   onSelectModelTestNumber: (testNumber: number | null) => void;
   selectedPreviousBcsExamId: PreviousBcsExam['id'] | null;
   onSelectPreviousBcsExamId: (examId: PreviousBcsExam['id'] | null) => void;
+  selectedGame: NokiaGameId | null;
+  onSelectGame: (game: NokiaGameId | null) => void;
   statsByQuiz: Record<QuizId, QuizProgressStats>;
   onSyncStats: () => void;
   onJumpToQuiz: (id: QuizId) => void;
@@ -130,6 +133,8 @@ export const PS5Workspace: React.FC<PS5WorkspaceProps> = ({
   onSelectModelTestNumber,
   selectedPreviousBcsExamId,
   onSelectPreviousBcsExamId,
+  selectedGame,
+  onSelectGame,
   statsByQuiz,
   onSyncStats,
   onJumpToQuiz,
@@ -290,6 +295,20 @@ export const PS5Workspace: React.FC<PS5WorkspaceProps> = ({
         accentTo: '#f59e0b',
         spotlightColor: 'rgba(245, 158, 11, 0.25)',
         icon: ListOrdered,
+        modules: [],
+      },
+      {
+        id: 'games',
+        badge: 'NOKIA ARCADE · 8 CLASSIC GAMES',
+        shortLabel: 'Games',
+        title: 'Nokia Arcade Collection',
+        subtitle:
+          'Play Snake II, Space Impact, Wall Breaker, Bounce, Rapid Roll, Bantumi, Pairs II, and Block Stack in Retro or Digital mode.',
+        metaLabel: '8 Classic Games',
+        accentFrom: '#15803d',
+        accentTo: '#10b981',
+        spotlightColor: 'rgba(16, 185, 129, 0.28)',
+        icon: Gamepad2,
         modules: [],
       },
     ],
@@ -528,6 +547,11 @@ export const PS5Workspace: React.FC<PS5WorkspaceProps> = ({
     if (subId === 'p2a') {
       onSelectP2ASubject(null);
       onChangeScreen('p2a');
+      return;
+    }
+    if (subId === 'games') {
+      onSelectGame(null);
+      onChangeScreen('games');
       return;
     }
     onSelectSubject(subId);
@@ -774,7 +798,8 @@ export const PS5Workspace: React.FC<PS5WorkspaceProps> = ({
   const isInsideDeep =
     (activeScreen === 'p2a' && p2aSubjectId !== null) ||
     (activeScreen === 'exam' && selectedModelTestNumber !== null) ||
-    (activeScreen === 'prev-bcs' && selectedPreviousBcsExamId !== null);
+    (activeScreen === 'prev-bcs' && selectedPreviousBcsExamId !== null) ||
+    (activeScreen === 'games' && selectedGame !== null);
   const activeSpotlight =
     activeScreen !== 'hub'
       ? 'rgba(0, 128, 255, 0.22)'
@@ -965,6 +990,13 @@ export const PS5Workspace: React.FC<PS5WorkspaceProps> = ({
             isDarkActive={isDarkActive}
             onToggleTheme={() => onChangeTheme(isDarkActive ? 'light' : 'dark')}
           />
+        ) : activeScreen === 'games' ? (
+          <NokiaGamesSection
+            selectedGame={selectedGame}
+            onSelectGame={onSelectGame}
+            isDarkActive={isDarkActive}
+            onToggleTheme={() => onChangeTheme(isDarkActive ? 'light' : 'dark')}
+          />
         ) : activeScreen === 'progress' ? (
           <ProgressView statsByQuiz={statsByQuiz} onJumpToQuiz={onJumpToQuiz} />
         ) : activeScreen === 'developer' ? (
@@ -1079,8 +1111,10 @@ export const PS5Workspace: React.FC<PS5WorkspaceProps> = ({
                           ? `${pct}%`
                           : sub.id === 'exam'
                             ? `${modelTestSummary.totalTests} tests`
-                            : sub.id === 'prev-bcs'
-                              ? `${PREVIOUS_BCS_EXAMS.length} papers`
+                          : sub.id === 'prev-bcs'
+                            ? `${PREVIOUS_BCS_EXAMS.length} papers`
+                            : sub.id === 'games'
+                              ? '2 games'
                               : `${P2A_SUBJECTS.length} sub`}
                       </div>
                     </div>
@@ -1169,6 +1203,23 @@ export const PS5Workspace: React.FC<PS5WorkspaceProps> = ({
                       </div>
                       <div className="mt-1 text-xs text-slate-600 dark:text-slate-300 tabular-nums">
                         {P2A_TOTAL_CONCEPTS} core concepts · {P2A_TOTAL_QUESTIONS} MCQs
+                      </div>
+                    </div>
+                  </div>
+                ) : focusedSubject.id === 'games' ? (
+                  <div className="ps5-glass flex items-center gap-4 rounded-3xl p-5">
+                    <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+                      <Gamepad2 className="h-7 w-7" />
+                    </div>
+                    <div>
+                      <div className="text-[11px] font-bold tracking-wider text-slate-500 dark:text-slate-400">
+                        RETRO &amp; DIGITAL ARCADE
+                      </div>
+                      <div className="mt-0.5 text-xl font-bold tabular-nums text-slate-950 dark:text-white">
+                        8 Classic Nokia Games
+                      </div>
+                      <div className="mt-1 text-xs text-slate-600 dark:text-slate-300">
+                        Snake II, Space Impact, Bounce, Wall Breaker &amp; more
                       </div>
                     </div>
                   </div>

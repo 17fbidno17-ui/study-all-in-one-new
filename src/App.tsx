@@ -9,6 +9,7 @@ import {
   ChevronLeft,
   ChevronRight,
   ClipboardCheck,
+  Gamepad2,
   Landmark,
   Languages,
   ListOrdered,
@@ -45,6 +46,7 @@ import { LumiaScreen, LumiaWorkspace } from './components/LumiaWorkspace';
 import { ModelTestSection } from './components/ModelTestSection';
 import { Nokia1100Screen, Nokia1100Workspace } from './components/Nokia1100Workspace';
 import { Nokia2700Workspace, NokiaScreen } from './components/Nokia2700Workspace';
+import { NokiaGameId, NokiaGamesSection } from './components/NokiaGamesSection';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { P2ASuggestionSection } from './components/P2ASuggestionSection';
 import { PreviousBcsSection } from './components/PreviousBcsSection';
@@ -98,6 +100,7 @@ type AppTab =
   | 'exam'
   | 'prev-bcs'
   | 'p2a'
+  | 'games'
   | 'progress'
   | 'developer';
 
@@ -147,6 +150,7 @@ export default function App() {
   const [selectedPreviousBcsExamId, setSelectedPreviousBcsExamId] = useState<
     PreviousBcsExam['id'] | null
   >(null);
+  const [selectedGame, setSelectedGame] = useState<NokiaGameId | null>(null);
 
   const [statsByQuiz, setStatsByQuiz] = useState<Record<QuizId, QuizProgressStats>>(() =>
     computeAllStats()
@@ -292,6 +296,8 @@ export default function App() {
           setSelectedPreviousBcsExamId(null);
         } else if (nextTab === 'p2a') {
           setP2aSubjectId(null);
+        } else if (nextTab === 'games') {
+          setSelectedGame(null);
         }
         return;
       }
@@ -470,6 +476,19 @@ export default function App() {
     [selectedPreviousBcsExamId]
   );
 
+  const openGame = useCallback(
+    (nextGame: NokiaGameId | null) => {
+      if (nextGame !== null) {
+        tryAutoFullscreen();
+        if (selectedGame === null) {
+          pushBrowserNavStep(`game:${nextGame}`);
+        }
+      }
+      setSelectedGame(nextGame);
+    },
+    [selectedGame]
+  );
+
   useEffect(() => {
     const onFirstTap = () => {
       tryAutoFullscreen();
@@ -500,6 +519,10 @@ export default function App() {
       }
       if (auraScreen === 'p2a' && p2aSubjectId !== null) {
         setP2aSubjectId(null);
+        return true;
+      }
+      if (auraScreen === 'games' && selectedGame !== null) {
+        setSelectedGame(null);
         return true;
       }
       if (
@@ -561,6 +584,10 @@ export default function App() {
         setP2aSubjectId(null);
         return true;
       }
+      if (lumiaScreen === 'games' && selectedGame !== null) {
+        setSelectedGame(null);
+        return true;
+      }
       if (
         lumiaScreen === 'english' ||
         lumiaScreen === 'bangla' ||
@@ -618,6 +645,10 @@ export default function App() {
       }
       if (nokia1100Screen === 'p2a' && p2aSubjectId !== null) {
         setP2aSubjectId(null);
+        return true;
+      }
+      if (nokia1100Screen === 'games' && selectedGame !== null) {
+        setSelectedGame(null);
         return true;
       }
       if (
@@ -679,6 +710,10 @@ export default function App() {
         setP2aSubjectId(null);
         return true;
       }
+      if (nokiaScreen === 'games' && selectedGame !== null) {
+        setSelectedGame(null);
+        return true;
+      }
       if (
         nokiaScreen === 'english' ||
         nokiaScreen === 'bangla' ||
@@ -738,6 +773,10 @@ export default function App() {
         setP2aSubjectId(null);
         return true;
       }
+      if (ps5Screen === 'games' && selectedGame !== null) {
+        setSelectedGame(null);
+        return true;
+      }
       if (ps5Screen !== 'hub') {
         setPs5Screen(ps5HistoryRef.current.pop() ?? 'hub');
         return true;
@@ -764,6 +803,10 @@ export default function App() {
       }
       if (activeTab === 'p2a' && p2aSubjectId !== null) {
         setP2aSubjectId(null);
+        return true;
+      }
+      if (activeTab === 'games' && selectedGame !== null) {
+        setSelectedGame(null);
         return true;
       }
       if (
@@ -892,6 +935,14 @@ export default function App() {
       setActiveTab(tabHistoryRef.current.pop() ?? 'english');
       return true;
     }
+    if (activeTab === 'games') {
+      if (selectedGame !== null) {
+        setSelectedGame(null);
+        return true;
+      }
+      setActiveTab(tabHistoryRef.current.pop() ?? 'english');
+      return true;
+    }
     setActiveTab(tabHistoryRef.current.pop() ?? 'english');
     return true;
   }, [
@@ -909,10 +960,12 @@ export default function App() {
     mathTopic,
     mentalChapter,
     mentalSubView,
+    nokia1100Screen,
     nokiaScreen,
     p2aSubjectId,
     ps5Screen,
     ps5Subject,
+    selectedGame,
     selectedModelTestNumber,
     selectedPreviousBcsExamId,
     studioActiveViewer,
@@ -1174,39 +1227,46 @@ export default function App() {
       ? studioActiveViewer !== null ||
         (activeTab === 'p2a' && p2aSubjectId !== null) ||
         (activeTab === 'exam' && selectedModelTestNumber !== null) ||
-        (activeTab === 'prev-bcs' && selectedPreviousBcsExamId !== null)
+        (activeTab === 'prev-bcs' && selectedPreviousBcsExamId !== null) ||
+        (activeTab === 'games' && selectedGame !== null)
       : uiMode === 'aura'
         ? studioActiveViewer !== null ||
           (auraScreen === 'p2a' && p2aSubjectId !== null) ||
           (auraScreen === 'exam' && selectedModelTestNumber !== null) ||
-          (auraScreen === 'prev-bcs' && selectedPreviousBcsExamId !== null)
+          (auraScreen === 'prev-bcs' && selectedPreviousBcsExamId !== null) ||
+          (auraScreen === 'games' && selectedGame !== null)
         : uiMode === 'lumia'
           ? studioActiveViewer !== null ||
             (lumiaScreen === 'p2a' && p2aSubjectId !== null) ||
             (lumiaScreen === 'exam' && selectedModelTestNumber !== null) ||
-            (lumiaScreen === 'prev-bcs' && selectedPreviousBcsExamId !== null)
+            (lumiaScreen === 'prev-bcs' && selectedPreviousBcsExamId !== null) ||
+            (lumiaScreen === 'games' && selectedGame !== null)
           : uiMode === 'nokia2700'
             ? studioActiveViewer !== null ||
               (nokiaScreen === 'p2a' && p2aSubjectId !== null) ||
               (nokiaScreen === 'exam' && selectedModelTestNumber !== null) ||
-              (nokiaScreen === 'prev-bcs' && selectedPreviousBcsExamId !== null)
+              (nokiaScreen === 'prev-bcs' && selectedPreviousBcsExamId !== null) ||
+              (nokiaScreen === 'games' && selectedGame !== null)
             : uiMode === 'nokia1100'
               ? studioActiveViewer !== null ||
                 (nokia1100Screen === 'p2a' && p2aSubjectId !== null) ||
                 (nokia1100Screen === 'exam' && selectedModelTestNumber !== null) ||
-                (nokia1100Screen === 'prev-bcs' && selectedPreviousBcsExamId !== null)
+                (nokia1100Screen === 'prev-bcs' && selectedPreviousBcsExamId !== null) ||
+                (nokia1100Screen === 'games' && selectedGame !== null)
               : uiMode === 'ps5'
             ? studioActiveViewer !== null ||
               (ps5Screen === 'p2a' && p2aSubjectId !== null) ||
               (ps5Screen === 'exam' && selectedModelTestNumber !== null) ||
-              (ps5Screen === 'prev-bcs' && selectedPreviousBcsExamId !== null)
+              (ps5Screen === 'prev-bcs' && selectedPreviousBcsExamId !== null) ||
+              (ps5Screen === 'games' && selectedGame !== null)
             : (activeTab === 'english' && englishSubView !== 'overview') ||
               (activeTab === 'bangla' && banglaSubView !== 'overview') ||
               (activeTab === 'math' && mathSubView !== 'overview') ||
               (activeTab === 'mental' && mentalSubView !== 'overview') ||
               (activeTab === 'exam' && selectedModelTestNumber !== null) ||
               (activeTab === 'prev-bcs' && selectedPreviousBcsExamId !== null) ||
-              (activeTab === 'p2a' && p2aSubjectId !== null);
+              (activeTab === 'p2a' && p2aSubjectId !== null) ||
+              (activeTab === 'games' && selectedGame !== null);
   const isInsideFolder =
     uiMode === 'classic' &&
     ((activeTab === 'english' && (englishTopic !== null || englishPart !== null)) ||
@@ -1283,21 +1343,10 @@ export default function App() {
     { id: 'exam', label: 'Model Test', mobileLabel: 'Exam', icon: ClipboardCheck },
     { id: 'prev-bcs', label: 'Previous BCS', mobileLabel: 'BCS', icon: Landmark },
     { id: 'p2a', label: 'P2A', mobileLabel: 'P2A', icon: ListOrdered },
+    { id: 'games', label: 'Games', mobileLabel: 'Games', icon: Gamepad2 },
     { id: 'progress', label: 'Progress', mobileLabel: 'Stats', icon: BarChart3 },
     { id: 'developer', label: 'Settings', mobileLabel: 'Settings', icon: Settings },
   ] as const;
-
-  const subjectForQuiz = (id: QuizId): StudioSubject =>
-    id === 'sandhi'
-      ? 'bangla'
-      : id === 'math-exponent' ||
-          id === 'bank-math-exponent' ||
-          id === 'math-logarithm' ||
-          id === 'math-simple-equation'
-        ? 'math'
-        : id === 'mental-coding' || id === 'mental-blood'
-          ? 'mental'
-          : 'english';
 
   const openStudioViewer = useCallback(
     (next: StudioActiveViewer) => {
@@ -1403,6 +1452,8 @@ export default function App() {
           setSelectedPreviousBcsExamId(null);
         } else if (next === 'exam') {
           setSelectedModelTestNumber(null);
+        } else if (next === 'games') {
+          setSelectedGame(null);
         }
         return;
       }
@@ -1476,6 +1527,7 @@ export default function App() {
     setP2aSubjectId(null);
     setSelectedModelTestNumber(null);
     setSelectedPreviousBcsExamId(null);
+    setSelectedGame(null);
     setAuraScreen('home');
     setLumiaScreen('home');
     setNokiaScreen('menu');
@@ -1490,14 +1542,14 @@ export default function App() {
       syncStats();
       tryAutoFullscreen();
       const navigateToSection = (
-        section: 'english' | 'bangla' | 'math' | 'mental' | 'exam' | 'prev-bcs' | 'p2a'
+        section: 'english' | 'bangla' | 'math' | 'mental' | 'exam' | 'prev-bcs' | 'p2a' | 'games'
       ) => {
         if (uiMode === 'aura') openAuraScreen(section);
         else if (uiMode === 'lumia') openLumiaScreen(section);
         else if (uiMode === 'nokia2700') openNokiaScreen(section);
         else if (uiMode === 'nokia1100') openNokia1100Screen(section);
         else if (uiMode === 'ps5') {
-          if (section === 'exam' || section === 'prev-bcs' || section === 'p2a') {
+          if (section === 'exam' || section === 'prev-bcs' || section === 'p2a' || section === 'games') {
             openPs5Screen(section);
           } else {
             openPs5Screen('hub');
@@ -1512,6 +1564,12 @@ export default function App() {
         setStudioActiveViewer(null);
         setSelectedPreviousBcsExamId(null);
         navigateToSection('prev-bcs');
+        return;
+      }
+      if (target.kind === 'games') {
+        setStudioActiveViewer(null);
+        navigateToSection('games');
+        openGame(target.gameId ?? null);
         return;
       }
       if (target.kind === 'model-exam') {
@@ -1552,6 +1610,7 @@ export default function App() {
     },
     [
       openAuraScreen,
+      openGame,
       openLumiaScreen,
       openNokia1100Screen,
       openNokiaScreen,
@@ -1711,6 +1770,8 @@ export default function App() {
           onSelectModelTestNumber={openModelTestNumber}
           selectedPreviousBcsExamId={selectedPreviousBcsExamId}
           onSelectPreviousBcsExamId={openPreviousBcsExamId}
+          selectedGame={selectedGame}
+          onSelectGame={openGame}
           statsByQuiz={statsByQuiz}
           onSyncStats={syncStats}
           onJumpToQuiz={handleProgressJumpToQuiz}
@@ -1745,6 +1806,8 @@ export default function App() {
           onSelectModelTestNumber={openModelTestNumber}
           selectedPreviousBcsExamId={selectedPreviousBcsExamId}
           onSelectPreviousBcsExamId={openPreviousBcsExamId}
+          selectedGame={selectedGame}
+          onSelectGame={openGame}
           statsByQuiz={statsByQuiz}
           onSyncStats={syncStats}
           onJumpToQuiz={handleProgressJumpToQuiz}
@@ -1779,6 +1842,8 @@ export default function App() {
           onSelectModelTestNumber={openModelTestNumber}
           selectedPreviousBcsExamId={selectedPreviousBcsExamId}
           onSelectPreviousBcsExamId={openPreviousBcsExamId}
+          selectedGame={selectedGame}
+          onSelectGame={openGame}
           statsByQuiz={statsByQuiz}
           onSyncStats={syncStats}
           onJumpToQuiz={handleProgressJumpToQuiz}
@@ -1813,6 +1878,8 @@ export default function App() {
           onSelectModelTestNumber={openModelTestNumber}
           selectedPreviousBcsExamId={selectedPreviousBcsExamId}
           onSelectPreviousBcsExamId={openPreviousBcsExamId}
+          selectedGame={selectedGame}
+          onSelectGame={openGame}
           statsByQuiz={statsByQuiz}
           onSyncStats={syncStats}
           onJumpToQuiz={handleProgressJumpToQuiz}
@@ -1847,6 +1914,8 @@ export default function App() {
           onSelectModelTestNumber={openModelTestNumber}
           selectedPreviousBcsExamId={selectedPreviousBcsExamId}
           onSelectPreviousBcsExamId={openPreviousBcsExamId}
+          selectedGame={selectedGame}
+          onSelectGame={openGame}
           statsByQuiz={statsByQuiz}
           onSyncStats={syncStats}
           onJumpToQuiz={handleProgressJumpToQuiz}
@@ -1885,6 +1954,8 @@ export default function App() {
               setSelectedPreviousBcsExamId(null);
             } else if (tab === 'p2a' && activeTab === 'p2a') {
               setP2aSubjectId(null);
+            } else if (tab === 'games' && activeTab === 'games') {
+              setSelectedGame(null);
             } else if (
               tab === activeTab &&
               (tab === 'english' || tab === 'bangla' || tab === 'math' || tab === 'mental')
@@ -1939,6 +2010,13 @@ export default function App() {
               isDarkActive={isDarkActive}
               onToggleTheme={() => setThemeMode(isDarkActive ? 'light' : 'dark')}
             />
+          ) : activeTab === 'games' ? (
+            <NokiaGamesSection
+              selectedGame={selectedGame}
+              onSelectGame={openGame}
+              isDarkActive={isDarkActive}
+              onToggleTheme={() => setThemeMode(isDarkActive ? 'light' : 'dark')}
+            />
           ) : activeTab === 'progress' ? (
             <ProgressView statsByQuiz={statsByQuiz} onJumpToQuiz={handleProgressJumpToQuiz} />
           ) : (
@@ -1990,6 +2068,7 @@ export default function App() {
                 setSelectedModelTestNumber(null);
                 setSelectedPreviousBcsExamId(null);
                 setP2aSubjectId(null);
+                setSelectedGame(null);
               }}
               className="flex items-center gap-2.5 font-display text-lg font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap shrink-0"
             >
@@ -2120,6 +2199,13 @@ export default function App() {
           <P2ASuggestionSection
             selectedSubjectId={p2aSubjectId}
             onSelectSubject={openP2ASubject}
+            isDarkActive={isDarkActive}
+            onToggleTheme={() => setThemeMode(isDarkActive ? 'light' : 'dark')}
+          />
+        ) : activeTab === 'games' ? (
+          <NokiaGamesSection
+            selectedGame={selectedGame}
+            onSelectGame={openGame}
             isDarkActive={isDarkActive}
             onToggleTheme={() => setThemeMode(isDarkActive ? 'light' : 'dark')}
           />
