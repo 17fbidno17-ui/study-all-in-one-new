@@ -43,6 +43,7 @@ import {
 } from './components/MentalAbilitySection';
 import { LumiaScreen, LumiaWorkspace } from './components/LumiaWorkspace';
 import { ModelTestSection } from './components/ModelTestSection';
+import { Nokia1100Screen, Nokia1100Workspace } from './components/Nokia1100Workspace';
 import { Nokia2700Workspace, NokiaScreen } from './components/Nokia2700Workspace';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { P2ASuggestionSection } from './components/P2ASuggestionSection';
@@ -165,6 +166,7 @@ export default function App() {
       saved === 'aura' ||
       saved === 'lumia' ||
       saved === 'nokia2700' ||
+      saved === 'nokia1100' ||
       saved === 'classic'
     ) {
       return saved;
@@ -174,6 +176,7 @@ export default function App() {
   const [auraScreen, setAuraScreen] = useState<AuraScreen>('home');
   const [lumiaScreen, setLumiaScreen] = useState<LumiaScreen>('home');
   const [nokiaScreen, setNokiaScreen] = useState<NokiaScreen>('menu');
+  const [nokia1100Screen, setNokia1100Screen] = useState<Nokia1100Screen>('menu');
   const [ps5Screen, setPs5Screen] = useState<PS5Screen>('hub');
   const [ps5Subject, setPs5Subject] = useState<StudioSubject | null>(null);
   const [studioFolderBySubject, setStudioFolderBySubject] = useState<
@@ -201,6 +204,7 @@ export default function App() {
   const auraHistoryRef = useRef<AuraScreen[]>([]);
   const lumiaHistoryRef = useRef<LumiaScreen[]>([]);
   const nokiaHistoryRef = useRef<NokiaScreen[]>([]);
+  const nokia1100HistoryRef = useRef<Nokia1100Screen[]>([]);
   const ps5HistoryRef = useRef<PS5Screen[]>([]);
 
   const gestureRef = useRef<{
@@ -250,6 +254,7 @@ export default function App() {
           savedUi === 'aura' ||
           savedUi === 'lumia' ||
           savedUi === 'nokia2700' ||
+          savedUi === 'nokia1100' ||
           savedUi === 'classic'
         ) {
           setUiMode(savedUi);
@@ -593,6 +598,65 @@ export default function App() {
       }
       if (lumiaScreen !== 'home') {
         setLumiaScreen(lumiaHistoryRef.current.pop() ?? 'home');
+        return true;
+      }
+      return false;
+    }
+
+    if (uiMode === 'nokia1100') {
+      if (studioActiveViewer !== null) {
+        setStudioActiveViewer(null);
+        return true;
+      }
+      if (nokia1100Screen === 'exam' && selectedModelTestNumber !== null) {
+        setSelectedModelTestNumber(null);
+        return true;
+      }
+      if (nokia1100Screen === 'prev-bcs' && selectedPreviousBcsExamId !== null) {
+        setSelectedPreviousBcsExamId(null);
+        return true;
+      }
+      if (nokia1100Screen === 'p2a' && p2aSubjectId !== null) {
+        setP2aSubjectId(null);
+        return true;
+      }
+      if (
+        nokia1100Screen === 'english' ||
+        nokia1100Screen === 'bangla' ||
+        nokia1100Screen === 'math' ||
+        nokia1100Screen === 'mental'
+      ) {
+        const cur = studioFolderBySubject[nokia1100Screen];
+        if (nokia1100Screen === 'mental') {
+          if (cur.part !== null || cur.topic !== null) {
+            setStudioFolderBySubject((prev) => ({
+              ...prev,
+              mental: { part: null, topic: null },
+            }));
+            return true;
+          }
+          setNokia1100Screen(nokia1100HistoryRef.current.pop() ?? 'menu');
+          return true;
+        }
+        if (cur.topic !== null) {
+          setStudioFolderBySubject((prev) => ({
+            ...prev,
+            [nokia1100Screen]: { part: cur.part, topic: null },
+          }));
+          return true;
+        }
+        if (cur.part !== null) {
+          setStudioFolderBySubject((prev) => ({
+            ...prev,
+            [nokia1100Screen]: { part: null, topic: null },
+          }));
+          return true;
+        }
+        setNokia1100Screen(nokia1100HistoryRef.current.pop() ?? 'menu');
+        return true;
+      }
+      if (nokia1100Screen !== 'menu') {
+        setNokia1100Screen(nokia1100HistoryRef.current.pop() ?? 'menu');
         return true;
       }
       return false;
@@ -1126,7 +1190,12 @@ export default function App() {
               (nokiaScreen === 'p2a' && p2aSubjectId !== null) ||
               (nokiaScreen === 'exam' && selectedModelTestNumber !== null) ||
               (nokiaScreen === 'prev-bcs' && selectedPreviousBcsExamId !== null)
-            : uiMode === 'ps5'
+            : uiMode === 'nokia1100'
+              ? studioActiveViewer !== null ||
+                (nokia1100Screen === 'p2a' && p2aSubjectId !== null) ||
+                (nokia1100Screen === 'exam' && selectedModelTestNumber !== null) ||
+                (nokia1100Screen === 'prev-bcs' && selectedPreviousBcsExamId !== null)
+              : uiMode === 'ps5'
             ? studioActiveViewer !== null ||
               (ps5Screen === 'p2a' && p2aSubjectId !== null) ||
               (ps5Screen === 'exam' && selectedModelTestNumber !== null) ||
@@ -1303,6 +1372,26 @@ export default function App() {
     [nokiaScreen]
   );
 
+  const openNokia1100Screen = useCallback(
+    (next: Nokia1100Screen) => {
+      tryAutoFullscreen();
+      setStudioActiveViewer(null);
+      if (next !== nokia1100Screen) {
+        if (next === 'menu') {
+          nokia1100HistoryRef.current = [];
+        } else {
+          const stack = nokia1100HistoryRef.current;
+          if (stack[stack.length - 1] !== nokia1100Screen) {
+            stack.push(nokia1100Screen);
+          }
+          pushBrowserNavStep(`nokia1100Screen:${next}`);
+        }
+      }
+      setNokia1100Screen(next);
+    },
+    [nokia1100Screen]
+  );
+
   const openPs5Screen = useCallback(
     (next: PS5Screen) => {
       tryAutoFullscreen();
@@ -1381,6 +1470,7 @@ export default function App() {
     auraHistoryRef.current = [];
     lumiaHistoryRef.current = [];
     nokiaHistoryRef.current = [];
+    nokia1100HistoryRef.current = [];
     ps5HistoryRef.current = [];
     setStudioActiveViewer(null);
     setP2aSubjectId(null);
@@ -1389,6 +1479,7 @@ export default function App() {
     setAuraScreen('home');
     setLumiaScreen('home');
     setNokiaScreen('menu');
+    setNokia1100Screen('menu');
     setPs5Screen('hub');
     setPs5Subject(null);
     setUiMode(nextMode);
@@ -1404,6 +1495,7 @@ export default function App() {
         if (uiMode === 'aura') openAuraScreen(section);
         else if (uiMode === 'lumia') openLumiaScreen(section);
         else if (uiMode === 'nokia2700') openNokiaScreen(section);
+        else if (uiMode === 'nokia1100') openNokia1100Screen(section);
         else if (uiMode === 'ps5') {
           if (section === 'exam' || section === 'prev-bcs' || section === 'p2a') {
             openPs5Screen(section);
@@ -1461,6 +1553,7 @@ export default function App() {
     [
       openAuraScreen,
       openLumiaScreen,
+      openNokia1100Screen,
       openNokiaScreen,
       openP2ASubject,
       openPs5Screen,
@@ -1475,6 +1568,13 @@ export default function App() {
   const handleProgressJumpToQuiz = useCallback(
     (id: QuizId) => {
       syncStats();
+      if (uiMode === 'nokia1100') {
+        const { subject: sub, path } = folderPathForQuiz(id);
+        openNokia1100Screen(sub);
+        setStudioFolderBySubject((prev) => ({ ...prev, [sub]: path }));
+        openStudioViewer({ kind: 'quiz', quizId: id });
+        return;
+      }
       if (uiMode === 'nokia2700') {
         const { subject: sub, path } = folderPathForQuiz(id);
         openNokiaScreen(sub);
@@ -1574,6 +1674,7 @@ export default function App() {
       openLumiaScreen,
       openMathSubView,
       openMentalSubView,
+      openNokia1100Screen,
       openNokiaScreen,
       openPs5Screen,
       openPs5Subject,
@@ -1593,6 +1694,40 @@ export default function App() {
       Press back again to exit
     </div>
   ) : null;
+
+  if (uiMode === 'nokia1100') {
+    return (
+      <>
+        <Nokia1100Workspace
+          activeScreen={nokia1100Screen}
+          onChangeScreen={openNokia1100Screen}
+          folderBySubject={studioFolderBySubject}
+          onChangeFolder={handleStudioFolderChange}
+          activeViewer={studioActiveViewer}
+          onOpenViewer={openStudioViewer}
+          p2aSubjectId={p2aSubjectId}
+          onSelectP2ASubject={openP2ASubject}
+          selectedModelTestNumber={selectedModelTestNumber}
+          onSelectModelTestNumber={openModelTestNumber}
+          selectedPreviousBcsExamId={selectedPreviousBcsExamId}
+          onSelectPreviousBcsExamId={openPreviousBcsExamId}
+          statsByQuiz={statsByQuiz}
+          onSyncStats={syncStats}
+          onJumpToQuiz={handleProgressJumpToQuiz}
+          onQuickJump={handleStudioQuickJump}
+          themeMode={themeMode}
+          onChangeTheme={setThemeMode}
+          uiMode={uiMode}
+          onChangeUiMode={handleUiModeSwitch}
+          isDarkActive={isDarkActive}
+          totalAnswered={totalAnswered}
+          totalQuestions={totalQuestions}
+        />
+        <OfflineIndicator />
+        {exitToastNode}
+      </>
+    );
+  }
 
   if (uiMode === 'nokia2700') {
     return (

@@ -80,17 +80,73 @@ export const QuizViewer: React.FC<QuizViewerProps> = ({
       const isAura = uiAttr === 'aura';
       const isLumia = uiAttr === 'lumia';
       const isNokia2700 = uiAttr === 'nokia2700';
+      const isNokia1100 = uiAttr === 'nokia1100';
       const existing = doc.getElementById('ui-mode-iframe-skin');
       doc.getElementById('ps5-iframe-skin')?.remove();
 
-      if (!isPs5 && !isAura && !isLumia && !isNokia2700) {
+      if (!isPs5 && !isAura && !isLumia && !isNokia2700 && !isNokia1100) {
         existing?.remove();
         return;
       }
 
       const styleEl = existing ?? doc.createElement('style');
       styleEl.id = 'ui-mode-iframe-skin';
-      styleEl.textContent = isNokia2700
+      styleEl.textContent = isNokia1100
+        ? `
+        :root, :root.light {
+          --bg: #8eb762;
+          --card: #9fc772;
+          --text: #0f200b;
+          --muted: #29451f;
+          --accent: #0f200b;
+          --picked: #0f200b;
+          --imp2: #152b0f;
+          --line: #152b0f;
+        }
+        :root.dark {
+          --bg: #081207;
+          --card: #0e1e0c;
+          --text: #b9f17a;
+          --muted: #7cb64b;
+          --accent: #b9f17a;
+          --picked: #9fe060;
+          --imp2: #9fe060;
+          --line: #4d8a32;
+        }
+        *, *::before, *::after {
+          border-radius: 2px !important;
+          box-shadow: none !important;
+          backdrop-filter: none !important;
+          -webkit-backdrop-filter: none !important;
+        }
+        body {
+          background-color: var(--bg) !important;
+          background-image: radial-gradient(rgba(15, 32, 11, 0.08) 1px, transparent 0) !important;
+          background-size: 4px 4px !important;
+          color: var(--text) !important;
+          font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+        }
+        .card {
+          background: var(--card) !important;
+          border: 2px solid var(--line) !important;
+        }
+        .stat, .exams-line, .opt, .flag, .hard-btn, .btn.secondary {
+          background: var(--bg) !important;
+          color: var(--text) !important;
+          border: 2px solid var(--line) !important;
+        }
+        .opt:hover, .opt.selected {
+          background: var(--text) !important;
+          color: var(--card) !important;
+          border-color: var(--text) !important;
+        }
+        .btn:not(.secondary) {
+          background: var(--text) !important;
+          color: var(--card) !important;
+          border: 2px solid var(--line) !important;
+        }
+      `
+        : isNokia2700
         ? `
         :root, :root.light {
           --bg: #eef3f9;

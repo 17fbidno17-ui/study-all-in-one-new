@@ -1,4 +1,4 @@
-export type SoundUiMode = 'classic' | 'studio' | 'ps5' | 'aura' | 'lumia' | 'nokia2700';
+export type SoundUiMode = 'classic' | 'studio' | 'ps5' | 'aura' | 'lumia' | 'nokia2700' | 'nokia1100';
 
 type SoundKind = 'selection' | 'scroll';
 
@@ -149,7 +149,8 @@ export function getActiveUiMode(): SoundUiMode {
       attr === 'ps5' ||
       attr === 'aura' ||
       attr === 'lumia' ||
-      attr === 'nokia2700'
+      attr === 'nokia2700' ||
+      attr === 'nokia1100'
     ) {
       return attr;
     }

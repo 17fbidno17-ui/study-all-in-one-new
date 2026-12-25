@@ -1798,6 +1798,355 @@
   background-color: var(--s40-bg) !important;
 }
 
+/* =====================================================================
+   NOKIA 1100 (2003 FSTN MONOCHROME GREEN-LIME / NIGHT PHOSPHOR LCD)
+   Crisp pixel grid, daylight green LCD & night backlit mode, inverted
+   selection strips, 2px sharp hardware borders, and tactile navi-key.
+   ===================================================================== */
 
+:root[data-ui="nokia1100"] {
+  --n11-bg: #8eb762;
+  --n11-lcd: #9fc772;
+  --n11-surface: #92ba66;
+  --n11-ink: #0f200b;
+  --n11-muted: #29451f;
+  --n11-border: #486e37;
+  --n11-border-strong: #152b0f;
+  --n11-header-ink: #9fc772;
+  --n11-header-border: rgba(159, 199, 114, 0.48);
+}
 
+:root[data-ui="nokia1100"].dark {
+  --n11-bg: #081207;
+  --n11-lcd: #0e1e0c;
+  --n11-surface: #142811;
+  --n11-ink: #b9f17a;
+  --n11-muted: #7cb64b;
+  --n11-border: #2a4d22;
+  --n11-border-strong: #74b847;
+  --n11-header-ink: #b9f17a;
+  --n11-header-border: rgba(185, 241, 122, 0.45);
+}
 
+[data-ui="nokia1100"],
+[data-ui="nokia1100"] body,
+[data-ui="nokia1100"] .n11-lcd-shell {
+  background-color: var(--n11-bg) !important;
+  background-image: radial-gradient(rgba(15, 32, 11, 0.08) 1px, transparent 0) !important;
+  background-size: 4px 4px !important;
+  color: var(--n11-ink);
+}
+
+:root[data-ui="nokia1100"].dark,
+:root[data-ui="nokia1100"].dark body,
+:root[data-ui="nokia1100"].dark .n11-lcd-shell {
+  background-color: var(--n11-bg) !important;
+  background-image: radial-gradient(rgba(185, 241, 122, 0.06) 1px, transparent 0) !important;
+  background-size: 4px 4px !important;
+  color: var(--n11-ink);
+}
+
+@keyframes n11ScreenEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes n11RowEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(-4px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.n11-screen-enter {
+  animation: n11ScreenEnter 140ms steps(4, end) both;
+}
+
+.n11-row-enter {
+  animation: n11RowEnter 120ms steps(3, end) both;
+}
+
+/* Signature Inverted Monochrome Title Strip */
+.n11-header-bar {
+  background-color: var(--n11-ink);
+  color: var(--n11-header-ink);
+  border-bottom: 2px solid var(--n11-border-strong);
+}
+
+:root[data-ui="nokia1100"].dark .n11-header-bar {
+  background-color: var(--n11-surface);
+  color: var(--n11-header-ink);
+  border-bottom: 2px solid var(--n11-border-strong);
+}
+
+.n11-card {
+  background-color: var(--n11-lcd);
+  border-color: var(--n11-border-strong);
+  box-shadow: 2px 2px 0 rgba(15, 32, 11, 0.16);
+}
+
+:root[data-ui="nokia1100"].dark .n11-card {
+  box-shadow: 0 0 0 1px rgba(116, 184, 71, 0.18), 0 4px 14px rgba(0, 0, 0, 0.5);
+}
+
+/* Monochrome Keypad Deck Tiles */
+.n11-deck-tile {
+  background-color: var(--n11-lcd);
+  border-color: var(--n11-border-strong);
+  color: var(--n11-ink);
+  transition: background-color 110ms ease, color 110ms ease, transform 100ms ease;
+}
+
+.n11-deck-tile .n11-tile-icon {
+  background-color: var(--n11-surface);
+  color: var(--n11-ink);
+}
+
+.n11-deck-tile .n11-tile-key {
+  background-color: var(--n11-ink);
+  color: var(--n11-lcd);
+}
+
+:root[data-ui="nokia1100"].dark .n11-deck-tile .n11-tile-key {
+  background-color: var(--n11-ink);
+  color: var(--n11-bg);
+}
+
+.n11-deck-tile .n11-tile-sub {
+  color: var(--n11-muted);
+}
+
+.n11-deck-tile:hover,
+.n11-deck-tile:focus-visible,
+.n11-deck-tile[data-selected="true"] {
+  background-color: var(--n11-ink) !important;
+  border-color: var(--n11-ink) !important;
+  color: var(--n11-lcd) !important;
+  outline: none;
+}
+
+:root[data-ui="nokia1100"].dark .n11-deck-tile:hover,
+:root[data-ui="nokia1100"].dark .n11-deck-tile:focus-visible,
+:root[data-ui="nokia1100"].dark .n11-deck-tile[data-selected="true"] {
+  background-color: var(--n11-surface) !important;
+  border-color: var(--n11-ink) !important;
+  color: var(--n11-ink) !important;
+  box-shadow: inset 0 0 0 1px var(--n11-ink);
+}
+
+.n11-deck-tile:hover .n11-tile-sub,
+.n11-deck-tile:focus-visible .n11-tile-sub,
+.n11-deck-tile[data-selected="true"] .n11-tile-sub {
+  color: var(--n11-lcd) !important;
+  opacity: 0.88;
+}
+
+:root[data-ui="nokia1100"].dark .n11-deck-tile:hover .n11-tile-sub,
+:root[data-ui="nokia1100"].dark .n11-deck-tile:focus-visible .n11-tile-sub,
+:root[data-ui="nokia1100"].dark .n11-deck-tile[data-selected="true"] .n11-tile-sub {
+  color: var(--n11-ink) !important;
+}
+
+.n11-deck-tile:hover .n11-tile-icon,
+.n11-deck-tile:focus-visible .n11-tile-icon,
+.n11-deck-tile[data-selected="true"] .n11-tile-icon {
+  background-color: var(--n11-lcd) !important;
+  border-color: var(--n11-lcd) !important;
+  color: var(--n11-ink) !important;
+}
+
+:root[data-ui="nokia1100"].dark .n11-deck-tile:hover .n11-tile-icon,
+:root[data-ui="nokia1100"].dark .n11-deck-tile:focus-visible .n11-tile-icon,
+:root[data-ui="nokia1100"].dark .n11-deck-tile[data-selected="true"] .n11-tile-icon {
+  background-color: var(--n11-ink) !important;
+  border-color: var(--n11-ink) !important;
+  color: var(--n11-bg) !important;
+}
+
+.n11-deck-tile:active {
+  transform: scale(0.98);
+}
+
+/* Monochrome Subject / Topic Rows */
+.n11-list-row {
+  background-color: var(--n11-lcd);
+  color: var(--n11-ink);
+  transition: background-color 110ms ease, color 110ms ease;
+}
+
+.n11-list-row .n11-row-icon-well {
+  background-color: var(--n11-surface);
+  color: var(--n11-ink);
+}
+
+.n11-list-row:hover,
+.n11-list-row:focus-visible {
+  background-color: var(--n11-ink) !important;
+  color: var(--n11-lcd) !important;
+  outline: none;
+}
+
+.n11-list-row:hover .n11-row-muted,
+.n11-list-row:focus-visible .n11-row-muted {
+  color: var(--n11-lcd) !important;
+  opacity: 0.88;
+}
+
+.n11-list-row:hover .n11-row-icon-well,
+.n11-list-row:focus-visible .n11-row-icon-well {
+  background-color: var(--n11-lcd) !important;
+  border-color: var(--n11-lcd) !important;
+  color: var(--n11-ink) !important;
+}
+
+:root[data-ui="nokia1100"].dark .n11-list-row:hover,
+:root[data-ui="nokia1100"].dark .n11-list-row:focus-visible {
+  background-color: var(--n11-surface) !important;
+  color: var(--n11-ink) !important;
+  box-shadow: inset 3px 0 0 var(--n11-ink);
+}
+
+:root[data-ui="nokia1100"].dark .n11-list-row:hover .n11-row-muted,
+:root[data-ui="nokia1100"].dark .n11-list-row:focus-visible .n11-row-muted {
+  color: var(--n11-muted) !important;
+}
+
+:root[data-ui="nokia1100"].dark .n11-list-row:hover .n11-row-icon-well,
+:root[data-ui="nokia1100"].dark .n11-list-row:focus-visible .n11-row-icon-well {
+  background-color: var(--n11-ink) !important;
+  color: var(--n11-bg) !important;
+}
+
+/* Softkey & Rectangular Navi-Key Bar */
+.n11-softkey-bar {
+  background-color: var(--n11-lcd);
+  border-top: 2px solid var(--n11-border-strong);
+  box-shadow: 0 -2px 0 rgba(15, 32, 11, 0.14);
+}
+
+.n11-navikey {
+  background-color: var(--n11-ink);
+  color: var(--n11-lcd);
+  border: 2px solid var(--n11-border-strong);
+  transition: transform 100ms ease, opacity 100ms ease;
+}
+
+:root[data-ui="nokia1100"].dark .n11-navikey {
+  background-color: var(--n11-ink);
+  color: var(--n11-bg);
+}
+
+.n11-navikey:active {
+  transform: scale(0.95);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .n11-screen-enter,
+  .n11-row-enter {
+    animation: none !important;
+  }
+}
+
+/* Deep-Viewer & Child Component Harmonization in Nokia 1100 Monochrome Mode */
+[data-ui="nokia1100"] .fixed.inset-0,
+[data-ui="nokia1100"] .min-h-dvh {
+  background-color: var(--n11-bg) !important;
+  background-image: radial-gradient(rgba(15, 32, 11, 0.08) 1px, transparent 0) !important;
+  background-size: 4px 4px !important;
+  color: var(--n11-ink);
+}
+
+[data-ui="nokia1100"] .fixed.inset-0 > header,
+[data-ui="nokia1100"] header.sticky,
+[data-ui="nokia1100"] .sticky.top-0 {
+  background-color: var(--n11-lcd) !important;
+  border-bottom: 2px solid var(--n11-border-strong) !important;
+  color: var(--n11-ink);
+}
+
+[data-ui="nokia1100"] main .bg-white,
+[data-ui="nokia1100"] .fixed.inset-0 .bg-white,
+[data-ui="nokia1100"] main .bg-\[\#f5f6fa\],
+[data-ui="nokia1100"] .fixed.inset-0 .bg-\[\#f5f6fa\] {
+  background-color: var(--n11-lcd) !important;
+  color: var(--n11-ink);
+}
+
+[data-ui="nokia1100"].dark main .dark\:bg-\[\#1b1e24\],
+[data-ui="nokia1100"].dark .fixed.inset-0 .dark\:bg-\[\#1b1e24\],
+[data-ui="nokia1100"].dark main .dark\:bg-\[\#111318\],
+[data-ui="nokia1100"].dark .fixed.inset-0 .dark\:bg-\[\#111318\],
+[data-ui="nokia1100"].dark main .dark\:bg-\[\#262a34\],
+[data-ui="nokia1100"].dark .fixed.inset-0 .dark\:bg-\[\#262a34\] {
+  background-color: var(--n11-lcd) !important;
+  color: var(--n11-ink);
+}
+
+[data-ui="nokia1100"] main .border,
+[data-ui="nokia1100"] .fixed.inset-0 .border,
+[data-ui="nokia1100"] main .border-slate-200,
+[data-ui="nokia1100"] main .border-slate-200\/80,
+[data-ui="nokia1100"] .fixed.inset-0 .border-slate-200\/80 {
+  border-color: var(--n11-border-strong) !important;
+}
+
+[data-ui="nokia1100"] main .text-slate-900,
+[data-ui="nokia1100"] main .text-slate-800,
+[data-ui="nokia1100"] main .text-slate-700,
+[data-ui="nokia1100"] .fixed.inset-0 .text-slate-900,
+[data-ui="nokia1100"] .fixed.inset-0 .text-slate-800 {
+  color: var(--n11-ink) !important;
+}
+
+[data-ui="nokia1100"] main .text-slate-600,
+[data-ui="nokia1100"] main .text-slate-500,
+[data-ui="nokia1100"] .fixed.inset-0 .text-slate-600,
+[data-ui="nokia1100"] .fixed.inset-0 .text-slate-500 {
+  color: var(--n11-muted) !important;
+}
+
+[data-ui="nokia1100"].dark main .dark\:text-slate-100,
+[data-ui="nokia1100"].dark main .dark\:text-slate-200,
+[data-ui="nokia1100"].dark .fixed.inset-0 .dark\:text-slate-100 {
+  color: var(--n11-ink) !important;
+}
+
+[data-ui="nokia1100"].dark main .dark\:text-slate-300,
+[data-ui="nokia1100"].dark main .dark\:text-slate-400,
+[data-ui="nokia1100"].dark .fixed.inset-0 .dark\:text-slate-400 {
+  color: var(--n11-muted) !important;
+}
+
+[data-ui="nokia1100"] .bg-\[\#0099FF\],
+[data-ui="nokia1100"] main .bg-\[\#0099FF\],
+[data-ui="nokia1100"] .fixed.inset-0 .bg-\[\#0099FF\] {
+  background-color: var(--n11-ink) !important;
+  color: var(--n11-lcd) !important;
+}
+
+[data-ui="nokia1100"].dark .bg-\[\#0099FF\],
+[data-ui="nokia1100"].dark main .bg-\[\#0099FF\],
+[data-ui="nokia1100"].dark .fixed.inset-0 .bg-\[\#0099FF\] {
+  background-color: var(--n11-ink) !important;
+  color: var(--n11-bg) !important;
+}
+
+[data-ui="nokia1100"] .text-\[\#0099FF\],
+[data-ui="nokia1100"] .text-\[\#0077CC\],
+[data-ui="nokia1100"].dark .dark\:text-\[\#38BDF8\] {
+  color: var(--n11-ink) !important;
+}
+
+[data-ui="nokia1100"] .fixed.inset-0 iframe {
+  background-color: var(--n11-bg) !important;
+}
