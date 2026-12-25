@@ -27,6 +27,7 @@ import {
   writeModelTestStore,
 } from '../data/modelTests';
 import { McqTopic, StudyMcqItem } from '../data/mcqBank';
+import { useBackOverlay } from '../lib/backNavigation';
 import { BookSolutionRenderer } from './BookSolutionRenderer';
 import { MathText } from './MathText';
 import { tryAutoFullscreen } from './QuizViewer';
@@ -80,6 +81,8 @@ export const ModelTestSection: React.FC<ModelTestSectionProps> = ({
   const [examFilter, setExamFilter] = useState<'all' | 'unanswered' | 'flagged'>('all');
   const [navigatorOpen, setNavigatorOpen] = useState(false);
   const [confirmSubmitOpen, setConfirmSubmitOpen] = useState(false);
+  useBackOverlay(navigatorOpen, () => setNavigatorOpen(false));
+  useBackOverlay(confirmSubmitOpen, () => setConfirmSubmitOpen(false));
   const [reviewFilter, setReviewFilter] = useState<ReviewFilter>('all');
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   const questionCardRefs = useRef<Record<string, HTMLElement | null>>({});

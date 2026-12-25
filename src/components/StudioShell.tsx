@@ -24,6 +24,7 @@ import {
   QuizId,
   QuizProgressStats,
 } from '../data/quizzes';
+import { useBackOverlay } from '../lib/backNavigation';
 import { StudioActionTarget, StudioCommandPalette } from './StudioCommandPalette';
 
 export type StudioNavTab =
@@ -63,6 +64,7 @@ export const StudioShell: React.FC<StudioShellProps> = ({
   children,
 }) => {
   const [paletteOpen, setPaletteOpen] = useState(false);
+  useBackOverlay(paletteOpen, () => setPaletteOpen(false));
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {

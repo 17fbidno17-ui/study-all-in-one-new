@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Download, Smartphone, X } from 'lucide-react';
 import { usePWAInstall } from '../hooks/usePWAInstall';
+import { useBackOverlay } from '../lib/backNavigation';
 
 interface PWAInstallButtonProps {
   compact?: boolean;
@@ -11,6 +12,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
 }) => {
   const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
   const [showIOSGuide, setShowIOSGuide] = useState(false);
+  useBackOverlay(showIOSGuide, () => setShowIOSGuide(false));
 
   const isNativeCapacitor =
     typeof window !== 'undefined' &&

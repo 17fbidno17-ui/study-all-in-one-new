@@ -55,6 +55,7 @@ import {
   QuizModuleMeta,
   QuizProgressStats,
 } from '../data/quizzes';
+import { useBackOverlay } from '../lib/backNavigation';
 import { BanglaBook2012Viewer } from './BanglaBook2012Viewer';
 import { DeveloperView, ThemeMode, UiMode } from './DeveloperView';
 import { GerundLectureViewer } from './GerundLectureViewer';
@@ -177,6 +178,7 @@ export const LumiaWorkspace: React.FC<LumiaWorkspaceProps> = ({
   totalQuestions,
 }) => {
   const [paletteOpen, setPaletteOpen] = useState(false);
+  useBackOverlay(paletteOpen, () => setPaletteOpen(false));
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {

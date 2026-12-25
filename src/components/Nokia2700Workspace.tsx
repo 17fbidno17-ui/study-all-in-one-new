@@ -42,6 +42,7 @@ import {
   QuizModuleMeta,
   QuizProgressStats,
 } from '../data/quizzes';
+import { useBackOverlay } from '../lib/backNavigation';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import { BanglaBook2012Viewer } from './BanglaBook2012Viewer';
 import { DeveloperView, ThemeMode, UiMode } from './DeveloperView';
@@ -156,6 +157,7 @@ export const Nokia2700Workspace: React.FC<Nokia2700WorkspaceProps> = ({
 }) => {
   const isOnline = useOnlineStatus();
   const [paletteOpen, setPaletteOpen] = useState(false);
+  useBackOverlay(paletteOpen, () => setPaletteOpen(false));
   const [selectedMenuIdx, setSelectedMenuIdx] = useState<number>(0);
   const [now, setNow] = useState(() => new Date());
 

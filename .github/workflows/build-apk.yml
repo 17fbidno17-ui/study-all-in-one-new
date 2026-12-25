@@ -36,7 +36,7 @@ jobs:
 
       - name: Create Capacitor Android project and configure universal device support
         run: |
-          npm install --legacy-peer-deps @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+          npm install --legacy-peer-deps @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/app@7
           npx cap add android
           python3 - << 'EOF'
           import os, re, shutil
@@ -89,6 +89,9 @@ jobs:
 
           if "android:usesCleartextTraffic" not in manifest:
               manifest = manifest.replace("<application", "<application\n        android:usesCleartextTraffic=\"true\"", 1)
+
+          if "android:enableOnBackInvokedCallback" not in manifest:
+              manifest = manifest.replace("<application", "<application\n        android:enableOnBackInvokedCallback=\"false\"", 1)
 
           manifest = re.sub(r"android:screenOrientation=\"[^\"]+\"", "android:screenOrientation=\"unspecified\"", manifest)
           with open(manifest_path, "w", encoding="utf-8") as f:

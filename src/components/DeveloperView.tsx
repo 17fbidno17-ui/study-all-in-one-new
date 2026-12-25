@@ -47,6 +47,7 @@ import {
   subscribeClickSoundEnabled,
   subscribeScrollSoundEnabled,
 } from '../lib/uiSound';
+import { useBackOverlay } from '../lib/backNavigation';
 import { LoginPage } from './LoginPage';
 import { UpdateCard } from './UpdateCard';
 
@@ -74,6 +75,7 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
   const [cloudState, setCloudState] = useState<CloudSyncState>(() => getCloudSyncState());
 
   const [showLogin, setShowLogin] = useState(false);
+  useBackOverlay(showLogin, () => setShowLogin(false));
   const installedPlatform = getInstalledPlatform();
   const [userStats, setUserStats] = useState<PublicUserStats>({
     totalInstalledDevices: null,

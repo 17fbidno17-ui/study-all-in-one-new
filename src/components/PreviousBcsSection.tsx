@@ -25,6 +25,7 @@ import {
   summarizePreviousBcsExam,
   writePreviousBcsProgress,
 } from '../data/previousBcsQuestions';
+import { useBackOverlay } from '../lib/backNavigation';
 import { MathText } from './MathText';
 
 interface PreviousBcsSectionProps {
@@ -90,6 +91,7 @@ export const PreviousBcsSection: React.FC<PreviousBcsSectionProps> = ({
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [query, setQuery] = useState('');
   const [showPdfModal, setShowPdfModal] = useState(false);
+  useBackOverlay(showPdfModal, () => setShowPdfModal(false));
   const [summaryVersion, setSummaryVersion] = useState(0);
 
   useEffect(() => {

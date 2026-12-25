@@ -1,4 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { App as CapApp } from '@capacitor/app';
+import { Capacitor } from '@capacitor/core';
 import {
   BarChart3,
   BookOpen,
@@ -69,6 +71,12 @@ import {
   subscribeCloudRestore,
 } from './lib/cloudSync';
 import {
+  ensureBrowserRootState,
+  popTopBackOverlay,
+  pushBrowserExitGuard,
+  pushBrowserNavStep,
+} from './lib/backNavigation';
+import {
   playBackSound,
   playClickSound,
   playScrollSound,
@@ -76,7 +84,10 @@ import {
   preloadUiAudio,
   unlockUiAudio,
 } from './lib/uiSound';
-import { startInstalledDevicePresence } from './lib/userStats';
+import {
+  isInstalledAppEnvironment,
+  startInstalledDevicePresence,
+} from './lib/userStats';
 
 type AppTab =
   | 'english'
@@ -177,10 +188,20 @@ export default function App() {
     useState<StudioActiveViewer>(null);
 
   const [isDarkActive, setIsDarkActive] = useState(false);
+  const [exitHintVisible, setExitHintVisible] = useState(false);
   const [swipeState, setSwipeState] = useState<{
     edge: 'left' | 'right';
     progress: number;
   } | null>(null);
+
+  const exitHintTimerRef = useRef<number | null>(null);
+  const lastRootBackPressRef = useRef<number>(0);
+
+  const tabHistoryRef = useRef<AppTab[]>([]);
+  const auraHistoryRef = useRef<AuraScreen[]>([]);
+  const lumiaHistoryRef = useRef<LumiaScreen[]>([]);
+  const nokiaHistoryRef = useRef<NokiaScreen[]>([]);
+  const ps5HistoryRef = useRef<PS5Screen[]>([]);
 
   const gestureRef = useRef<{
     active: boolean;
@@ -195,6 +216,17 @@ export default function App() {
     startY: 0,
     progress: 0,
   });
+
+  const showExitHintToast = useCallback(() => {
+    setExitHintVisible(true);
+    if (exitHintTimerRef.current !== null) {
+      window.clearTimeout(exitHintTimerRef.current);
+    }
+    exitHintTimerRef.current = window.setTimeout(() => {
+      setExitHintVisible(false);
+      exitHintTimerRef.current = null;
+    }, 2000);
+  }, []);
 
   const syncStats = useCallback(() => {
     setStatsByQuiz(computeAllStats());
@@ -258,8 +290,14 @@ export default function App() {
         }
         return;
       }
-      if (nextTab !== 'english') {
-        window.history.pushState({ tab: nextTab }, '');
+      if (nextTab === 'english') {
+        tabHistoryRef.current = [];
+      } else {
+        const stack = tabHistoryRef.current;
+        if (stack[stack.length - 1] !== activeTab) {
+          stack.push(activeTab);
+        }
+        pushBrowserNavStep(`tab:${nextTab}`);
       }
       setActiveTab(nextTab);
     },
@@ -269,7 +307,7 @@ export default function App() {
   const handleEnglishPart = useCallback(
     (next: EnglishPart) => {
       if (next !== null && englishPart === null) {
-        window.history.pushState({ englishPart: next }, '');
+        pushBrowserNavStep(`englishPart:${next}`);
       }
       setEnglishPart(next);
     },
@@ -279,7 +317,7 @@ export default function App() {
   const handleEnglishTopic = useCallback(
     (next: EnglishTopicId) => {
       if (next !== null && englishTopic === null) {
-        window.history.pushState({ englishTopic: next }, '');
+        pushBrowserNavStep(`englishTopic:${next}`);
       }
       setEnglishTopic(next);
     },
@@ -291,7 +329,7 @@ export default function App() {
       if (next !== 'overview') {
         tryAutoFullscreen();
         if (englishSubView === 'overview') {
-          window.history.pushState({ englishSub: next }, '');
+          pushBrowserNavStep(`englishSub:${next}`);
         }
       }
       setEnglishSubView(next);
@@ -302,7 +340,7 @@ export default function App() {
   const handleBanglaPart = useCallback(
     (next: BanglaPart) => {
       if (next !== null && banglaPart === null) {
-        window.history.pushState({ banglaPart: next }, '');
+        pushBrowserNavStep(`banglaPart:${next}`);
       }
       setBanglaPart(next);
     },
@@ -312,7 +350,7 @@ export default function App() {
   const handleBanglaTopic = useCallback(
     (next: BanglaTopicId) => {
       if (next !== null && banglaTopic === null) {
-        window.history.pushState({ banglaTopic: next }, '');
+        pushBrowserNavStep(`banglaTopic:${next}`);
       }
       setBanglaTopic(next);
     },
@@ -324,7 +362,7 @@ export default function App() {
       if (next !== 'overview') {
         tryAutoFullscreen();
         if (banglaSubView === 'overview') {
-          window.history.pushState({ banglaSub: next }, '');
+          pushBrowserNavStep(`banglaSub:${next}`);
         }
       }
       setBanglaSubView(next);
@@ -335,7 +373,7 @@ export default function App() {
   const handleMathPart = useCallback(
     (next: MathPart) => {
       if (next !== null && mathPart === null) {
-        window.history.pushState({ mathPart: next }, '');
+        pushBrowserNavStep(`mathPart:${next}`);
       }
       setMathPart(next);
     },
@@ -345,7 +383,7 @@ export default function App() {
   const handleMathTopic = useCallback(
     (next: MathTopicId) => {
       if (next !== null && mathTopic === null) {
-        window.history.pushState({ mathTopic: next }, '');
+        pushBrowserNavStep(`mathTopic:${next}`);
       }
       setMathTopic(next);
     },
@@ -357,7 +395,7 @@ export default function App() {
       if (next !== 'overview') {
         tryAutoFullscreen();
         if (mathSubView === 'overview') {
-          window.history.pushState({ mathSub: next }, '');
+          pushBrowserNavStep(`mathSub:${next}`);
         }
       }
       setMathSubView(next);
@@ -368,7 +406,7 @@ export default function App() {
   const handleMentalChapter = useCallback(
     (next: MentalChapterId) => {
       if (next !== null && mentalChapter === null) {
-        window.history.pushState({ mentalChapter: next }, '');
+        pushBrowserNavStep(`mentalChapter:${next}`);
       }
       setMentalChapter(next);
     },
@@ -380,7 +418,7 @@ export default function App() {
       if (next !== 'overview') {
         tryAutoFullscreen();
         if (mentalSubView === 'overview') {
-          window.history.pushState({ mentalSub: next }, '');
+          pushBrowserNavStep(`mentalSub:${next}`);
         }
       }
       setMentalSubView(next);
@@ -393,7 +431,7 @@ export default function App() {
       if (nextId !== null) {
         tryAutoFullscreen();
         if (p2aSubjectId === null) {
-          window.history.pushState({ p2aSubject: nextId }, '');
+          pushBrowserNavStep(`p2aSubject:${nextId}`);
         }
       }
       setP2aSubjectId(nextId);
@@ -406,7 +444,7 @@ export default function App() {
       if (nextNumber !== null) {
         tryAutoFullscreen();
         if (selectedModelTestNumber === null) {
-          window.history.pushState({ modelTest: nextNumber }, '');
+          pushBrowserNavStep(`modelTest:${nextNumber}`);
         }
       }
       setSelectedModelTestNumber(nextNumber);
@@ -419,7 +457,7 @@ export default function App() {
       if (nextExamId !== null) {
         tryAutoFullscreen();
         if (selectedPreviousBcsExamId === null) {
-          window.history.pushState({ prevBcsExam: nextExamId }, '');
+          pushBrowserNavStep(`prevBcsExam:${nextExamId}`);
         }
       }
       setSelectedPreviousBcsExamId(nextExamId);
@@ -435,273 +473,379 @@ export default function App() {
     return () => window.removeEventListener('pointerup', onFirstTap, { capture: true });
   }, []);
 
-  useEffect(() => {
-    const onPopState = () => {
-      syncStats();
-      if (uiMode === 'aura') {
-        if (studioActiveViewer !== null) {
-          setStudioActiveViewer(null);
-        } else if (auraScreen === 'exam' && selectedModelTestNumber !== null) {
-          setSelectedModelTestNumber(null);
-        } else if (auraScreen === 'prev-bcs' && selectedPreviousBcsExamId !== null) {
-          setSelectedPreviousBcsExamId(null);
-        } else if (auraScreen === 'p2a' && p2aSubjectId !== null) {
-          setP2aSubjectId(null);
-        } else if (
-          auraScreen === 'english' ||
-          auraScreen === 'bangla' ||
-          auraScreen === 'math' ||
-          auraScreen === 'mental'
-        ) {
-          const cur = studioFolderBySubject[auraScreen];
-          if (auraScreen === 'mental') {
-            if (cur.part !== null || cur.topic !== null) {
-              setStudioFolderBySubject((prev) => ({
-                ...prev,
-                mental: { part: null, topic: null },
-              }));
-            } else {
-              setAuraScreen('home');
-            }
-          } else if (cur.topic !== null) {
+  const stepBackOneLevel = useCallback((): boolean => {
+    syncStats();
+
+    if (popTopBackOverlay()) {
+      return true;
+    }
+
+    if (uiMode === 'aura') {
+      if (studioActiveViewer !== null) {
+        setStudioActiveViewer(null);
+        return true;
+      }
+      if (auraScreen === 'exam' && selectedModelTestNumber !== null) {
+        setSelectedModelTestNumber(null);
+        return true;
+      }
+      if (auraScreen === 'prev-bcs' && selectedPreviousBcsExamId !== null) {
+        setSelectedPreviousBcsExamId(null);
+        return true;
+      }
+      if (auraScreen === 'p2a' && p2aSubjectId !== null) {
+        setP2aSubjectId(null);
+        return true;
+      }
+      if (
+        auraScreen === 'english' ||
+        auraScreen === 'bangla' ||
+        auraScreen === 'math' ||
+        auraScreen === 'mental'
+      ) {
+        const cur = studioFolderBySubject[auraScreen];
+        if (auraScreen === 'mental') {
+          if (cur.part !== null || cur.topic !== null) {
             setStudioFolderBySubject((prev) => ({
               ...prev,
-              [auraScreen]: { part: cur.part, topic: null },
+              mental: { part: null, topic: null },
             }));
-          } else if (cur.part !== null) {
-            setStudioFolderBySubject((prev) => ({
-              ...prev,
-              [auraScreen]: { part: null, topic: null },
-            }));
-          } else {
-            setAuraScreen('home');
+            return true;
           }
-        } else if (auraScreen !== 'home') {
-          setAuraScreen('home');
+          setAuraScreen(auraHistoryRef.current.pop() ?? 'home');
+          return true;
         }
-        return;
+        if (cur.topic !== null) {
+          setStudioFolderBySubject((prev) => ({
+            ...prev,
+            [auraScreen]: { part: cur.part, topic: null },
+          }));
+          return true;
+        }
+        if (cur.part !== null) {
+          setStudioFolderBySubject((prev) => ({
+            ...prev,
+            [auraScreen]: { part: null, topic: null },
+          }));
+          return true;
+        }
+        setAuraScreen(auraHistoryRef.current.pop() ?? 'home');
+        return true;
       }
-      if (uiMode === 'lumia') {
-        if (studioActiveViewer !== null) {
-          setStudioActiveViewer(null);
-        } else if (lumiaScreen === 'exam' && selectedModelTestNumber !== null) {
-          setSelectedModelTestNumber(null);
-        } else if (lumiaScreen === 'prev-bcs' && selectedPreviousBcsExamId !== null) {
-          setSelectedPreviousBcsExamId(null);
-        } else if (lumiaScreen === 'p2a' && p2aSubjectId !== null) {
-          setP2aSubjectId(null);
-        } else if (
-          lumiaScreen === 'english' ||
-          lumiaScreen === 'bangla' ||
-          lumiaScreen === 'math' ||
-          lumiaScreen === 'mental'
-        ) {
-          const cur = studioFolderBySubject[lumiaScreen];
-          if (lumiaScreen === 'mental') {
-            if (cur.part !== null || cur.topic !== null) {
-              setStudioFolderBySubject((prev) => ({
-                ...prev,
-                mental: { part: null, topic: null },
-              }));
-            } else {
-              setLumiaScreen('home');
-            }
-          } else if (cur.topic !== null) {
+      if (auraScreen !== 'home') {
+        setAuraScreen(auraHistoryRef.current.pop() ?? 'home');
+        return true;
+      }
+      return false;
+    }
+
+    if (uiMode === 'lumia') {
+      if (studioActiveViewer !== null) {
+        setStudioActiveViewer(null);
+        return true;
+      }
+      if (lumiaScreen === 'exam' && selectedModelTestNumber !== null) {
+        setSelectedModelTestNumber(null);
+        return true;
+      }
+      if (lumiaScreen === 'prev-bcs' && selectedPreviousBcsExamId !== null) {
+        setSelectedPreviousBcsExamId(null);
+        return true;
+      }
+      if (lumiaScreen === 'p2a' && p2aSubjectId !== null) {
+        setP2aSubjectId(null);
+        return true;
+      }
+      if (
+        lumiaScreen === 'english' ||
+        lumiaScreen === 'bangla' ||
+        lumiaScreen === 'math' ||
+        lumiaScreen === 'mental'
+      ) {
+        const cur = studioFolderBySubject[lumiaScreen];
+        if (lumiaScreen === 'mental') {
+          if (cur.part !== null || cur.topic !== null) {
             setStudioFolderBySubject((prev) => ({
               ...prev,
-              [lumiaScreen]: { part: cur.part, topic: null },
+              mental: { part: null, topic: null },
             }));
-          } else if (cur.part !== null) {
-            setStudioFolderBySubject((prev) => ({
-              ...prev,
-              [lumiaScreen]: { part: null, topic: null },
-            }));
-          } else {
-            setLumiaScreen('home');
+            return true;
           }
-        } else if (lumiaScreen !== 'home') {
-          setLumiaScreen('home');
+          setLumiaScreen(lumiaHistoryRef.current.pop() ?? 'home');
+          return true;
         }
-        return;
+        if (cur.topic !== null) {
+          setStudioFolderBySubject((prev) => ({
+            ...prev,
+            [lumiaScreen]: { part: cur.part, topic: null },
+          }));
+          return true;
+        }
+        if (cur.part !== null) {
+          setStudioFolderBySubject((prev) => ({
+            ...prev,
+            [lumiaScreen]: { part: null, topic: null },
+          }));
+          return true;
+        }
+        setLumiaScreen(lumiaHistoryRef.current.pop() ?? 'home');
+        return true;
       }
-      if (uiMode === 'nokia2700') {
-        if (studioActiveViewer !== null) {
-          setStudioActiveViewer(null);
-        } else if (nokiaScreen === 'exam' && selectedModelTestNumber !== null) {
-          setSelectedModelTestNumber(null);
-        } else if (nokiaScreen === 'prev-bcs' && selectedPreviousBcsExamId !== null) {
-          setSelectedPreviousBcsExamId(null);
-        } else if (nokiaScreen === 'p2a' && p2aSubjectId !== null) {
-          setP2aSubjectId(null);
-        } else if (
-          nokiaScreen === 'english' ||
-          nokiaScreen === 'bangla' ||
-          nokiaScreen === 'math' ||
-          nokiaScreen === 'mental'
-        ) {
-          const cur = studioFolderBySubject[nokiaScreen];
-          if (nokiaScreen === 'mental') {
-            if (cur.part !== null || cur.topic !== null) {
-              setStudioFolderBySubject((prev) => ({
-                ...prev,
-                mental: { part: null, topic: null },
-              }));
-            } else {
-              setNokiaScreen('menu');
-            }
-          } else if (cur.topic !== null) {
+      if (lumiaScreen !== 'home') {
+        setLumiaScreen(lumiaHistoryRef.current.pop() ?? 'home');
+        return true;
+      }
+      return false;
+    }
+
+    if (uiMode === 'nokia2700') {
+      if (studioActiveViewer !== null) {
+        setStudioActiveViewer(null);
+        return true;
+      }
+      if (nokiaScreen === 'exam' && selectedModelTestNumber !== null) {
+        setSelectedModelTestNumber(null);
+        return true;
+      }
+      if (nokiaScreen === 'prev-bcs' && selectedPreviousBcsExamId !== null) {
+        setSelectedPreviousBcsExamId(null);
+        return true;
+      }
+      if (nokiaScreen === 'p2a' && p2aSubjectId !== null) {
+        setP2aSubjectId(null);
+        return true;
+      }
+      if (
+        nokiaScreen === 'english' ||
+        nokiaScreen === 'bangla' ||
+        nokiaScreen === 'math' ||
+        nokiaScreen === 'mental'
+      ) {
+        const cur = studioFolderBySubject[nokiaScreen];
+        if (nokiaScreen === 'mental') {
+          if (cur.part !== null || cur.topic !== null) {
             setStudioFolderBySubject((prev) => ({
               ...prev,
-              [nokiaScreen]: { part: cur.part, topic: null },
+              mental: { part: null, topic: null },
             }));
-          } else if (cur.part !== null) {
-            setStudioFolderBySubject((prev) => ({
-              ...prev,
-              [nokiaScreen]: { part: null, topic: null },
-            }));
-          } else {
-            setNokiaScreen('menu');
+            return true;
           }
-        } else if (nokiaScreen !== 'menu') {
-          setNokiaScreen('menu');
+          setNokiaScreen(nokiaHistoryRef.current.pop() ?? 'menu');
+          return true;
         }
-        return;
-      }
-      if (uiMode === 'ps5') {
-        if (studioActiveViewer !== null) {
-          setStudioActiveViewer(null);
-        } else if (ps5Screen === 'exam' && selectedModelTestNumber !== null) {
-          setSelectedModelTestNumber(null);
-        } else if (ps5Screen === 'prev-bcs' && selectedPreviousBcsExamId !== null) {
-          setSelectedPreviousBcsExamId(null);
-        } else if (ps5Screen === 'p2a' && p2aSubjectId !== null) {
-          setP2aSubjectId(null);
-        } else if (ps5Screen !== 'hub') {
-          setPs5Screen('hub');
-        } else if (ps5Subject !== null) {
-          setPs5Subject(null);
+        if (cur.topic !== null) {
+          setStudioFolderBySubject((prev) => ({
+            ...prev,
+            [nokiaScreen]: { part: cur.part, topic: null },
+          }));
+          return true;
         }
-        return;
+        if (cur.part !== null) {
+          setStudioFolderBySubject((prev) => ({
+            ...prev,
+            [nokiaScreen]: { part: null, topic: null },
+          }));
+          return true;
+        }
+        setNokiaScreen(nokiaHistoryRef.current.pop() ?? 'menu');
+        return true;
       }
-      if (uiMode === 'studio') {
-        if (studioActiveViewer !== null) {
-          setStudioActiveViewer(null);
-        } else if (activeTab === 'exam' && selectedModelTestNumber !== null) {
-          setSelectedModelTestNumber(null);
-        } else if (activeTab === 'prev-bcs' && selectedPreviousBcsExamId !== null) {
-          setSelectedPreviousBcsExamId(null);
-        } else if (activeTab === 'p2a' && p2aSubjectId !== null) {
-          setP2aSubjectId(null);
-        } else if (
-          activeTab === 'english' ||
-          activeTab === 'bangla' ||
-          activeTab === 'math' ||
-          activeTab === 'mental'
-        ) {
-          const cur = studioFolderBySubject[activeTab];
-          if (activeTab === 'mental') {
-            if (cur.part !== null || cur.topic !== null) {
-              setStudioFolderBySubject((prev) => ({
-                ...prev,
-                mental: { part: null, topic: null },
-              }));
-            } else {
-              setActiveTab('english');
-            }
-          } else if (cur.topic !== null) {
+      if (nokiaScreen !== 'menu') {
+        setNokiaScreen(nokiaHistoryRef.current.pop() ?? 'menu');
+        return true;
+      }
+      return false;
+    }
+
+    if (uiMode === 'ps5') {
+      if (studioActiveViewer !== null) {
+        setStudioActiveViewer(null);
+        return true;
+      }
+      if (ps5Screen === 'exam' && selectedModelTestNumber !== null) {
+        setSelectedModelTestNumber(null);
+        return true;
+      }
+      if (ps5Screen === 'prev-bcs' && selectedPreviousBcsExamId !== null) {
+        setSelectedPreviousBcsExamId(null);
+        return true;
+      }
+      if (ps5Screen === 'p2a' && p2aSubjectId !== null) {
+        setP2aSubjectId(null);
+        return true;
+      }
+      if (ps5Screen !== 'hub') {
+        setPs5Screen(ps5HistoryRef.current.pop() ?? 'hub');
+        return true;
+      }
+      if (ps5Subject !== null) {
+        setPs5Subject(null);
+        return true;
+      }
+      return false;
+    }
+
+    if (uiMode === 'studio') {
+      if (studioActiveViewer !== null) {
+        setStudioActiveViewer(null);
+        return true;
+      }
+      if (activeTab === 'exam' && selectedModelTestNumber !== null) {
+        setSelectedModelTestNumber(null);
+        return true;
+      }
+      if (activeTab === 'prev-bcs' && selectedPreviousBcsExamId !== null) {
+        setSelectedPreviousBcsExamId(null);
+        return true;
+      }
+      if (activeTab === 'p2a' && p2aSubjectId !== null) {
+        setP2aSubjectId(null);
+        return true;
+      }
+      if (
+        activeTab === 'english' ||
+        activeTab === 'bangla' ||
+        activeTab === 'math' ||
+        activeTab === 'mental'
+      ) {
+        const cur = studioFolderBySubject[activeTab];
+        if (activeTab === 'mental') {
+          if (cur.part !== null || cur.topic !== null) {
             setStudioFolderBySubject((prev) => ({
               ...prev,
-              [activeTab]: { part: cur.part, topic: null },
+              mental: { part: null, topic: null },
             }));
-          } else if (cur.part !== null) {
-            setStudioFolderBySubject((prev) => ({
-              ...prev,
-              [activeTab]: { part: null, topic: null },
-            }));
-          } else if (activeTab !== 'english') {
-            setActiveTab('english');
+            return true;
           }
-        } else {
-          setActiveTab('english');
+          setActiveTab(tabHistoryRef.current.pop() ?? 'english');
+          return true;
         }
-        return;
+        if (cur.topic !== null) {
+          setStudioFolderBySubject((prev) => ({
+            ...prev,
+            [activeTab]: { part: cur.part, topic: null },
+          }));
+          return true;
+        }
+        if (cur.part !== null) {
+          setStudioFolderBySubject((prev) => ({
+            ...prev,
+            [activeTab]: { part: null, topic: null },
+          }));
+          return true;
+        }
+        if (activeTab !== 'english') {
+          setActiveTab(tabHistoryRef.current.pop() ?? 'english');
+          return true;
+        }
+        return false;
       }
-      if (activeTab === 'english') {
-        if (englishSubView !== 'overview') {
-          setEnglishSubView('overview');
-        } else if (englishTopic !== null) {
-          setEnglishTopic(null);
-        } else if (englishPart !== null) {
-          setEnglishPart(null);
-        }
-      } else if (activeTab === 'bangla') {
-        if (banglaSubView !== 'overview') {
-          setBanglaSubView('overview');
-        } else if (banglaTopic !== null) {
-          setBanglaTopic(null);
-        } else if (banglaPart !== null) {
-          setBanglaPart(null);
-        } else {
-          setActiveTab('english');
-        }
-      } else if (activeTab === 'math') {
-        if (mathSubView !== 'overview') {
-          setMathSubView('overview');
-        } else if (mathTopic !== null) {
-          setMathTopic(null);
-        } else if (mathPart !== null) {
-          setMathPart(null);
-        } else {
-          setActiveTab('english');
-        }
-      } else if (activeTab === 'mental') {
-        if (mentalSubView !== 'overview') {
-          setMentalSubView('overview');
-        } else if (mentalChapter !== null) {
-          setMentalChapter(null);
-        } else {
-          setActiveTab('english');
-        }
-      } else if (activeTab === 'exam') {
-        if (selectedModelTestNumber !== null) {
-          setSelectedModelTestNumber(null);
-        } else {
-          setActiveTab('english');
-        }
-      } else if (activeTab === 'prev-bcs') {
-        if (selectedPreviousBcsExamId !== null) {
-          setSelectedPreviousBcsExamId(null);
-        } else {
-          setActiveTab('english');
-        }
-      } else if (activeTab === 'p2a') {
-        if (p2aSubjectId !== null) {
-          setP2aSubjectId(null);
-        } else {
-          setActiveTab('english');
-        }
-      } else {
-        setActiveTab('english');
+      setActiveTab(tabHistoryRef.current.pop() ?? 'english');
+      return true;
+    }
+
+    // Classic mode
+    if (activeTab === 'english') {
+      if (englishSubView !== 'overview') {
+        setEnglishSubView('overview');
+        return true;
       }
-    };
-    window.addEventListener('popstate', onPopState);
-    return () => window.removeEventListener('popstate', onPopState);
+      if (englishTopic !== null) {
+        setEnglishTopic(null);
+        return true;
+      }
+      if (englishPart !== null) {
+        setEnglishPart(null);
+        return true;
+      }
+      return false;
+    }
+    if (activeTab === 'bangla') {
+      if (banglaSubView !== 'overview') {
+        setBanglaSubView('overview');
+        return true;
+      }
+      if (banglaTopic !== null) {
+        setBanglaTopic(null);
+        return true;
+      }
+      if (banglaPart !== null) {
+        setBanglaPart(null);
+        return true;
+      }
+      setActiveTab(tabHistoryRef.current.pop() ?? 'english');
+      return true;
+    }
+    if (activeTab === 'math') {
+      if (mathSubView !== 'overview') {
+        setMathSubView('overview');
+        return true;
+      }
+      if (mathTopic !== null) {
+        setMathTopic(null);
+        return true;
+      }
+      if (mathPart !== null) {
+        setMathPart(null);
+        return true;
+      }
+      setActiveTab(tabHistoryRef.current.pop() ?? 'english');
+      return true;
+    }
+    if (activeTab === 'mental') {
+      if (mentalSubView !== 'overview') {
+        setMentalSubView('overview');
+        return true;
+      }
+      if (mentalChapter !== null) {
+        setMentalChapter(null);
+        return true;
+      }
+      setActiveTab(tabHistoryRef.current.pop() ?? 'english');
+      return true;
+    }
+    if (activeTab === 'exam') {
+      if (selectedModelTestNumber !== null) {
+        setSelectedModelTestNumber(null);
+        return true;
+      }
+      setActiveTab(tabHistoryRef.current.pop() ?? 'english');
+      return true;
+    }
+    if (activeTab === 'prev-bcs') {
+      if (selectedPreviousBcsExamId !== null) {
+        setSelectedPreviousBcsExamId(null);
+        return true;
+      }
+      setActiveTab(tabHistoryRef.current.pop() ?? 'english');
+      return true;
+    }
+    if (activeTab === 'p2a') {
+      if (p2aSubjectId !== null) {
+        setP2aSubjectId(null);
+        return true;
+      }
+      setActiveTab(tabHistoryRef.current.pop() ?? 'english');
+      return true;
+    }
+    setActiveTab(tabHistoryRef.current.pop() ?? 'english');
+    return true;
   }, [
     activeTab,
     auraScreen,
-    lumiaScreen,
-    nokiaScreen,
     banglaPart,
     banglaSubView,
     banglaTopic,
     englishPart,
     englishSubView,
     englishTopic,
+    lumiaScreen,
     mathPart,
     mathSubView,
     mathTopic,
     mentalChapter,
     mentalSubView,
+    nokiaScreen,
     p2aSubjectId,
     ps5Screen,
     ps5Subject,
@@ -712,6 +856,114 @@ export default function App() {
     syncStats,
     uiMode,
   ]);
+
+  const handleNativeBackRef = useRef<() => void>(() => {});
+  const handleBrowserPopRef = useRef<() => void>(() => {});
+
+  handleNativeBackRef.current = () => {
+    const stepped = stepBackOneLevel();
+    if (stepped) {
+      lastRootBackPressRef.current = 0;
+      setExitHintVisible(false);
+      playBackSound(uiMode);
+      return;
+    }
+
+    const now = Date.now();
+    if (now - lastRootBackPressRef.current < 2000) {
+      setExitHintVisible(false);
+      void CapApp.exitApp();
+      return;
+    }
+    lastRootBackPressRef.current = now;
+    playBackSound(uiMode);
+    showExitHintToast();
+  };
+
+  handleBrowserPopRef.current = () => {
+    const stepped = stepBackOneLevel();
+    if (stepped) {
+      lastRootBackPressRef.current = 0;
+      setExitHintVisible(false);
+      playBackSound(uiMode);
+      return;
+    }
+
+    if (isInstalledAppEnvironment()) {
+      const now = Date.now();
+      if (now - lastRootBackPressRef.current >= 2000) {
+        lastRootBackPressRef.current = now;
+        playBackSound(uiMode);
+        showExitHintToast();
+      }
+    }
+  };
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    ensureBrowserRootState();
+
+    const onPopState = () => {
+      handleBrowserPopRef.current();
+    };
+    window.addEventListener('popstate', onPopState);
+
+    // Arm single-step exit guard in installed standalone PWA on genuine user interaction at root
+    const onUserInteractForGuard = () => {
+      if (Capacitor.isNativePlatform() || !isInstalledAppEnvironment()) return;
+      const now = Date.now();
+      if (now - lastRootBackPressRef.current >= 2000) {
+        pushBrowserExitGuard();
+      }
+    };
+    window.addEventListener('pointerdown', onUserInteractForGuard, {
+      capture: true,
+      passive: true,
+    });
+
+    // Hardware/navigation back keys on external keyboards / Android TV / desktop browsers
+    const onHardwareBackKey = (e: KeyboardEvent) => {
+      if (e.key === 'BrowserBack' || e.key === 'GoBack') {
+        e.preventDefault();
+        if (Capacitor.isNativePlatform()) {
+          handleNativeBackRef.current();
+        } else {
+          handleBrowserPopRef.current();
+        }
+      }
+    };
+    window.addEventListener('keydown', onHardwareBackKey);
+
+    let disposed = false;
+    let capListenerHandle: { remove: () => Promise<void> } | null = null;
+    if (Capacitor.isNativePlatform()) {
+      void CapApp.addListener('backButton', () => {
+        handleNativeBackRef.current();
+      }).then((handle) => {
+        if (disposed) {
+          void handle.remove();
+        } else {
+          capListenerHandle = handle;
+        }
+      });
+    }
+
+    return () => {
+      disposed = true;
+      window.removeEventListener('popstate', onPopState);
+      window.removeEventListener('pointerdown', onUserInteractForGuard, {
+        capture: true,
+      });
+      window.removeEventListener('keydown', onHardwareBackKey);
+      if (capListenerHandle) {
+        void capListenerHandle.remove();
+      }
+      if (exitHintTimerRef.current !== null) {
+        window.clearTimeout(exitHintTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -945,23 +1197,8 @@ export default function App() {
   const onTouchEnd = () => {
     const g = gestureRef.current;
     if (g.active && g.progress >= 65) {
-      syncStats();
-      if (activeTab === 'english') {
-        if (englishTopic !== null) setEnglishTopic(null);
-        else if (englishPart !== null) setEnglishPart(null);
-      } else if (activeTab === 'bangla') {
-        if (banglaTopic !== null) setBanglaTopic(null);
-        else if (banglaPart !== null) setBanglaPart(null);
-        else setActiveTab('english');
-      } else if (activeTab === 'math') {
-        if (mathTopic !== null) setMathTopic(null);
-        else if (mathPart !== null) setMathPart(null);
-        else setActiveTab('english');
-      } else if (activeTab === 'mental') {
-        if (mentalChapter !== null) setMentalChapter(null);
-        else setActiveTab('english');
-      } else {
-        setActiveTab('english');
+      if (stepBackOneLevel()) {
+        playBackSound(uiMode);
       }
     }
     g.active = false;
@@ -998,7 +1235,7 @@ export default function App() {
       if (next !== null) {
         tryAutoFullscreen();
         if (studioActiveViewer === null) {
-          window.history.pushState({ studioViewer: next.kind }, '');
+          pushBrowserNavStep(`studioViewer:${next.kind}`);
         }
       }
       setStudioActiveViewer(next);
@@ -1010,8 +1247,16 @@ export default function App() {
     (next: AuraScreen) => {
       tryAutoFullscreen();
       setStudioActiveViewer(null);
-      if (next !== auraScreen && next !== 'home') {
-        window.history.pushState({ auraScreen: next }, '');
+      if (next !== auraScreen) {
+        if (next === 'home') {
+          auraHistoryRef.current = [];
+        } else {
+          const stack = auraHistoryRef.current;
+          if (stack[stack.length - 1] !== auraScreen) {
+            stack.push(auraScreen);
+          }
+          pushBrowserNavStep(`auraScreen:${next}`);
+        }
       }
       setAuraScreen(next);
     },
@@ -1022,8 +1267,16 @@ export default function App() {
     (next: LumiaScreen) => {
       tryAutoFullscreen();
       setStudioActiveViewer(null);
-      if (next !== lumiaScreen && next !== 'home') {
-        window.history.pushState({ lumiaScreen: next }, '');
+      if (next !== lumiaScreen) {
+        if (next === 'home') {
+          lumiaHistoryRef.current = [];
+        } else {
+          const stack = lumiaHistoryRef.current;
+          if (stack[stack.length - 1] !== lumiaScreen) {
+            stack.push(lumiaScreen);
+          }
+          pushBrowserNavStep(`lumiaScreen:${next}`);
+        }
       }
       setLumiaScreen(next);
     },
@@ -1034,8 +1287,16 @@ export default function App() {
     (next: NokiaScreen) => {
       tryAutoFullscreen();
       setStudioActiveViewer(null);
-      if (next !== nokiaScreen && next !== 'menu') {
-        window.history.pushState({ nokiaScreen: next }, '');
+      if (next !== nokiaScreen) {
+        if (next === 'menu') {
+          nokiaHistoryRef.current = [];
+        } else {
+          const stack = nokiaHistoryRef.current;
+          if (stack[stack.length - 1] !== nokiaScreen) {
+            stack.push(nokiaScreen);
+          }
+          pushBrowserNavStep(`nokiaScreen:${next}`);
+        }
       }
       setNokiaScreen(next);
     },
@@ -1056,8 +1317,14 @@ export default function App() {
         }
         return;
       }
-      if (next !== 'hub') {
-        window.history.pushState({ ps5Screen: next }, '');
+      if (next === 'hub') {
+        ps5HistoryRef.current = [];
+      } else {
+        const stack = ps5HistoryRef.current;
+        if (stack[stack.length - 1] !== ps5Screen) {
+          stack.push(ps5Screen);
+        }
+        pushBrowserNavStep(`ps5Screen:${next}`);
       }
       setPs5Screen(next);
     },
@@ -1091,7 +1358,7 @@ export default function App() {
         (next.part !== null && prevPath.part === null) ||
         (next.topic !== null && prevPath.topic === null)
       ) {
-        window.history.pushState({ studioFolder: sub, ...next }, '');
+        pushBrowserNavStep(`studioFolder:${sub}`);
       }
       setStudioFolderBySubject((prev) => ({ ...prev, [sub]: next }));
     },
@@ -1102,7 +1369,7 @@ export default function App() {
     (next: StudioSubject | null) => {
       tryAutoFullscreen();
       if (next !== null && ps5Subject === null) {
-        window.history.pushState({ ps5Subject: next }, '');
+        pushBrowserNavStep(`ps5Subject:${next}`);
       }
       setPs5Subject(next);
     },
@@ -1110,6 +1377,11 @@ export default function App() {
   );
 
   const handleUiModeSwitch = useCallback((nextMode: UiMode) => {
+    tabHistoryRef.current = [];
+    auraHistoryRef.current = [];
+    lumiaHistoryRef.current = [];
+    nokiaHistoryRef.current = [];
+    ps5HistoryRef.current = [];
     setStudioActiveViewer(null);
     setP2aSubjectId(null);
     setSelectedModelTestNumber(null);
@@ -1126,42 +1398,44 @@ export default function App() {
     (target: StudioActionTarget) => {
       syncStats();
       tryAutoFullscreen();
+      const navigateToSection = (
+        section: 'english' | 'bangla' | 'math' | 'mental' | 'exam' | 'prev-bcs' | 'p2a'
+      ) => {
+        if (uiMode === 'aura') openAuraScreen(section);
+        else if (uiMode === 'lumia') openLumiaScreen(section);
+        else if (uiMode === 'nokia2700') openNokiaScreen(section);
+        else if (uiMode === 'ps5') {
+          if (section === 'exam' || section === 'prev-bcs' || section === 'p2a') {
+            openPs5Screen(section);
+          } else {
+            openPs5Screen('hub');
+            openPs5Subject(section);
+          }
+        } else {
+          openTab(section);
+        }
+      };
+
       if (target.kind === 'prev-bcs') {
         setStudioActiveViewer(null);
         setSelectedPreviousBcsExamId(null);
-        setActiveTab('prev-bcs');
-        setAuraScreen('prev-bcs');
-        setLumiaScreen('prev-bcs');
-        setNokiaScreen('prev-bcs');
-        setPs5Screen('prev-bcs');
+        navigateToSection('prev-bcs');
         return;
       }
       if (target.kind === 'model-exam') {
         setStudioActiveViewer(null);
         setSelectedModelTestNumber(null);
-        setActiveTab('exam');
-        setAuraScreen('exam');
-        setLumiaScreen('exam');
-        setNokiaScreen('exam');
-        setPs5Screen('exam');
+        navigateToSection('exam');
         return;
       }
       if (target.kind === 'p2a-subject') {
         setStudioActiveViewer(null);
-        setActiveTab('p2a');
-        setAuraScreen('p2a');
-        setLumiaScreen('p2a');
-        setNokiaScreen('p2a');
-        setPs5Screen('p2a');
+        navigateToSection('p2a');
         openP2ASubject(target.subjectId);
         return;
       }
       if (target.kind === 'book-2012') {
-        setActiveTab('bangla');
-        setAuraScreen('bangla');
-        setLumiaScreen('bangla');
-        setNokiaScreen('bangla');
-        setPs5Subject('bangla');
+        navigateToSection('bangla');
         setStudioFolderBySubject((prev) => ({
           ...prev,
           bangla: { part: 'bekoron', topic: 'sandhi' },
@@ -1170,11 +1444,7 @@ export default function App() {
         return;
       }
       const { subject: sub, path } = folderPathForQuiz(target.quizId);
-      setActiveTab(sub);
-      setAuraScreen(sub);
-      setLumiaScreen(sub);
-      setNokiaScreen(sub);
-      setPs5Subject(sub);
+      navigateToSection(sub);
       setStudioFolderBySubject((prev) => ({ ...prev, [sub]: path }));
       if (target.kind === 'lecture') {
         openStudioViewer({ kind: 'lecture', quizId: target.quizId });
@@ -1188,7 +1458,18 @@ export default function App() {
         openStudioViewer({ kind: 'quiz', quizId: target.quizId });
       }
     },
-    [openP2ASubject, openStudioViewer, syncStats]
+    [
+      openAuraScreen,
+      openLumiaScreen,
+      openNokiaScreen,
+      openP2ASubject,
+      openPs5Screen,
+      openPs5Subject,
+      openStudioViewer,
+      openTab,
+      syncStats,
+      uiMode,
+    ]
   );
 
   const handleProgressJumpToQuiz = useCallback(
@@ -1196,99 +1477,122 @@ export default function App() {
       syncStats();
       if (uiMode === 'nokia2700') {
         const { subject: sub, path } = folderPathForQuiz(id);
-        setNokiaScreen(sub);
+        openNokiaScreen(sub);
         setStudioFolderBySubject((prev) => ({ ...prev, [sub]: path }));
         openStudioViewer({ kind: 'quiz', quizId: id });
         return;
       }
       if (uiMode === 'lumia') {
         const { subject: sub, path } = folderPathForQuiz(id);
-        setLumiaScreen(sub);
+        openLumiaScreen(sub);
         setStudioFolderBySubject((prev) => ({ ...prev, [sub]: path }));
         openStudioViewer({ kind: 'quiz', quizId: id });
         return;
       }
       if (uiMode === 'aura') {
         const { subject: sub, path } = folderPathForQuiz(id);
-        setAuraScreen(sub);
+        openAuraScreen(sub);
         setStudioFolderBySubject((prev) => ({ ...prev, [sub]: path }));
         openStudioViewer({ kind: 'quiz', quizId: id });
         return;
       }
       if (uiMode === 'ps5') {
         const { subject: sub } = folderPathForQuiz(id);
-        setPs5Screen('hub');
-        setPs5Subject(sub);
+        openPs5Screen('hub');
+        openPs5Subject(sub);
         openStudioViewer({ kind: 'quiz', quizId: id });
         return;
       }
       if (uiMode === 'studio') {
         const { subject: sub, path } = folderPathForQuiz(id);
-        setActiveTab(sub);
+        openTab(sub);
         setStudioFolderBySubject((prev) => ({ ...prev, [sub]: path }));
         openStudioViewer({ kind: 'quiz', quizId: id });
         return;
       }
       if (id === 'sandhi') {
-        setActiveTab('bangla');
-        setBanglaPart('bekoron');
-        setBanglaTopic('sandhi');
+        openTab('bangla');
+        handleBanglaPart('bekoron');
+        handleBanglaTopic('sandhi');
         openBanglaSubView('sandhi-quiz');
       } else if (id === 'math-exponent') {
-        setActiveTab('math');
-        setMathPart('math');
-        setMathTopic('math-exponent');
+        openTab('math');
+        handleMathPart('math');
+        handleMathTopic('math-exponent');
         openMathSubView('math-quiz');
       } else if (id === 'bank-math-exponent') {
-        setActiveTab('math');
-        setMathPart('bank-math');
-        setMathTopic('bank-math-exponent');
+        openTab('math');
+        handleMathPart('bank-math');
+        handleMathTopic('bank-math-exponent');
         openMathSubView('bank-quiz');
       } else if (id === 'math-logarithm') {
-        setActiveTab('math');
-        setMathPart('math');
-        setMathTopic('math-logarithm');
+        openTab('math');
+        handleMathPart('math');
+        handleMathTopic('math-logarithm');
         openMathSubView('log-quiz');
       } else if (id === 'math-simple-equation') {
-        setActiveTab('math');
-        setMathPart('math');
-        setMathTopic('math-simple-equation');
+        openTab('math');
+        handleMathPart('math');
+        handleMathTopic('math-simple-equation');
         openMathSubView('se-quiz');
       } else if (id === 'mental-coding') {
-        setActiveTab('mental');
-        setMentalChapter('coding');
+        openTab('mental');
+        handleMentalChapter('coding');
         openMentalSubView('coding-quiz');
       } else if (id === 'mental-blood') {
-        setActiveTab('mental');
-        setMentalChapter('blood-relation');
+        openTab('mental');
+        handleMentalChapter('blood-relation');
         openMentalSubView('blood-quiz');
       } else if (id === 'gerund-participle') {
-        setActiveTab('english');
-        setEnglishPart('grammar');
-        setEnglishTopic('gerund-participle');
+        openTab('english');
+        handleEnglishPart('grammar');
+        handleEnglishTopic('gerund-participle');
         openEnglishSubView('gerund-quiz');
       } else if (id === 'noun-determiner-article-number') {
-        setActiveTab('english');
-        setEnglishPart('grammar');
-        setEnglishTopic('noun-determiner-article-number');
+        openTab('english');
+        handleEnglishPart('grammar');
+        handleEnglishTopic('noun-determiner-article-number');
         openEnglishSubView('noun-quiz');
       } else {
-        setActiveTab('english');
-        setEnglishPart('grammar');
-        setEnglishTopic(id === 'preposition' ? 'preposition' : 'sentence');
+        openTab('english');
+        handleEnglishPart('grammar');
+        handleEnglishTopic(id === 'preposition' ? 'preposition' : 'sentence');
         openEnglishSubView(id);
       }
     },
     [
+      handleBanglaPart,
+      handleBanglaTopic,
+      handleEnglishPart,
+      handleEnglishTopic,
+      handleMathPart,
+      handleMathTopic,
+      handleMentalChapter,
+      openAuraScreen,
       openBanglaSubView,
       openEnglishSubView,
+      openLumiaScreen,
       openMathSubView,
       openMentalSubView,
+      openNokiaScreen,
+      openPs5Screen,
+      openPs5Subject,
       openStudioViewer,
+      openTab,
       syncStats,
       uiMode,
     ]
   );
+
+  const exitToastNode = exitHintVisible ? (
+    <div
+      role="status"
+      aria-live="polite"
+      className="pointer-events-none fixed bottom-20 left-1/2 z-[300] -translate-x-1/2 rounded-full bg-slate-900/92 px-4 py-2 text-xs font-semibold text-white shadow-lg ring-1 ring-white/15 backdrop-blur-md dark:bg-slate-800/95"
+    >
+      Press back again to exit
+    </div>
+  ) : null;
 
   if (uiMode === 'nokia2700') {
     return (
@@ -1319,6 +1623,7 @@ export default function App() {
           totalQuestions={totalQuestions}
         />
         <OfflineIndicator />
+        {exitToastNode}
       </>
     );
   }
@@ -1352,6 +1657,7 @@ export default function App() {
           totalQuestions={totalQuestions}
         />
         <OfflineIndicator />
+        {exitToastNode}
       </>
     );
   }
@@ -1385,6 +1691,7 @@ export default function App() {
           totalQuestions={totalQuestions}
         />
         <OfflineIndicator />
+        {exitToastNode}
       </>
     );
   }
@@ -1418,6 +1725,7 @@ export default function App() {
           totalQuestions={totalQuestions}
         />
         <OfflineIndicator />
+        {exitToastNode}
       </>
     );
   }
@@ -1510,6 +1818,7 @@ export default function App() {
           )}
         </StudioShell>
         <OfflineIndicator />
+        {exitToastNode}
       </>
     );
   }
@@ -1697,6 +2006,7 @@ export default function App() {
       </main>
 
       <OfflineIndicator />
+      {exitToastNode}
 
       {/* Android Edge-Swipe Back Indicator for secondary tabs */}
       {swipeState && (

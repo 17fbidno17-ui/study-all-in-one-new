@@ -40,6 +40,7 @@ import {
   QuizModuleMeta,
   QuizProgressStats,
 } from '../data/quizzes';
+import { useBackOverlay } from '../lib/backNavigation';
 import { BanglaBook2012Viewer } from './BanglaBook2012Viewer';
 import { DeveloperView, ThemeMode, UiMode } from './DeveloperView';
 import { GerundLectureViewer } from './GerundLectureViewer';
@@ -144,6 +145,7 @@ export const PS5Workspace: React.FC<PS5WorkspaceProps> = ({
   const [focusedSubjectId, setFocusedSubjectId] = useState<PS5SubjectId>('english');
   const [focusedModuleId, setFocusedModuleId] = useState<QuizId>('preposition');
   const [paletteOpen, setPaletteOpen] = useState(false);
+  useBackOverlay(paletteOpen, () => setPaletteOpen(false));
   const [clockText, setClockText] = useState(() =>
     new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
   );
