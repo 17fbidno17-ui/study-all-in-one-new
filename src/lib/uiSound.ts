@@ -1,23 +1,19 @@
 export type SoundUiMode = 'classic' | 'studio' | 'ps5' | 'aura' | 'lumia' | 'nokia2700' | 'nokia1100' | 'matrix';
 
-type SoundKind = 'selection' | 'scroll';
+type SoundKind = 'selection';
 
 const LEGACY_STORAGE_KEY = 'eng2nd_ui_sound_enabled';
 const CLICK_STORAGE_KEY = 'eng2nd_ui_click_sound_enabled';
-const SCROLL_STORAGE_KEY = 'eng2nd_ui_scroll_sound_enabled';
 
 const SOUND_URLS: Record<SoundKind, string> = {
   selection: '/assets/aistudio/ps5-selection-button_e6f35147.mp3',
-  scroll: '/assets/aistudio/ps5-scroll_c5ad4827.mp3',
 };
 
 const SOUND_GAIN: Record<SoundKind, number> = {
   selection: 0.62,
-  scroll: 0.48,
 };
 
 const clickListeners = new Set<(enabled: boolean) => void>();
-const scrollListeners = new Set<(enabled: boolean) => void>();
 const listeners = new Set<(enabled: boolean) => void>();
 
 let audioCtx: AudioContext | null = null;
@@ -31,8 +27,6 @@ const htmlTemplates: Partial<Record<SoundKind, HTMLAudioElement>> = {};
 let lastClickAt = 0;
 let lastSelectAt = 0;
 let lastBackAt = 0;
-let lastScrollAt = 0;
-let lastFocusAt = 0;
 
 function readFlag(key: string): boolean {
   try {
@@ -50,12 +44,8 @@ export function isClickSoundEnabled(): boolean {
   return readFlag(CLICK_STORAGE_KEY);
 }
 
-export function isScrollSoundEnabled(): boolean {
-  return readFlag(SCROLL_STORAGE_KEY);
-}
-
 export function isUiSoundEnabled(): boolean {
-  return isClickSoundEnabled() || isScrollSoundEnabled();
+  return isClickSoundEnabled();
 }
 
 function notifyAnyListeners(): void {
@@ -89,26 +79,6 @@ export function setClickSoundEnabled(enabled: boolean): void {
   notifyAnyListeners();
 }
 
-export function setScrollSoundEnabled(enabled: boolean): void {
-  try {
-    window.localStorage.setItem(SCROLL_STORAGE_KEY, enabled ? '1' : '0');
-  } catch {
-    // ignore storage failures
-  }
-  if (enabled) {
-    preloadUiAudio();
-    unlockUiAudio();
-  }
-  scrollListeners.forEach((cb) => {
-    try {
-      cb(enabled);
-    } catch {
-      // ignore listener errors
-    }
-  });
-  notifyAnyListeners();
-}
-
 export function setUiSoundEnabled(enabled: boolean): void {
   try {
     window.localStorage.setItem(LEGACY_STORAGE_KEY, enabled ? '1' : '0');
@@ -116,20 +86,12 @@ export function setUiSoundEnabled(enabled: boolean): void {
     // ignore storage failures
   }
   setClickSoundEnabled(enabled);
-  setScrollSoundEnabled(enabled);
 }
 
 export function subscribeClickSoundEnabled(cb: (enabled: boolean) => void): () => void {
   clickListeners.add(cb);
   return () => {
     clickListeners.delete(cb);
-  };
-}
-
-export function subscribeScrollSoundEnabled(cb: (enabled: boolean) => void): () => void {
-  scrollListeners.add(cb);
-  return () => {
-    scrollListeners.delete(cb);
   };
 }
 
@@ -170,7 +132,7 @@ function getOrCreateAudioContext(): AudioContext | null {
         (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
       if (!Ctx) return null;
       audioCtx = new Ctx();
-      // Transparent soft master limiter prevents speaker clipping on rapid overlapping taps/scrolls
+      // Transparent soft master limiter prevents speaker clipping on rapid overlapping taps
       if (typeof audioCtx.createDynamicsCompressor === 'function') {
         const limiter = audioCtx.createDynamicsCompressor();
         limiter.threshold.setValueAtTime(-4, audioCtx.currentTime);
@@ -253,34 +215,22 @@ function ensureDecodedBuffer(kind: SoundKind, ctx: AudioContext): Promise<AudioB
 }
 
 /**
- * Prefetches the MP3 payloads without constructing an AudioContext prior to user interaction.
+ * Prefetches the MP3 payload without constructing an AudioContext prior to user interaction.
  */
 export function preloadUiAudio(): void {
-  if (typeof window === 'undefined' || !isUiSoundEnabled()) return;
-  if (isClickSoundEnabled()) {
-    void fetchRawBytes('selection');
-    ensureHtmlTemplate('selection');
-  }
-  if (isScrollSoundEnabled()) {
-    void fetchRawBytes('scroll');
-    ensureHtmlTemplate('scroll');
-  }
+  if (typeof window === 'undefined' || !isClickSoundEnabled()) return;
+  void fetchRawBytes('selection');
+  ensureHtmlTemplate('selection');
 }
 
 /**
- * Unlocks Web Audio on the first user gesture and decodes active PS5 MP3 tracks into memory.
+ * Unlocks Web Audio on the first user gesture and decodes active PS5 MP3 track into memory.
  */
 export function unlockUiAudio(): void {
-  if (!isUiSoundEnabled()) return;
+  if (!isClickSoundEnabled()) return;
   const ctx = getOrCreateAudioContext();
-  if (isClickSoundEnabled()) {
-    ensureHtmlTemplate('selection');
-    if (ctx) void ensureDecodedBuffer('selection', ctx);
-  }
-  if (isScrollSoundEnabled()) {
-    ensureHtmlTemplate('scroll');
-    if (ctx) void ensureDecodedBuffer('scroll', ctx);
-  }
+  ensureHtmlTemplate('selection');
+  if (ctx) void ensureDecodedBuffer('selection', ctx);
 }
 
 function playHtmlFallback(kind: SoundKind): void {
@@ -351,7 +301,7 @@ function canPlay(nowMs: number, lastMs: number, cooldownMs: number): boolean {
   return nowMs - lastMs >= cooldownMs;
 }
 
-// Uniform PS5 selection & scroll sound effects across all 6 UI themes
+// Uniform PS5 click/selection sound effects across all UI themes (scrolling sound removed)
 export function playClickSound(_uiMode?: SoundUiMode, force = false): void {
   if (!force && !isClickSoundEnabled()) return;
   const nowMs = performance.now();
@@ -376,26 +326,6 @@ export function playBackSound(_uiMode?: SoundUiMode, force = false): void {
   playSoundFile('selection');
 }
 
-export function playFocusSound(_uiMode?: SoundUiMode, force = false): void {
-  if (!force && !isScrollSoundEnabled()) return;
-  const nowMs = performance.now();
-  if (!force && !canPlay(nowMs, lastFocusAt, 65)) return;
-  lastFocusAt = nowMs;
-  playSoundFile('scroll');
-}
-
-export function playScrollSound(_uiMode?: SoundUiMode): void {
-  if (!isScrollSoundEnabled()) return;
-  const nowMs = performance.now();
-  if (!canPlay(nowMs, lastScrollAt, 105)) return;
-  lastScrollAt = nowMs;
-  playSoundFile('scroll');
-}
-
 export function playThemePreviewSound(uiMode: SoundUiMode): void {
   playSelectSound(uiMode, true);
-}
-
-export function playScrollPreviewSound(uiMode?: SoundUiMode): void {
-  playFocusSound(uiMode, true);
 }

@@ -40,13 +40,9 @@ import {
 } from '../lib/userStats';
 import {
   isClickSoundEnabled,
-  isScrollSoundEnabled,
-  playFocusSound,
   playSelectSound,
   setClickSoundEnabled,
-  setScrollSoundEnabled,
   subscribeClickSoundEnabled,
-  subscribeScrollSoundEnabled,
 } from '../lib/uiSound';
 import { useBackOverlay } from '../lib/backNavigation';
 import { LoginPage } from './LoginPage';
@@ -91,21 +87,13 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
   const [clickSoundEnabled, setClickEnabledState] = useState<boolean>(() =>
     isClickSoundEnabled()
   );
-  const [scrollSoundEnabled, setScrollEnabledState] = useState<boolean>(() =>
-    isScrollSoundEnabled()
-  );
 
   useEffect(() => {
     return subscribeCloudSyncState(setCloudState);
   }, []);
 
   useEffect(() => {
-    const unsubClick = subscribeClickSoundEnabled(setClickEnabledState);
-    const unsubScroll = subscribeScrollSoundEnabled(setScrollEnabledState);
-    return () => {
-      unsubClick();
-      unsubScroll();
-    };
+    return subscribeClickSoundEnabled(setClickEnabledState);
   }, []);
 
   useEffect(() => {
@@ -339,17 +327,17 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
         </div>
       </div>
 
-      {/* Individual Click & Scroll Sound Effects ON/OFF Controls */}
+      {/* Click Sound Effects ON/OFF Control */}
       <div className="mt-5 overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 dark:border-[#262a34] dark:bg-[#1b1e24]">
         <div className="flex items-center gap-3">
           <div
             className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
-              clickSoundEnabled || scrollSoundEnabled
+              clickSoundEnabled
                 ? 'bg-[#0099FF]/12 text-[#0099FF] dark:bg-[#38BDF8]/15 dark:text-[#38BDF8]'
                 : 'bg-slate-100 text-slate-500 dark:bg-[#262a34] dark:text-slate-400'
             }`}
           >
-            {clickSoundEnabled || scrollSoundEnabled ? (
+            {clickSoundEnabled ? (
               <Volume2 className="h-5 w-5" />
             ) : (
               <VolumeX className="h-5 w-5" />
@@ -360,12 +348,12 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
               UI Sound Effects
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              PS5 clicking &amp; scrolling sounds across all UI themes
+              PS5 clicking &amp; selection sounds across all UI themes
             </p>
           </div>
         </div>
 
-        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="mt-4">
           {/* Individual Clicking Sound ON/OFF */}
           <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-[#f5f6fa]/75 px-4 py-3 dark:border-[#262a34] dark:bg-[#111318]">
             <div className="min-w-0">
@@ -408,61 +396,6 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
               }`}
             >
               {clickSoundEnabled ? (
-                <>
-                  <Volume2 className="h-3.5 w-3.5" />
-                  <span>ON</span>
-                </>
-              ) : (
-                <>
-                  <VolumeX className="h-3.5 w-3.5" />
-                  <span>OFF</span>
-                </>
-              )}
-            </button>
-          </div>
-
-          {/* Individual Scrolling Sound ON/OFF */}
-          <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-[#f5f6fa]/75 px-4 py-3 dark:border-[#262a34] dark:bg-[#111318]">
-            <div className="min-w-0">
-              <div className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                Scroll Sound
-              </div>
-              <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                Scrolling &amp; carousel slide
-              </div>
-            </div>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={scrollSoundEnabled}
-              data-no-sound="true"
-              onClick={() => {
-                const next = !scrollSoundEnabled;
-                setScrollSoundEnabled(next);
-                setScrollEnabledState(next);
-                if (next) {
-                  playFocusSound(uiMode, true);
-                }
-              }}
-              className={`inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-xl px-3.5 text-xs font-bold transition-colors ${
-                scrollSoundEnabled
-                  ? uiMode === 'studio'
-                    ? 'bg-[#047857] text-white'
-                    : uiMode === 'aura'
-                      ? 'bg-[#f1724d] text-white'
-                      : uiMode === 'lumia'
-                        ? 'bg-[#1ba1e2] text-white'
-                        : uiMode === 'nokia2700'
-                          ? 'bg-[#124191] text-white'
-                          : uiMode === 'nokia1100'
-                            ? 'bg-[#171916] text-[#c4c8c0] dark:bg-[#d9dcd7] dark:text-[#121412]'
-                            : uiMode === 'matrix'
-                              ? 'bg-[#057a2e] text-white dark:bg-[#00ff41] dark:text-[#020803]'
-                              : 'bg-[#0099FF] text-white'
-                  : 'bg-slate-200 text-slate-700 dark:bg-[#262a34] dark:text-slate-300'
-              }`}
-            >
-              {scrollSoundEnabled ? (
                 <>
                   <Volume2 className="h-3.5 w-3.5" />
                   <span>ON</span>

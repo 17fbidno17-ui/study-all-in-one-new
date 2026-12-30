@@ -26,7 +26,6 @@ import {
 } from 'lucide-react';
 import { getTopicConceptSummary } from '../data/coreConceptGroups';
 import { countBcsQuestions } from '../lib/bcsFilter';
-import { playFocusSound } from '../lib/uiSound';
 import { buildModelTestSchedule, readModelTestStore } from '../data/modelTests';
 import { P2A_SUBJECTS, P2A_TOTAL_CONCEPTS, P2A_TOTAL_QUESTIONS } from '../data/p2aSuggestions';
 import {
@@ -580,11 +579,9 @@ export const PS5Workspace: React.FC<PS5WorkspaceProps> = ({
         const idx = subjectCircles.findIndex((s) => s.id === focusedSubject.id);
         if (e.key === 'ArrowRight' && idx >= 0 && idx < subjectCircles.length - 1) {
           e.preventDefault();
-          playFocusSound('ps5');
           setFocusedSubjectId(subjectCircles[idx + 1].id);
         } else if (e.key === 'ArrowLeft' && idx > 0) {
           e.preventDefault();
-          playFocusSound('ps5');
           setFocusedSubjectId(subjectCircles[idx - 1].id);
         } else if (e.key === 'Enter') {
           e.preventDefault();
@@ -594,11 +591,9 @@ export const PS5Workspace: React.FC<PS5WorkspaceProps> = ({
         const idx = subjectModules.findIndex((m) => m.id === focusedModule.id);
         if (e.key === 'ArrowRight' && idx >= 0 && idx < subjectModules.length - 1) {
           e.preventDefault();
-          playFocusSound('ps5');
           setFocusedModuleId(subjectModules[idx + 1].id);
         } else if (e.key === 'ArrowLeft' && idx > 0) {
           e.preventDefault();
-          playFocusSound('ps5');
           setFocusedModuleId(subjectModules[idx - 1].id);
         }
       }
@@ -1053,7 +1048,6 @@ export const PS5Workspace: React.FC<PS5WorkspaceProps> = ({
                   data-no-sound="true"
                   onClick={() => {
                     if (focusedSubjectIdx > 0) {
-                      playFocusSound('ps5');
                       setFocusedSubjectId(subjectCircles[focusedSubjectIdx - 1].id);
                     }
                   }}
@@ -1068,7 +1062,6 @@ export const PS5Workspace: React.FC<PS5WorkspaceProps> = ({
                   data-no-sound="true"
                   onClick={() => {
                     if (focusedSubjectIdx < subjectCircles.length - 1) {
-                      playFocusSound('ps5');
                       setFocusedSubjectId(subjectCircles[focusedSubjectIdx + 1].id);
                     }
                   }}
@@ -1108,7 +1101,6 @@ export const PS5Workspace: React.FC<PS5WorkspaceProps> = ({
                         if (isFocused) {
                           enterSubject(sub.id);
                         } else {
-                          playFocusSound('ps5');
                           setFocusedSubjectId(sub.id);
                         }
                       }}
@@ -1290,7 +1282,6 @@ export const PS5Workspace: React.FC<PS5WorkspaceProps> = ({
                     data-no-sound="true"
                     onClick={() => {
                       if (focusedModuleIdx > 0) {
-                        playFocusSound('ps5');
                         setFocusedModuleId(subjectModules[focusedModuleIdx - 1].id);
                       }
                     }}
@@ -1305,7 +1296,6 @@ export const PS5Workspace: React.FC<PS5WorkspaceProps> = ({
                     data-no-sound="true"
                     onClick={() => {
                       if (focusedModuleIdx < subjectModules.length - 1) {
-                        playFocusSound('ps5');
                         setFocusedModuleId(subjectModules[focusedModuleIdx + 1].id);
                       }
                     }}
@@ -1336,7 +1326,6 @@ export const PS5Workspace: React.FC<PS5WorkspaceProps> = ({
                     type="button"
                     data-no-sound={isFocused ? undefined : 'true'}
                     onClick={() => {
-                      if (!isFocused) playFocusSound('ps5');
                       setFocusedModuleId(tile.id);
                     }}
                     className={`group relative flex h-[116px] w-[144px] shrink-0 snap-center flex-col justify-between overflow-hidden rounded-2xl p-3.5 text-left text-white transition-all duration-200 sm:h-[128px] sm:w-[168px] ${

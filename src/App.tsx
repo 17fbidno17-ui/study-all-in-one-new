@@ -83,7 +83,6 @@ import {
 import {
   playBackSound,
   playClickSound,
-  playScrollSound,
   playSelectSound,
   preloadUiAudio,
   unlockUiAudio,
@@ -1174,12 +1173,11 @@ export default function App() {
     document.documentElement.setAttribute('data-ui', uiMode);
   }, [uiMode]);
 
-  // Global PS5 selection & scroll UI sound effects across all 6 UI modes
+  // Global PS5 selection & click UI sound effects across all UI modes
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
     preloadUiAudio();
-    const scrollPositions = new WeakMap<EventTarget, { x: number; y: number }>();
 
     const onUnlock = () => {
       unlockUiAudio();
@@ -1228,37 +1226,16 @@ export default function App() {
       }
     };
 
-    const onScroll = (e: Event) => {
-      const target = e.target;
-      if (!target) return;
-      const isDoc = target === document || target === document.documentElement || target === document.body;
-      const x = isDoc ? window.scrollX : (target as HTMLElement).scrollLeft ?? 0;
-      const y = isDoc ? window.scrollY : (target as HTMLElement).scrollTop ?? 0;
-      const key = isDoc ? window : target;
-      const prev = scrollPositions.get(key);
-      if (!prev) {
-        scrollPositions.set(key, { x, y });
-        return;
-      }
-      const delta = Math.abs(x - prev.x) + Math.abs(y - prev.y);
-      if (delta >= 65) {
-        scrollPositions.set(key, { x, y });
-        playScrollSound(uiMode);
-      }
-    };
-
     window.addEventListener('pointerdown', onUnlock, { capture: true, passive: true });
     window.addEventListener('touchstart', onUnlock, { capture: true, passive: true });
     window.addEventListener('keydown', onUnlock, { capture: true, passive: true });
     window.addEventListener('click', onClick, { capture: true, passive: true });
-    window.addEventListener('scroll', onScroll, { capture: true, passive: true });
 
     return () => {
       window.removeEventListener('pointerdown', onUnlock, { capture: true });
       window.removeEventListener('touchstart', onUnlock, { capture: true });
       window.removeEventListener('keydown', onUnlock, { capture: true });
       window.removeEventListener('click', onClick, { capture: true });
-      window.removeEventListener('scroll', onScroll, { capture: true });
     };
   }, [uiMode]);
 

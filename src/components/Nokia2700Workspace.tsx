@@ -28,7 +28,7 @@ import {
 import { BANGLA_BOOK_2012_METADATA, BANGLA_BOOK_2012_SANDHI } from '../data/banglaBook2012';
 import { getTopicConceptSummary } from '../data/coreConceptGroups';
 import { countBcsQuestions } from '../lib/bcsFilter';
-import { playFocusSound, playSelectSound } from '../lib/uiSound';
+import { playSelectSound } from '../lib/uiSound';
 import { buildModelTestSchedule, readModelTestStore } from '../data/modelTests';
 import { P2A_TOTAL_CONCEPTS, P2A_TOTAL_QUESTIONS } from '../data/p2aSuggestions';
 import { PREVIOUS_BCS_TOTAL_QUESTIONS, PreviousBcsExam } from '../data/previousBcsQuestions';
@@ -377,19 +377,15 @@ export const Nokia2700Workspace: React.FC<Nokia2700WorkspaceProps> = ({
         }
         if (e.key === 'ArrowRight') {
           e.preventDefault();
-          playFocusSound('nokia2700');
           setSelectedMenuIdx((prev) => (prev + 1) % menuGridItems.length);
         } else if (e.key === 'ArrowLeft') {
           e.preventDefault();
-          playFocusSound('nokia2700');
           setSelectedMenuIdx((prev) => (prev - 1 + menuGridItems.length) % menuGridItems.length);
         } else if (e.key === 'ArrowDown') {
           e.preventDefault();
-          playFocusSound('nokia2700');
           setSelectedMenuIdx((prev) => (prev + 3) % menuGridItems.length);
         } else if (e.key === 'ArrowUp') {
           e.preventDefault();
-          playFocusSound('nokia2700');
           setSelectedMenuIdx((prev) => (prev - 3 + menuGridItems.length) % menuGridItems.length);
         } else if (e.key === 'Enter') {
           e.preventDefault();

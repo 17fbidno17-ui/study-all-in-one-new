@@ -30,7 +30,7 @@ import {
 import { BANGLA_BOOK_2012_METADATA, BANGLA_BOOK_2012_SANDHI } from '../data/banglaBook2012';
 import { getTopicConceptSummary } from '../data/coreConceptGroups';
 import { countBcsQuestions } from '../lib/bcsFilter';
-import { playFocusSound, playSelectSound } from '../lib/uiSound';
+import { playSelectSound } from '../lib/uiSound';
 import { buildModelTestSchedule, readModelTestStore } from '../data/modelTests';
 import { P2A_TOTAL_CONCEPTS, P2A_TOTAL_QUESTIONS } from '../data/p2aSuggestions';
 import { PREVIOUS_BCS_TOTAL_QUESTIONS, PreviousBcsExam } from '../data/previousBcsQuestions';
@@ -421,11 +421,9 @@ export const Nokia1100Workspace: React.FC<Nokia1100WorkspaceProps> = ({
         }
         if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
           e.preventDefault();
-          playFocusSound('nokia1100');
           setSelectedMenuIdx((prev) => (prev + 1) % menuItems.length);
         } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
           e.preventDefault();
-          playFocusSound('nokia1100');
           setSelectedMenuIdx((prev) => (prev - 1 + menuItems.length) % menuItems.length);
         } else if (e.key === 'Enter') {
           e.preventDefault();
@@ -1437,7 +1435,6 @@ export const Nokia1100Workspace: React.FC<Nokia1100WorkspaceProps> = ({
                   type="button"
                   aria-label="Previous menu item"
                   onClick={() => {
-                    playFocusSound('nokia1100');
                     setSelectedMenuIdx((prev) => (prev - 1 + menuItems.length) % menuItems.length);
                   }}
                   className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[2px] border-2 border-[var(--n11-border-strong)] bg-[var(--n11-surface)] text-[var(--n11-ink)] hover:bg-[var(--n11-ink)] hover:text-[var(--n11-lcd)] active:scale-95"
@@ -1473,7 +1470,6 @@ export const Nokia1100Workspace: React.FC<Nokia1100WorkspaceProps> = ({
                   type="button"
                   aria-label="Next menu item"
                   onClick={() => {
-                    playFocusSound('nokia1100');
                     setSelectedMenuIdx((prev) => (prev + 1) % menuItems.length);
                   }}
                   className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[2px] border-2 border-[var(--n11-border-strong)] bg-[var(--n11-surface)] text-[var(--n11-ink)] hover:bg-[var(--n11-ink)] hover:text-[var(--n11-lcd)] active:scale-95"
