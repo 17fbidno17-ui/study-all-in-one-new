@@ -33,6 +33,7 @@ export type StudioActionTarget =
       quizId:
         | 'gerund-participle'
         | 'noun-determiner-article-number'
+        | 'right-form-of-verb'
         | 'sandhi'
         | 'math-exponent'
         | 'bank-math-exponent'
@@ -198,6 +199,7 @@ export const StudioCommandPalette: React.FC<StudioCommandPaletteProps> = ({
       if (
         mod.id === 'gerund-participle' ||
         mod.id === 'noun-determiner-article-number' ||
+        mod.id === 'right-form-of-verb' ||
         mod.id === 'sandhi' ||
         mod.id === 'math-exponent' ||
         mod.id === 'bank-math-exponent' ||

@@ -415,6 +415,128 @@ const CONCEPT_DEFINITIONS: CoreConceptDefinition[] = [
     shortcutTip: '`ovum→ova`, `radius` = singular (`agenda/oases/formulae` = plural), `proceeds` = plural, `news/physics` = singular verb.',
   },
 
+  // ======================== ENGLISH: RIGHT FORM OF VERB ========================
+  {
+    id: 'en-rfv-present-stative',
+    subject: 'english',
+    chapterId: 'right-form-of-verb',
+    chapterLabel: 'Right Form of Verb',
+    formulaTitle: 'Present Indefinite, Continuous, Stative Verbs & Headline Present',
+    coreRule:
+      '`always/usually/seldom/often` (before main verb) & `When + universal fact` → **Present Indefinite** (`retards, turns`). Newspaper headlines of recent events → Present Indefinite (`Britain wins`). `now/still/day by day` & arranged near future (`next month / in May`) → **Present Continuous**. Stative verbs (`know, understand, belong, appear, seem`) reject `-ing` unless active sense (`is seeing a patient`, `is tasting the soup`).',
+    shortcutTip: 'Stative verbs → no `-ing` · Headlines → V1 · `Each and every ...` → Singular verb.',
+  },
+  {
+    id: 'en-rfv-perfect-vs-cont',
+    subject: 'english',
+    chapterId: 'right-form-of-verb',
+    chapterLabel: 'Right Form of Verb',
+    formulaTitle: 'Present Perfect vs Present Perfect Continuous & `Have/Has yet to`',
+    coreRule:
+      '`just, already, yet (-ve/passive), lately, ever been to, This is the first/second time` → **Present Perfect** (`have/has + V3`). `for / since / all day / all week`: Stative verbs (`know, be`) → **Present Perfect** (`have known`, `has not been`), whereas Action verbs (`rain, shop, suffer, work`) → **Present Perfect Continuous** (`have been shopping`). `have/has yet to + V1` means not done yet (needs NO `not`).',
+    shortcutTip: '`for/since` + Stative (`know/be`) → `have + V3` · Action → `have been + V-ing` · `yet to + V1` = no `not`.',
+  },
+  {
+    id: 'en-rfv-past-forms',
+    subject: 'english',
+    chapterId: 'right-form-of-verb',
+    chapterLabel: 'Right Form of Verb',
+    formulaTitle: 'Past Indefinite, Unchanged Forms, Intransitive Traps & `While / When`',
+    coreRule:
+      '`yesterday, ago, just ... ago, in 1971` → **V2**. Unchanged V1=V2=V3: `spread, broadcast, cast, cost, beat, burst, cut, hit, let, put, set, shut`. Pairs: `strike→struck`, `fall→fell`, `catch fire`, `found→founded` (established), `hang→hanged` (executed) vs `hung` (suspended). `happen, occur, die` = never Passive. `While + no subject` = `V-ing` (`While walking`); interrupted ongoing action = `was/were + V-ing` (or Passive `was being taken`).',
+    shortcutTip: '`spread` (not `spreaded`) · `was happened` is WRONG · `hanged` = execution · `While + V-ing`.',
+  },
+  {
+    id: 'en-rfv-past-perf-seq',
+    subject: 'english',
+    chapterId: 'right-form-of-verb',
+    chapterLabel: 'Right Form of Verb',
+    formulaTitle: 'Past Perfect, Indirect Speech, `Before / After` & `No sooner / Hardly`',
+    coreRule:
+      '`Sub + had + V3 + before + V2` ↔ `Sub + V2 + after + Sub + had + V3`. Inversion: `No sooner had + S + V3 ... than + V2` vs `Hardly/Scarcely had + S + V3 ... when/before + V2`. Past reporting (`said/knew/discovered/asserted`) + earlier action (`the previous day`) → `had + V3` (while `the following month` → `would + V1`). Earlier ongoing duration (`all morning / 12 miles`) → `had been + V-ing`.',
+    shortcutTip: '`Before` → `had+V3` first · `After` → `had+V3` second · `No sooner → than` · `Hardly → when`.',
+  },
+  {
+    id: 'en-rfv-future-cond',
+    subject: 'english',
+    chapterId: 'right-form-of-verb',
+    chapterLabel: 'Right Form of Verb',
+    formulaTitle: 'Future Clauses, `By the time`, `In case / Unless` & 4 Conditionals',
+    coreRule:
+      '`when/before/until/as soon as/unless/provided` take **Present Indefinite** (no `will`, and `unless/until` take no `not`). `By the time + Present Indef / Next June ... for 50 years` → `will have (been) + V3`. `In case`: Present/Imperative → `V1`, Past main → `V2`. Conditionals: 1st (`If+V1 → will+V1` / `Should you...`), 2nd (`If+V2/were → would+V1` / `Had I wings...`), 3rd (`If+had+V3 → would have+V3`), Ellipsis (`If detected early`).',
+    shortcutTip: '`Had I + Noun` = 2nd (`would + V1`) · `Had I + V3` = 3rd (`would have + V3`) · `By the time` → `will have + V3`.',
+  },
+  {
+    id: 'en-rfv-unreal-subjunctive',
+    subject: 'english',
+    chapterId: 'right-form-of-verb',
+    chapterLabel: 'Right Form of Verb',
+    formulaTitle: 'Unreal Past (`Wish, High time, As if`), `Since` Sequence & Subjunctive',
+    coreRule:
+      '`Present Since V2` vs `Past Since had+V3`. `Present As if V2 (were)` vs `Past As if had+V3`. `I wish / If only / Would that`: `were / could + V1` (present), `would + V1` (annoyance), `had + V3` (past regret). `It is (high) time + Sub + V2` vs `+ to + V1`. Mandative Subjunctive (`recommend/suggest/insist/imperative + that + Sub`) always takes **Base Verb (`take / be`)** regardless of person or tense.',
+    shortcutTip: '`Present + since/as if + V2` · `Past + since/as if + had+V3` · `It is high time + S + V2` · `recommend that + S + V1/be`.',
+  },
+  {
+    id: 'en-rfv-causative-participle',
+    subject: 'english',
+    chapterId: 'right-form-of-verb',
+    chapterLabel: 'Right Form of Verb',
+    formulaTitle: 'Causatives (`Have/Get/Make/Let/Help`), Perception Verbs & Participles',
+    coreRule:
+      'Active person: `have/make/let + Obj + V1`, `get + Obj + to V1`, `help + Obj + V1/to V1`. Passive thing: `have/get + Thing + V3` (`had book Xeroxed`, `got transcripts sent`), `be made + to V1`, `let + Obj + be + V3`. Perception (`see/hear/watch`) takes `Obj + V1 / V-ing` (no `to`). Opening clauses: Active done = `Having + V3`; Passive = `Being + V3`; Different subjects = Nominative Absolute (`Everyone having left`, `It being a very hot day`).',
+    shortcutTip: '`have + thing + V3` · `get + person + to V1` · `be made + to V1` · Perception active = NO `to`.',
+  },
+  {
+    id: 'en-rfv-gerund-infinitive',
+    subject: 'english',
+    chapterId: 'right-form-of-verb',
+    chapterLabel: 'Right Form of Verb',
+    formulaTitle: 'Gerund vs Infinitive, `...to + V-ing`, `Prefer`, `Forbid` & Perfect Infinitive',
+    coreRule:
+      'Gerund (`V-ing`) follows: `avoid, mind, postpone, put off, deny, regret, suggest, escape (being V3), no use in, waste of money, spend hours` & `to`-prepositions (`look forward to, with a view to, be/get used to, prefer V-ing to V-ing`). Meaning shifts: `stop + V-ing` (quit) vs `to V1` (pause in order to); `thing + need/want + V-ing / to be V3`. `know/teach + how + to V1`; `forbid + Obj + to V1` (no `not`); negative infinitive = `not to + V1`; `cannot help + V-ing`; `is said/thought + to have (been) + V3` (past) vs `to + V1` (future).',
+    shortcutTip: '`look forward to / with a view to / used to` + `V-ing` · `not to + V1` · `teach how to + V1`.',
+  },
+  {
+    id: 'en-rfv-modals-idioms',
+    subject: 'english',
+    chapterId: 'right-form-of-verb',
+    chapterLabel: 'Right Form of Verb',
+    formulaTitle: 'Modals, Semi-Modals (`Need/Dare`), `Lest`, `Had better` & `Would rather`',
+    coreRule:
+      'Never pair `can be able to`; single past success = `was able to`. Deductions/Regret: `must have + V3` (certain past), `could have been + V3`, `ought to have + V3`. Semi-modals `need/dare` in negative/interrogative take NO `-s` and NO `to` (`He dare not challenge`, `needn’t bring`). `lest + Sub + should/might + V1` (no `not`). `had better (not) + V1`. `would rather + V1 than V1` vs `Sub1 + would rather + Sub2 + V2`. `used to + V1` (discontinued habit) vs `be/get used to + V-ing`.',
+    shortcutTip: '`lest → should + V1` · `had better not + V1` · `Sub1 would rather Sub2 + V2` · `dare not + V1`.',
+  },
+  {
+    id: 'en-rfv-passive-inversion',
+    subject: 'english',
+    chapterId: 'right-form-of-verb',
+    chapterLabel: 'Right Form of Verb',
+    formulaTitle: 'Passive Voice, Quasi-Passive, Inversion (`Never before`) & `But for`',
+    coreRule:
+      'Non-agent subjects take Passive (`is broadcast`, `is being repaired`, `was slightly injured`, `The building is lying half done`). `The + Adj` (`the weak`) takes Plural verb (`are`); `Some of + plural N` takes `have`. Quasi-passive (`Honey tastes sweet` = active form, passive sense). Inversion after negative/time opener (`Never before have so many people...`, `Only then did I understand`, `Only after the meeting did...`). `But for + NP`: Past = `would have + V3`; Present = `would + V1`. `Let’s..., shall we?`.',
+    shortcutTip: '`Never before / Only then / Only after` → Auxiliary before Subject · `But for` (past) → `would have + V3`.',
+  },
+  {
+    id: 'en-rfv-sva',
+    subject: 'english',
+    chapterId: 'right-form-of-verb',
+    chapterLabel: 'Right Form of Verb',
+    formulaTitle: 'Subject-Verb Agreement, Relative Clause Trap & Quantitative Concord',
+    coreRule:
+      '`Each/One/Either/Neither of + Plural N` → **Singular Verb** (`One of my friends is`, `Each of the scripts has been`), EXCEPT relative clause (`One of the proposals that were submitted ... is`). `Neither...nor / Either...or` agrees with the **nearest (2nd) subject**; `along with / as well as / together with` agrees with the **1st subject**. `A number of + Plural V` vs `The number of + Singular V`. `A series of / The list of` → Singular V. Single-unit amounts (`Ten thousand dollars is`), `-s` diseases/subjects (`Mumps is`), paired idioms (`Slow and steady wins`) take **Singular Verb**.',
+    shortcutTip: '`along with/as well as` → 1st Subject · `neither..nor` → 2nd Subject · `A number of` = plural vs `The number of` = singular.',
+  },
+  {
+    id: 'en-rfv-forms-wordclass',
+    subject: 'english',
+    chapterId: 'right-form-of-verb',
+    chapterLabel: 'Right Form of Verb',
+    formulaTitle: 'Confusing Irregular Verbs (`Lie/Lay/Dive`), Verb Formation & Word Class',
+    coreRule:
+      '`lie` (recline: `lie-lay-lain`, `The boy lay on the floor`, `trees were lying`) vs `lay` (place: `lay-laid-laid`) vs `lie` (falsehood: `lie-lied-lied`). Past participle of `dive` = `dived` only (`dove` V2 only); `spit → spat → spat`; `wear → wore → worn`. Verb formations: `ability → enable`, `politics → politicize`, `number → number/enumerate`; `Annihilate` & `Interest` act as Verbs. Functional shift: `They while their evening` (`while` = verb), `skies cleared` (`cleared` = verb); `inside` cannot be a verb.',
+    shortcutTip: '`lie (recline) → lay → lain` · V3 of `dive` = `dived` · `ability → enable` · `politics → politicize`.',
+  },
+
   // ======================== BANGLA: SANDHI ========================
   {
     id: 'bn-sandhi-dirgha',
@@ -1300,6 +1422,33 @@ function classifyNounDeterminerArticleNumber(item: StudyMcqItem): string {
   return 'en-ndan-number-plurals';
 }
 
+function classifyRightFormOfVerb(item: StudyMcqItem): string {
+  const n = item.number;
+  if ((n >= 1 && n <= 25) || n === 235) return 'en-rfv-present-stative';
+  if ((n >= 26 && n <= 46) || n === 233) return 'en-rfv-perfect-vs-cont';
+  if ((n >= 47 && n <= 68) || n === 231 || n === 232) return 'en-rfv-past-forms';
+  if (n >= 69 && n <= 88) return 'en-rfv-past-perf-seq';
+  if (n >= 89 && n <= 106) return 'en-rfv-future-cond';
+  if ((n >= 107 && n <= 124) || n === 228) return 'en-rfv-unreal-subjunctive';
+  if ((n >= 125 && n <= 142) || n === 230) return 'en-rfv-causative-participle';
+  if (
+    (n >= 143 && n <= 166) ||
+    n === 229 ||
+    n === 234 ||
+    n === 236 ||
+    n === 237 ||
+    n === 238 ||
+    n === 239
+  ) {
+    return 'en-rfv-gerund-infinitive';
+  }
+  if ((n >= 167 && n <= 186) || n === 240) return 'en-rfv-modals-idioms';
+  if ((n >= 187 && n <= 200) || n === 227) return 'en-rfv-passive-inversion';
+  if (n >= 201 && n <= 213) return 'en-rfv-sva';
+  if (n >= 214 && n <= 226) return 'en-rfv-forms-wordclass';
+  return 'en-rfv-passive-inversion';
+}
+
 function classifyItem(item: StudyMcqItem): string {
   switch (item.topic) {
     case 'preposition':
@@ -1310,6 +1459,8 @@ function classifyItem(item: StudyMcqItem): string {
       return classifyGerundParticiple(item);
     case 'noun-determiner-article-number':
       return classifyNounDeterminerArticleNumber(item);
+    case 'right-form-of-verb':
+      return classifyRightFormOfVerb(item);
     case 'sandhi':
       return classifyBanglaSandhi(item);
     case 'math-exponent':
@@ -1350,6 +1501,7 @@ const SUBJECT_CHAPTERS: Record<CoreConceptSubject, Array<{ id: string; label: st
     { id: 'sentence', label: 'Sentence Transformation' },
     { id: 'gerund-participle', label: 'Gerund & Participle' },
     { id: 'noun-determiner-article-number', label: 'Noun, Determiner, Article & Number' },
+    { id: 'right-form-of-verb', label: 'Right Form of Verb' },
   ],
   bangla: [
     { id: 'all', label: 'সব নিয়ম (All)' },

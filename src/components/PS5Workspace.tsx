@@ -56,6 +56,7 @@ import { ProgressRing } from './ProgressRing';
 import { ProgressView } from './ProgressView';
 import { PREVIOUS_BCS_EXAMS, PREVIOUS_BCS_TOTAL_QUESTIONS, PreviousBcsExam } from '../data/previousBcsQuestions';
 import { QuizViewer } from './QuizViewer';
+import { RightFormOfVerbLectureViewer } from './RightFormOfVerbLectureViewer';
 import { SandhiLectureViewer } from './SandhiLectureViewer';
 import { StudioActionTarget, StudioCommandPalette } from './StudioCommandPalette';
 import { StudioActiveViewer, StudioSubject } from './StudioWorkspace';
@@ -378,6 +379,21 @@ export const PS5Workspace: React.FC<PS5WorkspaceProps> = ({
             moduleMeta: m,
           };
         }
+        if (m.id === 'right-form-of-verb') {
+          return {
+            id: m.id,
+            subject: 'english',
+            badge: 'ENGLISH GRAMMAR',
+            shortLabel: 'Right Form of Verb',
+            title: m.title,
+            subtitle: m.subtitle,
+            accentFrom: '#1d4ed8',
+            accentTo: '#38bdf8',
+            spotlightColor: 'rgba(56, 189, 248, 0.28)',
+            icon: BookText,
+            moduleMeta: m,
+          };
+        }
         if (m.id === 'sandhi') {
           return {
             id: m.id,
@@ -640,6 +656,20 @@ export const PS5Workspace: React.FC<PS5WorkspaceProps> = ({
           />
         );
       }
+      if (activeViewer.quizId === 'right-form-of-verb') {
+        return (
+          <RightFormOfVerbLectureViewer
+            onBack={() => onOpenViewer(null)}
+            onOpenStudy={() => onOpenViewer({ kind: 'study', quizId: 'right-form-of-verb' })}
+            onStartQuiz={() => {
+              onSyncStats();
+              onOpenViewer({ kind: 'quiz', quizId: 'right-form-of-verb' });
+            }}
+            isDarkActive={isDarkActive}
+            onToggleTheme={() => onChangeTheme(isDarkActive ? 'light' : 'dark')}
+          />
+        );
+      }
       if (activeViewer.quizId === 'sandhi') {
         return (
           <SandhiLectureViewer
@@ -816,6 +846,7 @@ export const PS5Workspace: React.FC<PS5WorkspaceProps> = ({
   const focusedModHasLecture =
     focusedModMeta.id === 'gerund-participle' ||
     focusedModMeta.id === 'noun-determiner-article-number' ||
+    focusedModMeta.id === 'right-form-of-verb' ||
     focusedModMeta.id === 'sandhi' ||
     focusedModMeta.id === 'math-exponent' ||
     focusedModMeta.id === 'bank-math-exponent' ||
@@ -1421,6 +1452,7 @@ export const PS5Workspace: React.FC<PS5WorkspaceProps> = ({
                           quizId: focusedModMeta.id as
                             | 'gerund-participle'
                             | 'noun-determiner-article-number'
+                            | 'right-form-of-verb'
                             | 'sandhi'
                             | 'math-exponent'
                             | 'bank-math-exponent'
@@ -1433,7 +1465,8 @@ export const PS5Workspace: React.FC<PS5WorkspaceProps> = ({
                       <BookText className="h-4 w-4" />
                       <span>
                         {focusedModMeta.id === 'gerund-participle' ||
-                        focusedModMeta.id === 'noun-determiner-article-number'
+                        focusedModMeta.id === 'noun-determiner-article-number' ||
+                        focusedModMeta.id === 'right-form-of-verb'
                           ? 'Rules & Notes'
                           : 'Lecture'}
                       </span>

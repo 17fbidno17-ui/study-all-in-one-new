@@ -1,5 +1,6 @@
 import { GERUND_PARTICIPLE_MCQS } from './gerundParticipleMcqs';
 import { NOUN_DETERMINER_ARTICLE_NUMBER_MCQS } from './nounDeterminerArticleNumberMcqs';
+import { RIGHT_FORM_OF_VERB_MCQS } from './rightFormOfVerbMcqs';
 import { BANK_MATH_EXPONENT_MCQS, MATH_EXPONENT_MCQS, MATH_LOGARITHM_MCQS } from './mathMcqs';
 import { MATH_SIMPLE_EQUATION_MCQS } from './simpleEquationMcqs';
 import { BLOOD_RELATION_MCQS, CODING_DECODING_MCQS } from './mentalAbilityMcqs';
@@ -12,6 +13,7 @@ export type McqTopic =
   | 'sentence'
   | 'gerund-participle'
   | 'noun-determiner-article-number'
+  | 'right-form-of-verb'
   | 'sandhi'
   | 'math-exponent'
   | 'bank-math-exponent'
@@ -10357,6 +10359,7 @@ export const MCQ_STUDY_BANK: StudyMcqItem[] = [
   },
   ...GERUND_PARTICIPLE_MCQS,
   ...NOUN_DETERMINER_ARTICLE_NUMBER_MCQS,
+  ...RIGHT_FORM_OF_VERB_MCQS,
   ...MATH_EXPONENT_MCQS,
   ...BANK_MATH_EXPONENT_MCQS,
   ...MATH_LOGARITHM_MCQS,

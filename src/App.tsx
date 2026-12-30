@@ -43,6 +43,7 @@ import {
   MentalSubView,
 } from './components/MentalAbilitySection';
 import { LumiaScreen, LumiaWorkspace } from './components/LumiaWorkspace';
+import { MatrixScreen, MatrixWorkspace } from './components/MatrixWorkspace';
 import { ModelTestSection } from './components/ModelTestSection';
 import { Nokia1100Screen, Nokia1100Workspace } from './components/Nokia1100Workspace';
 import { Nokia2700Workspace, NokiaScreen } from './components/Nokia2700Workspace';
@@ -118,6 +119,7 @@ function computeAllStats(): Record<QuizId, QuizProgressStats> {
     sentence: statsFor('sentence'),
     'gerund-participle': statsFor('gerund-participle'),
     'noun-determiner-article-number': statsFor('noun-determiner-article-number'),
+    'right-form-of-verb': statsFor('right-form-of-verb'),
     sandhi: statsFor('sandhi'),
     'math-exponent': statsFor('math-exponent'),
     'bank-math-exponent': statsFor('bank-math-exponent'),
@@ -171,6 +173,7 @@ export default function App() {
       saved === 'lumia' ||
       saved === 'nokia2700' ||
       saved === 'nokia1100' ||
+      saved === 'matrix' ||
       saved === 'classic'
     ) {
       return saved;
@@ -179,6 +182,7 @@ export default function App() {
   });
   const [auraScreen, setAuraScreen] = useState<AuraScreen>('home');
   const [lumiaScreen, setLumiaScreen] = useState<LumiaScreen>('home');
+  const [matrixScreen, setMatrixScreen] = useState<MatrixScreen>('home');
   const [nokiaScreen, setNokiaScreen] = useState<NokiaScreen>('menu');
   const [nokia1100Screen, setNokia1100Screen] = useState<Nokia1100Screen>('menu');
   const [ps5Screen, setPs5Screen] = useState<PS5Screen>('hub');
@@ -207,6 +211,7 @@ export default function App() {
   const tabHistoryRef = useRef<AppTab[]>([]);
   const auraHistoryRef = useRef<AuraScreen[]>([]);
   const lumiaHistoryRef = useRef<LumiaScreen[]>([]);
+  const matrixHistoryRef = useRef<MatrixScreen[]>([]);
   const nokiaHistoryRef = useRef<NokiaScreen[]>([]);
   const nokia1100HistoryRef = useRef<Nokia1100Screen[]>([]);
   const ps5HistoryRef = useRef<PS5Screen[]>([]);
@@ -259,6 +264,7 @@ export default function App() {
           savedUi === 'lumia' ||
           savedUi === 'nokia2700' ||
           savedUi === 'nokia1100' ||
+          savedUi === 'matrix' ||
           savedUi === 'classic'
         ) {
           setUiMode(savedUi);
@@ -630,6 +636,69 @@ export default function App() {
       return false;
     }
 
+    if (uiMode === 'matrix') {
+      if (studioActiveViewer !== null) {
+        setStudioActiveViewer(null);
+        return true;
+      }
+      if (matrixScreen === 'exam' && selectedModelTestNumber !== null) {
+        setSelectedModelTestNumber(null);
+        return true;
+      }
+      if (matrixScreen === 'prev-bcs' && selectedPreviousBcsExamId !== null) {
+        setSelectedPreviousBcsExamId(null);
+        return true;
+      }
+      if (matrixScreen === 'p2a' && p2aSubjectId !== null) {
+        setP2aSubjectId(null);
+        return true;
+      }
+      if (matrixScreen === 'games' && selectedGame !== null) {
+        setSelectedGame(null);
+        return true;
+      }
+      if (
+        matrixScreen === 'english' ||
+        matrixScreen === 'bangla' ||
+        matrixScreen === 'math' ||
+        matrixScreen === 'mental'
+      ) {
+        const cur = studioFolderBySubject[matrixScreen];
+        if (matrixScreen === 'mental') {
+          if (cur.part !== null || cur.topic !== null) {
+            setStudioFolderBySubject((prev) => ({
+              ...prev,
+              mental: { part: null, topic: null },
+            }));
+            return true;
+          }
+          setMatrixScreen(matrixHistoryRef.current.pop() ?? 'home');
+          return true;
+        }
+        if (cur.topic !== null) {
+          setStudioFolderBySubject((prev) => ({
+            ...prev,
+            [matrixScreen]: { part: cur.part, topic: null },
+          }));
+          return true;
+        }
+        if (cur.part !== null) {
+          setStudioFolderBySubject((prev) => ({
+            ...prev,
+            [matrixScreen]: { part: null, topic: null },
+          }));
+          return true;
+        }
+        setMatrixScreen(matrixHistoryRef.current.pop() ?? 'home');
+        return true;
+      }
+      if (matrixScreen !== 'home') {
+        setMatrixScreen(matrixHistoryRef.current.pop() ?? 'home');
+        return true;
+      }
+      return false;
+    }
+
     if (uiMode === 'nokia1100') {
       if (studioActiveViewer !== null) {
         setStudioActiveViewer(null);
@@ -958,6 +1027,7 @@ export default function App() {
     mathPart,
     mathSubView,
     mathTopic,
+    matrixScreen,
     mentalChapter,
     mentalSubView,
     nokia1100Screen,
@@ -1241,7 +1311,13 @@ export default function App() {
             (lumiaScreen === 'exam' && selectedModelTestNumber !== null) ||
             (lumiaScreen === 'prev-bcs' && selectedPreviousBcsExamId !== null) ||
             (lumiaScreen === 'games' && selectedGame !== null)
-          : uiMode === 'nokia2700'
+          : uiMode === 'matrix'
+            ? studioActiveViewer !== null ||
+              (matrixScreen === 'p2a' && p2aSubjectId !== null) ||
+              (matrixScreen === 'exam' && selectedModelTestNumber !== null) ||
+              (matrixScreen === 'prev-bcs' && selectedPreviousBcsExamId !== null) ||
+              (matrixScreen === 'games' && selectedGame !== null)
+            : uiMode === 'nokia2700'
             ? studioActiveViewer !== null ||
               (nokiaScreen === 'p2a' && p2aSubjectId !== null) ||
               (nokiaScreen === 'exam' && selectedModelTestNumber !== null) ||
@@ -1401,6 +1477,26 @@ export default function App() {
     [lumiaScreen]
   );
 
+  const openMatrixScreen = useCallback(
+    (next: MatrixScreen) => {
+      tryAutoFullscreen();
+      setStudioActiveViewer(null);
+      if (next !== matrixScreen) {
+        if (next === 'home') {
+          matrixHistoryRef.current = [];
+        } else {
+          const stack = matrixHistoryRef.current;
+          if (stack[stack.length - 1] !== matrixScreen) {
+            stack.push(matrixScreen);
+          }
+          pushBrowserNavStep(`matrixScreen:${next}`);
+        }
+      }
+      setMatrixScreen(next);
+    },
+    [matrixScreen]
+  );
+
   const openNokiaScreen = useCallback(
     (next: NokiaScreen) => {
       tryAutoFullscreen();
@@ -1520,6 +1616,7 @@ export default function App() {
     tabHistoryRef.current = [];
     auraHistoryRef.current = [];
     lumiaHistoryRef.current = [];
+    matrixHistoryRef.current = [];
     nokiaHistoryRef.current = [];
     nokia1100HistoryRef.current = [];
     ps5HistoryRef.current = [];
@@ -1530,6 +1627,7 @@ export default function App() {
     setSelectedGame(null);
     setAuraScreen('home');
     setLumiaScreen('home');
+    setMatrixScreen('home');
     setNokiaScreen('menu');
     setNokia1100Screen('menu');
     setPs5Screen('hub');
@@ -1546,6 +1644,7 @@ export default function App() {
       ) => {
         if (uiMode === 'aura') openAuraScreen(section);
         else if (uiMode === 'lumia') openLumiaScreen(section);
+        else if (uiMode === 'matrix') openMatrixScreen(section);
         else if (uiMode === 'nokia2700') openNokiaScreen(section);
         else if (uiMode === 'nokia1100') openNokia1100Screen(section);
         else if (uiMode === 'ps5') {
@@ -1612,6 +1711,7 @@ export default function App() {
       openAuraScreen,
       openGame,
       openLumiaScreen,
+      openMatrixScreen,
       openNokia1100Screen,
       openNokiaScreen,
       openP2ASubject,
@@ -1651,6 +1751,13 @@ export default function App() {
       if (uiMode === 'aura') {
         const { subject: sub, path } = folderPathForQuiz(id);
         openAuraScreen(sub);
+        setStudioFolderBySubject((prev) => ({ ...prev, [sub]: path }));
+        openStudioViewer({ kind: 'quiz', quizId: id });
+        return;
+      }
+      if (uiMode === 'matrix') {
+        const { subject: sub, path } = folderPathForQuiz(id);
+        openMatrixScreen(sub);
         setStudioFolderBySubject((prev) => ({ ...prev, [sub]: path }));
         openStudioViewer({ kind: 'quiz', quizId: id });
         return;
@@ -1712,6 +1819,11 @@ export default function App() {
         handleEnglishPart('grammar');
         handleEnglishTopic('noun-determiner-article-number');
         openEnglishSubView('noun-quiz');
+      } else if (id === 'right-form-of-verb') {
+        openTab('english');
+        handleEnglishPart('grammar');
+        handleEnglishTopic('right-form-of-verb');
+        openEnglishSubView('verb-quiz');
       } else {
         openTab('english');
         handleEnglishPart('grammar');
@@ -1732,6 +1844,7 @@ export default function App() {
       openEnglishSubView,
       openLumiaScreen,
       openMathSubView,
+      openMatrixScreen,
       openMentalSubView,
       openNokia1100Screen,
       openNokiaScreen,
@@ -1832,6 +1945,42 @@ export default function App() {
         <LumiaWorkspace
           activeScreen={lumiaScreen}
           onChangeScreen={openLumiaScreen}
+          folderBySubject={studioFolderBySubject}
+          onChangeFolder={handleStudioFolderChange}
+          activeViewer={studioActiveViewer}
+          onOpenViewer={openStudioViewer}
+          p2aSubjectId={p2aSubjectId}
+          onSelectP2ASubject={openP2ASubject}
+          selectedModelTestNumber={selectedModelTestNumber}
+          onSelectModelTestNumber={openModelTestNumber}
+          selectedPreviousBcsExamId={selectedPreviousBcsExamId}
+          onSelectPreviousBcsExamId={openPreviousBcsExamId}
+          selectedGame={selectedGame}
+          onSelectGame={openGame}
+          statsByQuiz={statsByQuiz}
+          onSyncStats={syncStats}
+          onJumpToQuiz={handleProgressJumpToQuiz}
+          onQuickJump={handleStudioQuickJump}
+          themeMode={themeMode}
+          onChangeTheme={setThemeMode}
+          uiMode={uiMode}
+          onChangeUiMode={handleUiModeSwitch}
+          isDarkActive={isDarkActive}
+          totalAnswered={totalAnswered}
+          totalQuestions={totalQuestions}
+        />
+        <OfflineIndicator />
+        {exitToastNode}
+      </>
+    );
+  }
+
+  if (uiMode === 'matrix') {
+    return (
+      <>
+        <MatrixWorkspace
+          activeScreen={matrixScreen}
+          onChangeScreen={openMatrixScreen}
           folderBySubject={studioFolderBySubject}
           onChangeFolder={handleStudioFolderChange}
           activeViewer={studioActiveViewer}

@@ -61,6 +61,13 @@ const EXPLICIT_TOPIC_META: Partial<Record<McqTopic, TopicMetadata>> = {
     label: 'Noun, Determiner, Article & Number',
     shortLabel: 'Noun & Det.',
   },
+  'right-form-of-verb': {
+    topic: 'right-form-of-verb',
+    subject: 'english',
+    subjectLabel: 'English',
+    label: 'Right Form of Verb',
+    shortLabel: 'Right Form of Verb',
+  },
   sandhi: {
     topic: 'sandhi',
     subject: 'bangla',

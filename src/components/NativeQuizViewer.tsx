@@ -125,6 +125,12 @@ function msgFor(pct: number, topic: McqTopic): string {
     if (pct >= 50) return 'Good effort! Revise the PAD trick, Determiner table, and Number endings in Lecture.';
     return 'Keep practicing — review the Lecture & Rules sections and try again.';
   }
+  if (topic === 'right-form-of-verb') {
+    if (pct >= 90) return 'Excellent command of Right Form of Verb, Tense Sequence & Modals!';
+    if (pct >= 75) return 'Great score! Review missed Causative, Subjunctive, and Conditional traps in MCQ Study.';
+    if (pct >= 50) return 'Good effort! Revise the Tense tables and ...to + V-ing rules in Lecture.';
+    return 'Keep practicing — review the Rules & Notes sections and try again.';
+  }
   if (pct >= 90) return 'Outstanding preparation! Strong command of Exponent bank math.';
   if (pct >= 75) return 'Great job! Review the solutions for missed questions to master the chapter.';
   if (pct >= 50) return 'Good effort! Revise the Working Tools and patterns in Lecture.';

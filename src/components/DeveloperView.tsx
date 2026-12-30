@@ -16,6 +16,7 @@ import {
   Sparkles,
   Square,
   Sun,
+  Terminal,
   UserCheck,
   Users,
   Volume2,
@@ -52,7 +53,7 @@ import { LoginPage } from './LoginPage';
 import { UpdateCard } from './UpdateCard';
 
 export type ThemeMode = 'system' | 'light' | 'dark';
-export type UiMode = 'classic' | 'studio' | 'ps5' | 'aura' | 'lumia' | 'nokia2700' | 'nokia1100';
+export type UiMode = 'classic' | 'studio' | 'ps5' | 'aura' | 'lumia' | 'nokia2700' | 'nokia1100' | 'matrix';
 
 interface DeveloperViewProps {
   themeMode: ThemeMode;
@@ -195,6 +196,14 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
         '2003 FSTN classic monochrome silver-grey daylight / night backlit LCD, single-item Menu Cycler, block progress gauge, and classic 1-0 keypad deck.',
       icon: Smartphone,
     },
+    {
+      id: 'matrix',
+      name: 'The Matrix',
+      badge: 'Digital Rain UI',
+      description:
+        'Animated digital rain canvas, deep obsidian terminal surfaces, phosphor emerald green highlights, and full Construct navigation.',
+      icon: Terminal,
+    },
   ];
 
   const accentGradient =
@@ -210,7 +219,9 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
               ? 'from-[#124191] to-[#1e64c8]'
               : uiMode === 'nokia1100'
                 ? 'from-[#272a25] to-[#5a5e57]'
-                : 'from-[#0099FF] to-[#12B7F5]';
+                : uiMode === 'matrix'
+                  ? 'from-[#045d23] to-[#00b831]'
+                  : 'from-[#0099FF] to-[#12B7F5]';
 
   const avatarBg =
     uiMode === 'studio'
@@ -225,7 +236,9 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
               ? 'bg-[#124191]'
               : uiMode === 'nokia1100'
                 ? 'bg-[#272a25]'
-                : 'bg-[#0099FF]';
+                : uiMode === 'matrix'
+                  ? 'bg-[#057a2e]'
+                  : 'bg-[#0099FF]';
 
   const activeModeLabel =
     uiMode === 'studio'
@@ -240,7 +253,9 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
               ? 'Nokia 2700 Classic'
               : uiMode === 'nokia1100'
                 ? 'Nokia 1100'
-                : 'Classic Explorer';
+                : uiMode === 'matrix'
+                  ? 'The Matrix'
+                  : 'Classic Explorer';
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6 lg:py-8">
@@ -255,7 +270,9 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
                 ? 'border-[#124191]/25 bg-[#124191]/[0.06] text-slate-800 dark:border-[#3b82f6]/30 dark:bg-[#2563eb]/12 dark:text-slate-100'
                 : uiMode === 'nokia1100'
                   ? 'border-[#272a25]/45 bg-[#b8bcb5]/75 text-[#171916] dark:border-[#6d726b]/55 dark:bg-[#222522] dark:text-[#d9dcd7]'
-                  : 'border-[#0099FF]/25 bg-[#0099FF]/[0.06] text-slate-800 dark:border-[#38BDF8]/30 dark:bg-[#38BDF8]/10 dark:text-slate-100'
+                  : uiMode === 'matrix'
+                    ? 'border-[#057a2e]/30 bg-[#057a2e]/10 text-[#072610] dark:border-[#00ff41]/30 dark:bg-[#00ff41]/10 dark:text-[#dcffe3]'
+                    : 'border-[#0099FF]/25 bg-[#0099FF]/[0.06] text-slate-800 dark:border-[#38BDF8]/30 dark:bg-[#38BDF8]/10 dark:text-slate-100'
         }`}
       >
         <Sparkles
@@ -268,7 +285,9 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
                   ? 'text-[#124191] dark:text-[#60a5fa]'
                   : uiMode === 'nokia1100'
                     ? 'text-[#171916] dark:text-[#d9dcd7]'
-                    : 'text-[#0099FF] dark:text-[#38BDF8]'
+                    : uiMode === 'matrix'
+                      ? 'text-[#057a2e] dark:text-[#00ff41]'
+                      : 'text-[#0099FF] dark:text-[#38BDF8]'
           }`}
         />
         <p className="min-w-0 leading-relaxed">
@@ -382,7 +401,9 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
                           ? 'bg-[#124191] text-white'
                           : uiMode === 'nokia1100'
                             ? 'bg-[#171916] text-[#c4c8c0] dark:bg-[#d9dcd7] dark:text-[#121412]'
-                            : 'bg-[#0099FF] text-white'
+                            : uiMode === 'matrix'
+                              ? 'bg-[#057a2e] text-white dark:bg-[#00ff41] dark:text-[#020803]'
+                              : 'bg-[#0099FF] text-white'
                   : 'bg-slate-200 text-slate-700 dark:bg-[#262a34] dark:text-slate-300'
               }`}
             >
@@ -435,7 +456,9 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
                           ? 'bg-[#124191] text-white'
                           : uiMode === 'nokia1100'
                             ? 'bg-[#171916] text-[#c4c8c0] dark:bg-[#d9dcd7] dark:text-[#121412]'
-                            : 'bg-[#0099FF] text-white'
+                            : uiMode === 'matrix'
+                              ? 'bg-[#057a2e] text-white dark:bg-[#00ff41] dark:text-[#020803]'
+                              : 'bg-[#0099FF] text-white'
                   : 'bg-slate-200 text-slate-700 dark:bg-[#262a34] dark:text-slate-300'
               }`}
             >
@@ -469,7 +492,9 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
                       ? 'bg-[#124191]/10 text-[#124191] dark:bg-[#3b82f6]/15 dark:text-[#60a5fa]'
                       : uiMode === 'nokia1100'
                         ? 'bg-[#171916]/12 text-[#171916] dark:bg-[#6d726b]/25 dark:text-[#d9dcd7]'
-                        : 'bg-[#0099FF]/10 text-[#0099FF] dark:bg-[#38BDF8]/15 dark:text-[#38BDF8]'
+                        : uiMode === 'matrix'
+                          ? 'bg-[#057a2e]/12 text-[#057a2e] dark:bg-[#00ff41]/15 dark:text-[#00ff41]'
+                          : 'bg-[#0099FF]/10 text-[#0099FF] dark:bg-[#38BDF8]/15 dark:text-[#38BDF8]'
               }`}
             >
               <Users className="h-5 w-5" />
@@ -602,7 +627,9 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
                       ? 'bg-[#124191]/10 text-[#124191] dark:bg-[#3b82f6]/15 dark:text-[#60a5fa]'
                       : uiMode === 'nokia1100'
                         ? 'bg-[#171916]/12 text-[#171916] dark:bg-[#6d726b]/25 dark:text-[#d9dcd7]'
-                        : 'bg-[#0099FF]/10 text-[#0099FF] dark:bg-[#38BDF8]/15 dark:text-[#38BDF8]'
+                        : uiMode === 'matrix'
+                          ? 'bg-[#057a2e]/12 text-[#057a2e] dark:bg-[#00ff41]/15 dark:text-[#00ff41]'
+                          : 'bg-[#0099FF]/10 text-[#0099FF] dark:bg-[#38BDF8]/15 dark:text-[#38BDF8]'
               }`}
             >
               <Cloud className="h-5 w-5" />
@@ -723,7 +750,7 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
               Interface Layout (UI Mode)
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Switch anytime between Classic Explorer, Atelier Studio, PS5 Horizon, Aura Glass, Nokia Lumia, Nokia 2700 Classic, and Nokia 1100. All study progress stays synced.
+              Switch anytime between Classic Explorer, Atelier Studio, PS5 Horizon, Aura Glass, Nokia Lumia, Nokia 2700 Classic, Nokia 1100, and The Matrix. All study progress stays synced.
             </p>
           </div>
           <span
@@ -740,7 +767,9 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
                         ? 'text-[#124191] dark:text-[#60a5fa]'
                         : uiMode === 'nokia1100'
                           ? 'text-[#272a25] dark:text-[#d9dcd7]'
-                          : 'text-[#0099FF] dark:text-[#38BDF8]'
+                          : uiMode === 'matrix'
+                            ? 'text-[#057a2e] dark:text-[#00ff41]'
+                            : 'text-[#0099FF] dark:text-[#38BDF8]'
             }`}
           >
             Active: {activeModeLabel}
@@ -768,7 +797,9 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
                         ? 'border-[#124191] bg-[#124191]/[0.08] dark:border-[#60a5fa] dark:bg-[#2563eb]/[0.16]'
                         : opt.id === 'nokia1100'
                           ? 'border-[#272a25] bg-[#c4c8c0]/55 dark:border-[#6d726b] dark:bg-[#181a18]'
-                          : 'border-[#0099FF] bg-[#0099FF]/[0.06] dark:border-[#38BDF8] dark:bg-[#38BDF8]/[0.1]';
+                          : opt.id === 'matrix'
+                            ? 'border-[#057a2e] bg-[#057a2e]/10 dark:border-[#00ff41] dark:bg-[#00ff41]/12'
+                            : 'border-[#0099FF] bg-[#0099FF]/[0.06] dark:border-[#38BDF8] dark:bg-[#38BDF8]/[0.1]';
             const iconBg =
               opt.id === 'studio'
                 ? active
@@ -794,9 +825,13 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
                           ? active
                             ? 'bg-[#171916] text-[#c4c8c0] dark:bg-[#d9dcd7] dark:text-[#121412]'
                             : 'bg-slate-100 text-slate-600 dark:bg-[#262a34] dark:text-slate-300'
-                          : active
-                            ? 'bg-[#0099FF] text-white'
-                            : 'bg-slate-100 text-slate-600 dark:bg-[#262a34] dark:text-slate-300';
+                          : opt.id === 'matrix'
+                            ? active
+                              ? 'bg-[#057a2e] text-white dark:bg-[#00ff41] dark:text-[#020803]'
+                              : 'bg-slate-100 text-slate-600 dark:bg-[#262a34] dark:text-slate-300'
+                            : active
+                              ? 'bg-[#0099FF] text-white'
+                              : 'bg-slate-100 text-slate-600 dark:bg-[#262a34] dark:text-slate-300';
 
             return (
               <div
@@ -845,7 +880,9 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
                                     ? 'text-[#124191] dark:text-[#60a5fa]'
                                     : opt.id === 'nokia1100'
                                       ? 'text-[#272a25] dark:text-[#d9dcd7]'
-                                      : 'text-[#0099FF] dark:text-[#38BDF8]'
+                                      : opt.id === 'matrix'
+                                        ? 'text-[#057a2e] dark:text-[#00ff41]'
+                                        : 'text-[#0099FF] dark:text-[#38BDF8]'
                         }`}
                       />
                     )}
@@ -925,7 +962,9 @@ export const DeveloperView: React.FC<DeveloperViewProps> = ({
                               ? 'bg-[#124191] text-white dark:bg-[#2563eb]'
                               : uiMode === 'nokia1100'
                                 ? 'bg-[#171916] text-[#c4c8c0] dark:bg-[#d9dcd7] dark:text-[#121412]'
-                                : 'bg-white text-[#0099FF] shadow-xs dark:bg-[#262a34] dark:text-[#38BDF8]'
+                                : uiMode === 'matrix'
+                                  ? 'bg-[#057a2e] text-white dark:bg-[#00ff41] dark:text-[#020803]'
+                                  : 'bg-white text-[#0099FF] shadow-xs dark:bg-[#262a34] dark:text-[#38BDF8]'
                       : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
                   }`}
                 >

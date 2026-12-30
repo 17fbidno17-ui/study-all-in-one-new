@@ -64,6 +64,7 @@ import { ProgressRing } from './ProgressRing';
 import { ProgressView } from './ProgressView';
 import { PREVIOUS_BCS_EXAMS, PREVIOUS_BCS_TOTAL_QUESTIONS, PreviousBcsExam } from '../data/previousBcsQuestions';
 import { QuizViewer } from './QuizViewer';
+import { RightFormOfVerbLectureViewer } from './RightFormOfVerbLectureViewer';
 import { SandhiLectureViewer } from './SandhiLectureViewer';
 import { StudioActionTarget, StudioCommandPalette } from './StudioCommandPalette';
 import { StudioActiveViewer, StudioFolderPath, StudioSubject } from './StudioWorkspace';
@@ -265,6 +266,17 @@ export const AuraWorkspace: React.FC<AuraWorkspaceProps> = ({
           icon: BookText,
           onClick: () => onOpenViewer({ kind: 'lecture', quizId: 'noun-determiner-article-number' }),
         });
+      } else if (mod.id === 'right-form-of-verb') {
+        cards.push({
+          id: 'lecture',
+          kicker: 'Study Notes',
+          title: 'Rules & Notes',
+          subtitle: 'Tense sequence, conditionals, causatives, modals & passives',
+          meta: 'Lecture',
+          washClass,
+          icon: BookText,
+          onClick: () => onOpenViewer({ kind: 'lecture', quizId: 'right-form-of-verb' }),
+        });
       } else if (mod.id === 'sandhi') {
         cards.push(
           {
@@ -395,9 +407,9 @@ export const AuraWorkspace: React.FC<AuraWorkspaceProps> = ({
           cards: [
             {
               id: 'grammar',
-              kicker: '3 Chapters',
+              kicker: `${ENGLISH_GRAMMAR_MODULES.length} Chapters`,
               title: 'Grammar',
-              subtitle: 'Preposition, Sentence Transformation & Gerund and Participle',
+              subtitle: 'Preposition, Sentence, Gerund, Noun & Right Form of Verb',
               meta: `${englishStats.total} Qs`,
               washClass: 'aura-wash-english',
               icon: BookOpenCheck,
@@ -456,7 +468,9 @@ export const AuraWorkspace: React.FC<AuraWorkspaceProps> = ({
             meta: `${statsByQuiz[m.id].answered}/${m.totalQuestions} Qs`,
             washClass: 'aura-wash-english',
             icon:
-              m.id === 'gerund-participle' || m.id === 'noun-determiner-article-number'
+              m.id === 'gerund-participle' ||
+              m.id === 'noun-determiner-article-number' ||
+              m.id === 'right-form-of-verb'
                 ? Layers
                 : m.id === 'sentence'
                   ? FileText
@@ -765,6 +779,20 @@ export const AuraWorkspace: React.FC<AuraWorkspaceProps> = ({
             onStartQuiz={() => {
               onSyncStats();
               onOpenViewer({ kind: 'quiz', quizId: 'noun-determiner-article-number' });
+            }}
+            isDarkActive={isDarkActive}
+            onToggleTheme={() => onChangeTheme(isDarkActive ? 'light' : 'dark')}
+          />
+        );
+      }
+      if (activeViewer.quizId === 'right-form-of-verb') {
+        return (
+          <RightFormOfVerbLectureViewer
+            onBack={() => onOpenViewer(null)}
+            onOpenStudy={() => onOpenViewer({ kind: 'study', quizId: 'right-form-of-verb' })}
+            onStartQuiz={() => {
+              onSyncStats();
+              onOpenViewer({ kind: 'quiz', quizId: 'right-form-of-verb' });
             }}
             isDarkActive={isDarkActive}
             onToggleTheme={() => onChangeTheme(isDarkActive ? 'light' : 'dark')}

@@ -60,6 +60,7 @@ import { P2ASuggestionSection } from './P2ASuggestionSection';
 import { PreviousBcsSection } from './PreviousBcsSection';
 import { ProgressView } from './ProgressView';
 import { QuizViewer } from './QuizViewer';
+import { RightFormOfVerbLectureViewer } from './RightFormOfVerbLectureViewer';
 import { SandhiLectureViewer } from './SandhiLectureViewer';
 import { StudioActionTarget, StudioCommandPalette } from './StudioCommandPalette';
 import { StudioActiveViewer, StudioFolderPath, StudioSubject } from './StudioWorkspace';
@@ -522,6 +523,7 @@ export const Nokia1100Workspace: React.FC<Nokia1100WorkspaceProps> = ({
       if (
         mod.id === 'gerund-participle' ||
         mod.id === 'noun-determiner-article-number' ||
+        mod.id === 'right-form-of-verb' ||
         mod.id === 'sandhi' ||
         mod.id === 'math-exponent' ||
         mod.id === 'bank-math-exponent' ||
@@ -537,7 +539,9 @@ export const Nokia1100Workspace: React.FC<Nokia1100WorkspaceProps> = ({
               ? 'Gerund vs Participle structured guide'
               : mod.id === 'noun-determiner-article-number'
                 ? 'Noun, Determiner, Article & Number guide'
-                : mod.id === 'sandhi'
+                : mod.id === 'right-form-of-verb'
+                  ? 'Tense sequence, conditionals, causatives & modals'
+                  : mod.id === 'sandhi'
                   ? 'স্বর, ব্যঞ্জন ও বিসর্গ সন্ধি'
                   : mod.id === 'math-logarithm'
                     ? 'লগারিদমের সূত্র ও সমাধান'
@@ -646,7 +650,9 @@ export const Nokia1100Workspace: React.FC<Nokia1100WorkspaceProps> = ({
               subtitle: `${mod.source} · ${s.answered}/${mod.totalQuestions} done`,
               meta: `${s.completion}%`,
               icon:
-                mod.id === 'gerund-participle' || mod.id === 'noun-determiner-article-number'
+                mod.id === 'gerund-participle' ||
+                mod.id === 'noun-determiner-article-number' ||
+                mod.id === 'right-form-of-verb'
                   ? FileText
                   : CheckSquare,
               progressPercent: s.completion,
@@ -991,6 +997,26 @@ export const Nokia1100Workspace: React.FC<Nokia1100WorkspaceProps> = ({
             onStartQuiz={() => {
               onSyncStats();
               onOpenViewer({ kind: 'quiz', quizId: 'noun-determiner-article-number' });
+            }}
+            isDarkActive={isDarkActive}
+            onToggleTheme={() => onChangeTheme(isDarkActive ? 'light' : 'dark')}
+          />
+        );
+      }
+      if (mod.id === 'right-form-of-verb') {
+        return (
+          <RightFormOfVerbLectureViewer
+            onBack={() => {
+              onSyncStats();
+              onOpenViewer(null);
+            }}
+            onOpenStudy={() => {
+              onSyncStats();
+              onOpenViewer({ kind: 'study', quizId: 'right-form-of-verb' });
+            }}
+            onStartQuiz={() => {
+              onSyncStats();
+              onOpenViewer({ kind: 'quiz', quizId: 'right-form-of-verb' });
             }}
             isDarkActive={isDarkActive}
             onToggleTheme={() => onChangeTheme(isDarkActive ? 'light' : 'dark')}

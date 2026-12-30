@@ -39,7 +39,16 @@
           var useDark = mode === 'dark' || (mode === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
           document.documentElement.classList.toggle('dark', useDark);
           var rawUi = localStorage.getItem('eng2nd_ui_mode');
-          var ui = rawUi === 'studio' || rawUi === 'ps5' ? rawUi : 'classic';
+          var ui =
+            rawUi === 'studio' ||
+            rawUi === 'ps5' ||
+            rawUi === 'aura' ||
+            rawUi === 'lumia' ||
+            rawUi === 'nokia2700' ||
+            rawUi === 'nokia1100' ||
+            rawUi === 'matrix'
+              ? rawUi
+              : 'classic';
           document.documentElement.setAttribute('data-ui', ui);
         } catch (e) {}
       })();

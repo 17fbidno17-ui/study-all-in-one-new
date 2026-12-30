@@ -39,6 +39,7 @@ import { NativeQuizViewer } from './NativeQuizViewer';
 import { NounLectureViewer } from './NounLectureViewer';
 import { ProgressRing } from './ProgressRing';
 import { QuizViewer } from './QuizViewer';
+import { RightFormOfVerbLectureViewer } from './RightFormOfVerbLectureViewer';
 import { SandhiLectureViewer } from './SandhiLectureViewer';
 import { TopicCoreRulesViewer } from './TopicCoreRulesViewer';
 
@@ -61,6 +62,7 @@ export type StudioActiveViewer =
       quizId:
         | 'gerund-participle'
         | 'noun-determiner-article-number'
+        | 'right-form-of-verb'
         | 'sandhi'
         | 'math-exponent'
         | 'bank-math-exponent'
@@ -159,6 +161,16 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = ({
           subtitle: 'Noun kinds, PAD trick, Determiners, Articles & Number plurals',
           rightLabel: 'Lecture',
           onClick: () => onOpenViewer({ kind: 'lecture', quizId: 'noun-determiner-article-number' }),
+        });
+      } else if (mod.id === 'right-form-of-verb') {
+        files.push({
+          id: 'lecture',
+          kind: 'file',
+          icon: <BookText className="h-4 w-4" />,
+          title: 'Rules & Notes',
+          subtitle: 'Tense sequence, conditionals, causatives, modals & passives',
+          rightLabel: 'Lecture',
+          onClick: () => onOpenViewer({ kind: 'lecture', quizId: 'right-form-of-verb' }),
         });
       } else if (mod.id === 'sandhi') {
         files.push(
@@ -338,7 +350,9 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = ({
             id: m.id,
             kind: 'folder',
             icon:
-              m.id === 'gerund-participle' || m.id === 'noun-determiner-article-number' ? (
+              m.id === 'gerund-participle' ||
+              m.id === 'noun-determiner-article-number' ||
+              m.id === 'right-form-of-verb' ? (
                 <Layers className="h-4 w-4" />
               ) : m.id === 'sentence' ? (
                 <FileText className="h-4 w-4" />
@@ -616,6 +630,20 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = ({
             onStartQuiz={() => {
               onSyncStats();
               onOpenViewer({ kind: 'quiz', quizId: 'noun-determiner-article-number' });
+            }}
+            isDarkActive={isDarkActive}
+            onToggleTheme={onToggleTheme}
+          />
+        );
+      }
+      if (activeViewer.quizId === 'right-form-of-verb') {
+        return (
+          <RightFormOfVerbLectureViewer
+            onBack={() => onOpenViewer(null)}
+            onOpenStudy={() => onOpenViewer({ kind: 'study', quizId: 'right-form-of-verb' })}
+            onStartQuiz={() => {
+              onSyncStats();
+              onOpenViewer({ kind: 'quiz', quizId: 'right-form-of-verb' });
             }}
             isDarkActive={isDarkActive}
             onToggleTheme={onToggleTheme}

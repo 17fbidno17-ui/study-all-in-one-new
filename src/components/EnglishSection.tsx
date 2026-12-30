@@ -24,6 +24,7 @@ import { NativeQuizViewer } from './NativeQuizViewer';
 import { NounLectureViewer } from './NounLectureViewer';
 import { ProgressRing } from './ProgressRing';
 import { QuizViewer } from './QuizViewer';
+import { RightFormOfVerbLectureViewer } from './RightFormOfVerbLectureViewer';
 import { TopicCoreRulesViewer } from './TopicCoreRulesViewer';
 
 export type EnglishPart = 'grammar' | 'literature' | null;
@@ -32,6 +33,7 @@ export type EnglishTopicId =
   | 'sentence'
   | 'gerund-participle'
   | 'noun-determiner-article-number'
+  | 'right-form-of-verb'
   | null;
 export type EnglishSubView =
   | 'overview'
@@ -49,6 +51,10 @@ export type EnglishSubView =
   | 'noun-study'
   | 'noun-core'
   | 'noun-quiz'
+  | 'verb-lecture'
+  | 'verb-study'
+  | 'verb-core'
+  | 'verb-quiz'
   | 'bcs-study'
   | 'bcs-quiz';
 
@@ -101,7 +107,9 @@ export const EnglishSection: React.FC<EnglishSectionProps> = ({
           ? 'gerund participle infinitive verbal noun master english magic'
           : mod.id === 'noun-determiner-article-number'
             ? 'noun determiner article number countable uncountable singular plural master english magic preceptors'
-            : '';
+            : mod.id === 'right-form-of-verb'
+              ? 'right form of verb tense sequence conditional unreal past subjunctive causative modal semi modal lest had better would rather used to passive master'
+              : '';
       return (
         mod.title.toLowerCase().includes(q) ||
         mod.subtitle.toLowerCase().includes(q) ||
@@ -255,6 +263,42 @@ export const EnglishSection: React.FC<EnglishSectionProps> = ({
     );
   }
 
+  if (subView === 'verb-lecture') {
+    return (
+      <RightFormOfVerbLectureViewer
+        onBack={() => onChangeSubView('overview')}
+        onOpenStudy={() => onChangeSubView('verb-study')}
+        onStartQuiz={() => {
+          onSyncStats();
+          onChangeSubView('verb-quiz');
+        }}
+        isDarkActive={isDarkActive}
+        onToggleTheme={onToggleTheme}
+      />
+    );
+  }
+
+  if (subView === 'verb-study') {
+    const mod = ENGLISH_GRAMMAR_MODULES[4];
+    return (
+      <McqStudyViewer
+        topic="right-form-of-verb"
+        title={mod.title}
+        subtitle={`${mod.source} · ${mod.totalQuestions} MCQs`}
+        onBack={() => {
+          onSyncStats();
+          onChangeSubView('overview');
+        }}
+        onStartQuiz={() => {
+          onSyncStats();
+          onChangeSubView('verb-quiz');
+        }}
+        isDarkActive={isDarkActive}
+        onToggleTheme={onToggleTheme}
+      />
+    );
+  }
+
   if (subView === 'preposition-core') {
     const mod = ENGLISH_GRAMMAR_MODULES[0];
     return (
@@ -359,6 +403,39 @@ export const EnglishSection: React.FC<EnglishSectionProps> = ({
     );
   }
 
+  if (subView === 'verb-core') {
+    const mod = ENGLISH_GRAMMAR_MODULES[4];
+    return (
+      <TopicCoreRulesViewer
+        topic="right-form-of-verb"
+        title={mod.title}
+        subtitle={`${mod.source} · ${mod.totalQuestions} Qs → Core Rules`}
+        onBack={() => onChangeSubView('overview')}
+        onStartQuiz={() => {
+          onSyncStats();
+          onChangeSubView('verb-quiz');
+        }}
+        onSyncStats={onSyncStats}
+        isDarkActive={isDarkActive}
+        onToggleTheme={onToggleTheme}
+      />
+    );
+  }
+
+  if (subView === 'verb-quiz') {
+    const mod = ENGLISH_GRAMMAR_MODULES[4];
+    return (
+      <NativeQuizViewer
+        activeModule={mod}
+        topic="right-form-of-verb"
+        onBack={() => onChangeSubView('overview')}
+        onSyncStats={onSyncStats}
+        isDarkActive={isDarkActive}
+        onToggleTheme={onToggleTheme}
+      />
+    );
+  }
+
   const activeQuizModule =
     subView === 'preposition'
       ? ENGLISH_GRAMMAR_MODULES[0]
@@ -403,7 +480,7 @@ export const EnglishSection: React.FC<EnglishSectionProps> = ({
             kind="folder"
             icon={<Folder className="h-4 w-4" />}
             title="English Grammar"
-            subtitle={`4 topics · ${totalQuestions} Qs · Preposition, Sentence, Gerund & Noun/Det/Article/Number`}
+            subtitle={`5 topics · ${totalQuestions} Qs · Preposition, Sentence, Gerund, Noun & Right Form of Verb`}
             rightLabel={`${totalQuestions} Qs`}
             progressPercent={grammarCompletion}
             onClick={() => {
@@ -486,6 +563,7 @@ export const EnglishSection: React.FC<EnglishSectionProps> = ({
           const st = statsByQuiz[selectedTopicMeta.id];
           const isGerund = selectedTopicMeta.id === 'gerund-participle';
           const isNoun = selectedTopicMeta.id === 'noun-determiner-article-number';
+          const isVerb = selectedTopicMeta.id === 'right-form-of-verb';
           const topicKey = selectedTopicMeta.id;
           const coreCount = getTopicConceptSummary(topicKey).totalConcepts;
           const studyView: EnglishSubView =
@@ -495,7 +573,9 @@ export const EnglishSection: React.FC<EnglishSectionProps> = ({
                 ? 'gerund-study'
                 : isNoun
                   ? 'noun-study'
-                  : 'sentence-study';
+                  : isVerb
+                    ? 'verb-study'
+                    : 'sentence-study';
           const coreView: EnglishSubView =
             selectedTopicMeta.id === 'preposition'
               ? 'preposition-core'
@@ -503,7 +583,9 @@ export const EnglishSection: React.FC<EnglishSectionProps> = ({
                 ? 'gerund-core'
                 : isNoun
                   ? 'noun-core'
-                  : 'sentence-core';
+                  : isVerb
+                    ? 'verb-core'
+                    : 'sentence-core';
           const quizView: EnglishSubView =
             selectedTopicMeta.id === 'preposition'
               ? 'preposition'
@@ -511,7 +593,9 @@ export const EnglishSection: React.FC<EnglishSectionProps> = ({
                 ? 'gerund-quiz'
                 : isNoun
                   ? 'noun-quiz'
-                  : 'sentence';
+                  : isVerb
+                    ? 'verb-quiz'
+                    : 'sentence';
           const statusText = st.hasActiveBatch
             ? `Batch in progress (${st.activeBatchPos}/${st.activeBatchTotal})`
             : st.answered > 0
@@ -569,10 +653,16 @@ export const EnglishSection: React.FC<EnglishSectionProps> = ({
                     subtitle={
                       isNoun
                         ? 'Noun kinds, PAD trick, Determiners, Articles & Number plurals'
-                        : '7 positions, comparison table & tricks'
+                        : isVerb
+                          ? 'Tense sequence, conditionals, causatives, modals & passives'
+                          : '7 positions, comparison table & tricks'
                     }
                     rightLabel="Lecture"
-                    onClick={() => onChangeSubView(isNoun ? 'noun-lecture' : 'gerund-lecture')}
+                    onClick={() =>
+                      onChangeSubView(
+                        isNoun ? 'noun-lecture' : isVerb ? 'verb-lecture' : 'gerund-lecture'
+                      )
+                    }
                   />
                 )}
                 <ExplorerRow
@@ -696,7 +786,8 @@ export const EnglishSection: React.FC<EnglishSectionProps> = ({
                         mod.id === 'preposition' ||
                           mod.id === 'sentence' ||
                           mod.id === 'gerund-participle' ||
-                          mod.id === 'noun-determiner-article-number'
+                          mod.id === 'noun-determiner-article-number' ||
+                          mod.id === 'right-form-of-verb'
                           ? mod.id
                           : null
                       );

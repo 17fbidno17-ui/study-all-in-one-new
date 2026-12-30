@@ -14,6 +14,7 @@ const TOPIC_START_NUMBER: Record<McqTopic, number> = {
   sentence: 201,
   'gerund-participle': 201,
   'noun-determiner-article-number': 201,
+  'right-form-of-verb': 241,
   sandhi: 251,
   'math-exponent': 201,
   'bank-math-exponent': 201,

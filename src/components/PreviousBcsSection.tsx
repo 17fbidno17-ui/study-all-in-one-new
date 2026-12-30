@@ -46,6 +46,7 @@ const TOPIC_DISPLAY_LABELS: Record<string, string> = {
   sentence: 'Sentence',
   'gerund-participle': 'Gerund & Participle',
   'noun-determiner-article-number': 'Noun · Det · Art · Num',
+  'right-form-of-verb': 'Right Form of Verb',
   sandhi: 'সন্ধি',
   'math-exponent': 'সূচক',
   'bank-math-exponent': 'Bank Math · Exponent',

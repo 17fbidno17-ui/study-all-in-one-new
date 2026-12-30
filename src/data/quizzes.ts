@@ -1,5 +1,6 @@
 import { GERUND_PARTICIPLE_MCQS } from './gerundParticipleMcqs';
 import { NOUN_DETERMINER_ARTICLE_NUMBER_MCQS } from './nounDeterminerArticleNumberMcqs';
+import { RIGHT_FORM_OF_VERB_MCQS } from './rightFormOfVerbMcqs';
 import {
   BANK_MATH_EXPONENT_MCQS,
   MATH_EXPONENT_MCQS,
@@ -21,6 +22,7 @@ export type QuizId =
   | 'sentence'
   | 'gerund-participle'
   | 'noun-determiner-article-number'
+  | 'right-form-of-verb'
   | 'sandhi'
   | 'math-exponent'
   | 'bank-math-exponent'
@@ -149,6 +151,26 @@ export const ENGLISH_GRAMMAR_MODULES: QuizModuleMeta[] = [
     answerKey: [
       ...NOUN_DETERMINER_ARTICLE_NUMBER_MCQS,
       ...bcsExtraFor('noun-determiner-article-number'),
+    ].map((q) => q.correctIndex),
+  },
+  {
+    id: 'right-form-of-verb',
+    subject: 'english',
+    subSection: 'grammar',
+    kicker: 'English Grammar · Topic 05',
+    title: 'Right Form of Verb',
+    shortTitle: 'Right Form of Verb',
+    subtitle:
+      'Tense Sequence, Subject-Verb Agreement, Verb Forms, Conditionals, Subjunctive, Causatives, Gerund vs Infinitive & Modals + 240 deduplicated PYQs.',
+    source: 'MASTER, Eminent 7 in 1 & Preceptors’ Digest',
+    htmlPath: '',
+    storageKey: 'rightFormOfVerbQuiz_v1',
+    totalQuestions:
+      RIGHT_FORM_OF_VERB_MCQS.length + bcsExtraFor('right-form-of-verb').length,
+    hasLecture: true,
+    answerKey: [
+      ...RIGHT_FORM_OF_VERB_MCQS,
+      ...bcsExtraFor('right-form-of-verb'),
     ].map((q) => q.correctIndex),
   },
 ];

@@ -2150,3 +2150,382 @@
 [data-ui="nokia1100"] .fixed.inset-0 iframe {
   background-color: var(--n11-bg) !important;
 }
+
+/* =====================================================================
+   THE MATRIX UI MODE (CONSTRUCT TERMINAL & DIGITAL RAIN THEME)
+   Dark Mode: Deep CRT Obsidian (#020603) + Phosphor Green (#00FF41) bloom.
+   Light Mode ("The Construct"): Bright Construct Archive (#F4FAF5) + Deep Jade (#057A2E).
+   ===================================================================== */
+
+:root[data-ui="matrix"] {
+  --mx-bg: #f4faf5;
+  --mx-surface: rgba(251, 254, 251, 0.92);
+  --mx-surface-alt: #e7f3ea;
+  --mx-ink: #052910;
+  --mx-muted: #1e5730;
+  --mx-border: #add6b8;
+  --mx-border-strong: #057a2e;
+  --mx-accent: #057a2e;
+  --mx-accent-hi: #00a832;
+  --mx-accent-ink: #ffffff;
+  --mx-glow: 0 10px 28px -12px rgba(5, 122, 46, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  --mx-glow-hover: 0 14px 32px -12px rgba(5, 122, 46, 0.34), 0 0 0 1px rgba(5, 122, 46, 0.28);
+}
+
+:root[data-ui="matrix"].dark {
+  --mx-bg: #020603;
+  --mx-surface: rgba(5, 17, 8, 0.84);
+  --mx-surface-alt: #081e0d;
+  --mx-ink: #e2ffe8;
+  --mx-muted: #84df9c;
+  --mx-border: rgba(0, 255, 65, 0.24);
+  --mx-border-strong: rgba(0, 255, 65, 0.72);
+  --mx-accent: #00ff41;
+  --mx-accent-hi: #6eff94;
+  --mx-accent-ink: #020803;
+  --mx-glow: 0 12px 32px -12px rgba(0, 0, 0, 0.75), 0 0 22px -10px rgba(0, 255, 65, 0.26), inset 0 1px 0 rgba(0, 255, 65, 0.12);
+  --mx-glow-hover: 0 16px 36px -12px rgba(0, 0, 0, 0.85), 0 0 28px -6px rgba(0, 255, 65, 0.42), inset 0 1px 0 rgba(0, 255, 65, 0.25);
+}
+
+[data-ui="matrix"],
+[data-ui="matrix"] body,
+[data-ui="matrix"] .matrix-shell {
+  background-color: var(--mx-bg) !important;
+  color: var(--mx-ink);
+}
+
+/* Subtle CRT Scanline + Vignette Atmosphere */
+[data-ui="matrix"] .matrix-shell::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 2px,
+    rgba(0, 255, 65, 0.025) 3px,
+    transparent 4px
+  );
+}
+
+:root[data-ui="matrix"]:not(.dark) .matrix-shell::before {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 3px,
+    rgba(5, 122, 46, 0.018) 4px
+  );
+}
+
+:root[data-ui="matrix"].dark .matrix-shell::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 85% 80% at 50% 45%,
+    transparent 48%,
+    rgba(1, 4, 2, 0.56) 100%
+  );
+}
+
+[data-ui="matrix"] .matrix-shell > div {
+  z-index: 2;
+}
+
+@keyframes matrixEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes matrixSheen {
+  0% {
+    transform: translate3d(-100%, 0, 0);
+  }
+  100% {
+    transform: translate3d(200%, 0, 0);
+  }
+}
+
+.matrix-enter {
+  animation: matrixEnter 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.matrix-panel {
+  background-color: var(--mx-surface);
+  border: 1px solid var(--mx-border);
+  box-shadow: var(--mx-glow);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.matrix-card {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--mx-surface);
+  border: 1px solid var(--mx-border);
+  box-shadow: var(--mx-glow);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition:
+    border-color 180ms ease,
+    background-color 180ms ease,
+    box-shadow 200ms ease,
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.matrix-card:hover,
+.matrix-card:focus-visible {
+  border-color: var(--mx-border-strong);
+  box-shadow: var(--mx-glow-hover);
+  transform: translate3d(0, -2px, 0);
+  outline: none;
+}
+
+/* Luminous Construct L-Bracket Reticle Corners */
+.matrix-reticle::before,
+.matrix-reticle::after {
+  content: '';
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+  opacity: 0.65;
+  transition: opacity 180ms ease, width 180ms ease, height 180ms ease;
+}
+
+.matrix-reticle::before {
+  top: 6px;
+  left: 6px;
+  border-top: 2px solid var(--mx-accent);
+  border-left: 2px solid var(--mx-accent);
+  border-top-left-radius: 3px;
+}
+
+.matrix-reticle::after {
+  bottom: 6px;
+  right: 6px;
+  border-bottom: 2px solid var(--mx-accent);
+  border-right: 2px solid var(--mx-accent);
+  border-bottom-right-radius: 3px;
+}
+
+.matrix-reticle:hover::before,
+.matrix-reticle:hover::after,
+.matrix-reticle:focus-visible::before,
+.matrix-reticle:focus-visible::after {
+  opacity: 1;
+  width: 18px;
+  height: 18px;
+}
+
+.matrix-nav-active {
+  background: linear-gradient(135deg, var(--mx-accent) 0%, var(--mx-accent-hi) 100%);
+  color: var(--mx-accent-ink);
+  box-shadow: var(--mx-glow);
+}
+
+.matrix-cta {
+  background: linear-gradient(135deg, var(--mx-accent) 0%, var(--mx-accent-hi) 100%);
+  color: var(--mx-accent-ink);
+  box-shadow: var(--mx-glow);
+  transition: transform 160ms ease, box-shadow 180ms ease, filter 160ms ease;
+}
+
+.matrix-cta:hover,
+.matrix-cta:focus-visible {
+  transform: translate3d(0, -1px, 0);
+  box-shadow: var(--mx-glow-hover);
+  filter: brightness(1.06);
+  outline: none;
+}
+
+.matrix-progress-fill {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(90deg, var(--mx-accent) 0%, var(--mx-accent-hi) 100%);
+  box-shadow: 0 0 12px rgba(0, 255, 65, 0.45);
+}
+
+.matrix-progress-fill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.42), transparent);
+  animation: matrixSheen 2.6s ease-in-out infinite;
+}
+
+:root[data-ui="matrix"].dark .matrix-phosphor-glow {
+  text-shadow: 0 0 12px rgba(0, 255, 65, 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .matrix-enter,
+  .matrix-progress-fill::after {
+    animation: none !important;
+  }
+}
+
+/* Matrix Phosphor Progress Rings */
+[data-ui="matrix"].dark svg circle.text-slate-200,
+[data-ui="matrix"].dark svg circle.dark\:text-slate-800 {
+  color: rgba(0, 255, 65, 0.14) !important;
+}
+
+[data-ui="matrix"].dark svg circle.text-\[\#0099FF\] {
+  filter: drop-shadow(0 0 5px rgba(0, 255, 65, 0.55));
+}
+
+/* Custom Matrix Scrollbars */
+[data-ui="matrix"] ::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+[data-ui="matrix"] ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+[data-ui="matrix"] ::-webkit-scrollbar-thumb {
+  background: var(--mx-border);
+  border-radius: 9999px;
+}
+
+[data-ui="matrix"] ::-webkit-scrollbar-thumb:hover {
+  background: var(--mx-border-strong);
+}
+
+/* Search Highlight Mark in Phosphor Green */
+[data-ui="matrix"] mark {
+  background-color: rgba(5, 122, 46, 0.18) !important;
+  color: #052910 !important;
+  border-radius: 3px;
+  padding: 0 2px;
+}
+
+:root[data-ui="matrix"].dark mark {
+  background-color: rgba(0, 255, 65, 0.24) !important;
+  color: #dcffe3 !important;
+  box-shadow: 0 0 8px rgba(0, 255, 65, 0.25);
+}
+
+/* Deep-Viewer & Child Component Harmonization in Matrix Mode */
+[data-ui="matrix"] .fixed.inset-0:not(canvas):not([role="dialog"]),
+[data-ui="matrix"] .min-h-dvh {
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+[data-ui="matrix"] [role="dialog"] > div {
+  background-color: var(--mx-surface-alt) !important;
+  border-color: var(--mx-border-strong) !important;
+  box-shadow: var(--mx-glow-hover) !important;
+}
+
+[data-ui="matrix"] .fixed.inset-0 > header,
+[data-ui="matrix"] header.sticky,
+[data-ui="matrix"] .sticky.top-0 {
+  background-color: var(--mx-surface) !important;
+  border-bottom: 1px solid var(--mx-border) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+[data-ui="matrix"] main .bg-white,
+[data-ui="matrix"] .fixed.inset-0 .bg-white,
+[data-ui="matrix"] main .bg-\[\#f5f6fa\],
+[data-ui="matrix"] .fixed.inset-0 .bg-\[\#f5f6fa\],
+[data-ui="matrix"] main .bg-slate-50,
+[data-ui="matrix"] .fixed.inset-0 .bg-slate-50 {
+  background-color: var(--mx-surface) !important;
+}
+
+[data-ui="matrix"].dark main .dark\:bg-\[\#1b1e24\],
+[data-ui="matrix"].dark .fixed.inset-0 .dark\:bg-\[\#1b1e24\],
+[data-ui="matrix"].dark main .dark\:bg-\[\#111318\],
+[data-ui="matrix"].dark .fixed.inset-0 .dark\:bg-\[\#111318\],
+[data-ui="matrix"].dark main .dark\:bg-\[\#262a34\],
+[data-ui="matrix"].dark .fixed.inset-0 .dark\:bg-\[\#262a34\],
+[data-ui="matrix"].dark main .dark\:bg-slate-900,
+[data-ui="matrix"].dark .fixed.inset-0 .dark\:bg-slate-900,
+[data-ui="matrix"].dark main .dark\:bg-slate-800,
+[data-ui="matrix"].dark .fixed.inset-0 .dark\:bg-slate-800 {
+  background-color: var(--mx-surface) !important;
+}
+
+[data-ui="matrix"] main .border,
+[data-ui="matrix"] .fixed.inset-0 .border,
+[data-ui="matrix"] main .border-slate-200,
+[data-ui="matrix"] main .border-slate-200\/80,
+[data-ui="matrix"] .fixed.inset-0 .border-slate-200\/80 {
+  border-color: var(--mx-border) !important;
+}
+
+[data-ui="matrix"].dark main .dark\:text-slate-100,
+[data-ui="matrix"].dark main .dark\:text-slate-200,
+[data-ui="matrix"].dark .fixed.inset-0 .dark\:text-slate-100,
+[data-ui="matrix"].dark .fixed.inset-0 .dark\:text-slate-200 {
+  color: #e2ffe8 !important;
+}
+
+[data-ui="matrix"].dark main .dark\:text-slate-300,
+[data-ui="matrix"].dark main .dark\:text-slate-400,
+[data-ui="matrix"].dark .fixed.inset-0 .dark\:text-slate-300,
+[data-ui="matrix"].dark .fixed.inset-0 .dark\:text-slate-400 {
+  color: #84df9c !important;
+}
+
+[data-ui="matrix"] input,
+[data-ui="matrix"] select,
+[data-ui="matrix"] textarea {
+  border-color: var(--mx-border) !important;
+  background-color: var(--mx-surface-alt) !important;
+  color: var(--mx-ink) !important;
+}
+
+[data-ui="matrix"] input:focus,
+[data-ui="matrix"] select:focus,
+[data-ui="matrix"] textarea:focus {
+  border-color: var(--mx-border-strong) !important;
+  outline: none !important;
+}
+
+[data-ui="matrix"] .bg-\[\#0099FF\],
+[data-ui="matrix"] main .bg-\[\#0099FF\],
+[data-ui="matrix"] .fixed.inset-0 .bg-\[\#0099FF\] {
+  background-color: var(--mx-accent) !important;
+  color: var(--mx-accent-ink) !important;
+}
+
+[data-ui="matrix"] .text-\[\#0099FF\],
+[data-ui="matrix"] .text-\[\#0077CC\] {
+  color: #057a2e !important;
+}
+
+[data-ui="matrix"].dark .dark\:text-\[\#38BDF8\],
+[data-ui="matrix"].dark .text-\[\#0099FF\],
+[data-ui="matrix"].dark .text-\[\#0077CC\] {
+  color: #00ff41 !important;
+}
+
+[data-ui="matrix"] .from-\[\#0099FF\].to-\[\#12B7F5\],
+[data-ui="matrix"] main .from-\[\#0099FF\].to-\[\#12B7F5\] {
+  --tw-gradient-from: #045d23;
+  --tw-gradient-to: #00b831;
+}
+
+[data-ui="matrix"] .fixed.inset-0 iframe {
+  background-color: var(--mx-bg) !important;
+}
+
+

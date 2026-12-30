@@ -71,6 +71,7 @@ import { PreviousBcsSection } from './PreviousBcsSection';
 import { ProgressView } from './ProgressView';
 import { PREVIOUS_BCS_EXAMS, PREVIOUS_BCS_TOTAL_QUESTIONS, PreviousBcsExam } from '../data/previousBcsQuestions';
 import { QuizViewer } from './QuizViewer';
+import { RightFormOfVerbLectureViewer } from './RightFormOfVerbLectureViewer';
 import { SandhiLectureViewer } from './SandhiLectureViewer';
 import { StudioActionTarget, StudioCommandPalette } from './StudioCommandPalette';
 import { StudioActiveViewer, StudioFolderPath, StudioSubject } from './StudioWorkspace';
@@ -320,6 +321,7 @@ export const LumiaWorkspace: React.FC<LumiaWorkspaceProps> = ({
       if (
         mod.id === 'gerund-participle' ||
         mod.id === 'noun-determiner-article-number' ||
+        mod.id === 'right-form-of-verb' ||
         mod.id === 'sandhi' ||
         mod.id === 'math-exponent' ||
         mod.id === 'bank-math-exponent' ||
@@ -335,7 +337,9 @@ export const LumiaWorkspace: React.FC<LumiaWorkspaceProps> = ({
               ? 'gerund vs participle structured guide'
               : mod.id === 'noun-determiner-article-number'
                 ? 'noun, determiner, article & number guide'
-                : mod.id === 'sandhi'
+                : mod.id === 'right-form-of-verb'
+                  ? 'tense sequence, conditionals, causatives & modals'
+                  : mod.id === 'sandhi'
                   ? 'স্বর, ব্যঞ্জন ও বিসর্গ সন্ধি'
                   : mod.id === 'math-logarithm'
                     ? 'লগারিদমের সূত্র ও সমাধান'
@@ -443,7 +447,9 @@ export const LumiaWorkspace: React.FC<LumiaWorkspaceProps> = ({
               meta: `${s.completion}%`,
               color: TILE_COLORS.english,
               icon:
-                mod.id === 'gerund-participle' || mod.id === 'noun-determiner-article-number'
+                mod.id === 'gerund-participle' ||
+                mod.id === 'noun-determiner-article-number' ||
+                mod.id === 'right-form-of-verb'
                   ? FileText
                   : CheckSquare,
               progressPercent: s.completion,
@@ -765,6 +771,26 @@ export const LumiaWorkspace: React.FC<LumiaWorkspaceProps> = ({
             onStartQuiz={() => {
               onSyncStats();
               onOpenViewer({ kind: 'quiz', quizId: 'noun-determiner-article-number' });
+            }}
+            isDarkActive={isDarkActive}
+            onToggleTheme={() => onChangeTheme(isDarkActive ? 'light' : 'dark')}
+          />
+        );
+      }
+      if (mod.id === 'right-form-of-verb') {
+        return (
+          <RightFormOfVerbLectureViewer
+            onBack={() => {
+              onSyncStats();
+              onOpenViewer(null);
+            }}
+            onOpenStudy={() => {
+              onSyncStats();
+              onOpenViewer({ kind: 'study', quizId: 'right-form-of-verb' });
+            }}
+            onStartQuiz={() => {
+              onSyncStats();
+              onOpenViewer({ kind: 'quiz', quizId: 'right-form-of-verb' });
             }}
             isDarkActive={isDarkActive}
             onToggleTheme={() => onChangeTheme(isDarkActive ? 'light' : 'dark')}
