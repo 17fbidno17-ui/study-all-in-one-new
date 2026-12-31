@@ -47,8 +47,8 @@ export const PREVIOUS_BCS_51: PreviousBcsExam = {
       subject: 'Math',
       chapterTopic: 'math-exponent',
       question: '$\\sqrt[12]{2^8 \\sqrt{2^6 \\sqrt{2^4}}}$ এর সরল মান কত?',
-      options: ['4', '2', '16', '2'],
-      correctIndex: 1,
+      options: ['4', '8', '16', '2'],
+      correctIndex: 3,
       explanation:
         'ভেতর থেকে সরল করি:\n√(2⁴) = 2²\n⇒ √(2⁶ · 2²) = √(2⁸)\n= 2⁴\nএখন,\n¹²√(2⁸ · 2⁴) = ¹²√(2¹²)\n∴ মান = 2',
     },

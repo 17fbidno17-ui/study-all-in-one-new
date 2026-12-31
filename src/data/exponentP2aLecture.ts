@@ -78,7 +78,7 @@ export const MATH_EXPONENT_P2A_LECTURE: MathBookChapterSection[] = [
       {
         type: 'sectionBanner',
         title: 'দ্বিঘাত সূচকীয় সমীকরণ ও ঋণাত্মক ঘাত',
-        subtitle: 'বিসিএস প্রিলি ও লিখিত পরীক্ষায় সর্বাধিক পুনরাবৃত্ত প্যার্টান',
+        subtitle: 'বিসিএস প্রিলি ও লিখিত পরীক্ষায় সর্বাধিক পুনরাবৃত্ত প্যাটার্ন',
       },
       {
         type: 'twoColTable',

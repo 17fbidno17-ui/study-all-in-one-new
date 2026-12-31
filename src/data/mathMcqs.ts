@@ -6,7 +6,7 @@ export const MATH_EXPONENT_MCQS: StudyMcqItem[] = [
     topic: 'math-exponent',
     language: 'bangla',
     number: 1,
-    question: '$a^0 = কত?$',
+    question: '$a^0 =$ কত?',
     options: ['$1$', '$0$', '$a$', '$2$'],
     correctIndex: 0,
     exams: ['বিএসটিআই ল্যাব সহকারী-১০', '৩১তম বিসিএস (মানসিক দক্ষতা)', 'BCS Preliminary Analysis'],
@@ -33,7 +33,7 @@ export const MATH_EXPONENT_MCQS: StudyMcqItem[] = [
     topic: 'math-exponent',
     language: 'bangla',
     number: 3,
-    question: '$7^0 = কত?$',
+    question: '$7^0 =$ কত?',
     options: ['$1$', '$0$', '$7$', '$2$'],
     correctIndex: 0,
     exams: ['আইন, বিচার ও সংসদ মন্ত্রণালয়-১২'],
@@ -213,7 +213,7 @@ export const MATH_EXPONENT_MCQS: StudyMcqItem[] = [
     repeatCount: 2,
     importance: 3,
     explanation:
-      'সমাধান:\n$(\\sqrt{3} \\times \\sqrt{5})^4 = (\\sqrt{3})^4 \\times (\\sqrt{5})^4 = \\{(\\sqrt{3})^2\\}^2 \\times \\{(\\sqrt{5})^2\\}^2 = 3^2 \\times 5^2 = 9 \\times 25 = 225$\nঅথবা আরো সহজে:\n$(\\sqrt{3} \\times \\sqrt{5})^4 = (\\sqrt{15})^4 = (\\sqrt{15})^4 = 15^2 = 225$\nLearning point: পাওয়ার একই হলে সম্পূর্ণটার উপর Whole power দেয়া যায়। যেমন: $\\sqrt{2} \\times \\sqrt{3} = \\sqrt{6}$, $\\sqrt[3]{5} \\times \\sqrt[3]{3} = \\sqrt[3]{15}$ (ব্যাখ্যা: $\\sqrt[3]{5} \\times \\sqrt[3]{3} = 5^{\\frac{1}{3}} \\times 3^{\\frac{1}{3}} = (15)^{\\frac{1}{3}} = \\sqrt[3]{15}$)।',
+      'সমাধান:\n$(\\sqrt{3} \\times \\sqrt{5})^4 = (\\sqrt{3})^4 \\times (\\sqrt{5})^4 = \\{(\\sqrt{3})^2\\}^2 \\times \\{(\\sqrt{5})^2\\}^2 = 3^2 \\times 5^2 = 9 \\times 25 = 225$\nঅথবা আরো সহজে:\n$(\\sqrt{3} \\times \\sqrt{5})^4 = (\\sqrt{15})^4 = 15^2 = 225$\nLearning point: পাওয়ার একই হলে সম্পূর্ণটার উপর Whole power দেয়া যায়। যেমন: $\\sqrt{2} \\times \\sqrt{3} = \\sqrt{6}$, $\\sqrt[3]{5} \\times \\sqrt[3]{3} = \\sqrt[3]{15}$ (ব্যাখ্যা: $\\sqrt[3]{5} \\times \\sqrt[3]{3} = 5^{\\frac{1}{3}} \\times 3^{\\frac{1}{3}} = (15)^{\\frac{1}{3}} = \\sqrt[3]{15}$)।',
   },
   {
     id: 'math-exp-17',
@@ -334,7 +334,7 @@ export const MATH_EXPONENT_MCQS: StudyMcqItem[] = [
     repeatCount: 1,
     importance: 2,
     explanation:
-      'সমাধান:\n$x^4 = 81$ (ভিত্তি অথবা পাওয়ার মিলাতে হবে।)\n$x^4 = 3^4$ ($3 \\times 3 \\times 3 \\times 3$ — দু পাশের ভিত্তি মেলানো সম্ভব নয় তাই পাওয়ার মেলানোর জন্য এভাবে ভাঙ্গাতে হবে)\n$x = 3$ (দু পাশের পাওয়ার মিলে যাওয়ায় দুটি পাওয়ারই উঠে দেয়া যায়)',
+      'সমাধান:\n$x^4 = 81$ (ভিত্তি অথবা পাওয়ার মিলাতে হবে।)\n$x^4 = 3^4$ ($3 \\times 3 \\times 3 \\times 3$ — দু পাশের ভিত্তি মেলানো সম্ভব নয় তাই পাওয়ার মেলানোর জন্য এভাবে ভাঙ্গাতে হবে)\n$x = 3$ (দু পাশের পাওয়ার মিলে যাওয়ায় দুটি পাওয়ারই উঠিয়ে দেওয়া যায়)',
   },
   {
     id: 'math-exp-26',
@@ -959,7 +959,7 @@ export const MATH_EXPONENT_MCQS: StudyMcqItem[] = [
     exams: ['Sonali Bank (SO)-2014 (FBS)', "Khairul's Basic Math"],
     repeatCount: 2,
     importance: 2,
-    explanation: 'ব্যাখ্যা (উত্তর: C/d):\n$4^n = 64 \\Rightarrow 4^n = 4^3 \\therefore n = 3$',
+    explanation: 'ব্যাখ্যা (উত্তর: D):\n$4^n = 64 \\Rightarrow 4^n = 4^3 \\therefore n = 3$',
   },
   {
     id: 'math-exp-72',
@@ -1382,7 +1382,7 @@ export const BANK_MATH_EXPONENT_MCQS: StudyMcqItem[] = [
     repeatCount: 5,
     importance: 3,
     explanation:
-      'ব্যাখ্যা (উত্তর: C/D):\nGiven, $4^{x+1} = 32$\n$\\Rightarrow (2^2)^{x+1} = 2^5$\n$\\Rightarrow 2^{2x+2} = 2^5$\n$\\Rightarrow 2x + 2 = 5 \\Rightarrow 2x = 3 \\Rightarrow x = \\frac{3}{2}$',
+      'ব্যাখ্যা (উত্তর: C):\nGiven, $4^{x+1} = 32$\n$\\Rightarrow (2^2)^{x+1} = 2^5$\n$\\Rightarrow 2^{2x+2} = 2^5$\n$\\Rightarrow 2x + 2 = 5 \\Rightarrow 2x = 3 \\Rightarrow x = \\frac{3}{2}$',
   },
   {
     id: 'bank-exp-6',
@@ -1396,7 +1396,7 @@ export const BANK_MATH_EXPONENT_MCQS: StudyMcqItem[] = [
     repeatCount: 2,
     importance: 3,
     explanation:
-      'ব্যাখ্যা (উত্তর: C):\nদেয়া আছে, $(289)^{0.17} \\times (17)^{0.16}$\n$= (17)^2 \\times 0.17$ পাওয়ার আকারে $\\Rightarrow (17^2)^{0.17} \\times (17)^{0.16}$\n$= (17)^{0.34} \\times (17)^{0.16} = (17)^{0.34+0.16} = (17)^{0.5} = (17)^{\\frac{1}{2}} = \\sqrt{17}$',
+      'ব্যাখ্যা (উত্তর: C):\nদেয়া আছে, $(289)^{0.17} \\times (17)^{0.16}$\n$= (17^2)^{0.17} \\times (17)^{0.16}$\n$= (17)^{0.34} \\times (17)^{0.16} = (17)^{0.34+0.16} = (17)^{0.5} = (17)^{\\frac{1}{2}} = \\sqrt{17}$',
   },
   {
     id: 'bank-exp-7',
@@ -1557,7 +1557,7 @@ export const BANK_MATH_EXPONENT_MCQS: StudyMcqItem[] = [
     repeatCount: 4,
     importance: 3,
     explanation:
-      'ব্যাখ্যা (উত্তর: C/B):\n$c^z = a$\n$\\Rightarrow (b^y)^z = a$ [যেহেতু $c = b^y$]\n$\\Rightarrow b^{yz} = a$\n$\\Rightarrow (a^x)^{yz} = a$ [যেহেতু $b = a^x$]\n$\\Rightarrow a^{xyz} = a^1$\n$\\therefore xyz = 1$ [উভয়পক্ষ থেকে Base বাদ দিয়ে]',
+      'ব্যাখ্যা (উত্তর: C):\n$c^z = a$\n$\\Rightarrow (b^y)^z = a$ [যেহেতু $c = b^y$]\n$\\Rightarrow b^{yz} = a$\n$\\Rightarrow (a^x)^{yz} = a$ [যেহেতু $b = a^x$]\n$\\Rightarrow a^{xyz} = a^1$\n$\\therefore xyz = 1$ [উভয়পক্ষ থেকে Base বাদ দিয়ে]',
   },
   {
     id: 'bank-exp-19',
@@ -1833,7 +1833,7 @@ export const BANK_MATH_EXPONENT_MCQS: StudyMcqItem[] = [
     repeatCount: 3,
     importance: 3,
     explanation:
-      'ব্যাখ্যা (উত্তর: A/d):\nএখানে, $[2 - 3 \\times (2 - 3)^{-1}]^{-1} = [2 - 3(-1)^{-1}]^{-1}$\n$= [2 - 3 \\times \\frac{1}{-1}]^{-1} = [2 - 3(-1)]^{-1}$ ($-1$ কে ভগ্নাংশ করলেও $-1$ থাকে)\n$= (2 + 3)^{-1} = 5^{-1} = \\frac{1}{5}$',
+      'ব্যাখ্যা (উত্তর: A):\nএখানে, $[2 - 3 \\times (2 - 3)^{-1}]^{-1} = [2 - 3(-1)^{-1}]^{-1}$\n$= [2 - 3 \\times \\frac{1}{-1}]^{-1} = [2 - 3(-1)]^{-1}$ ($-1$ কে ভগ্নাংশ করলেও $-1$ থাকে)\n$= (2 + 3)^{-1} = 5^{-1} = \\frac{1}{5}$',
   },
   {
     id: 'bank-exp-39',
