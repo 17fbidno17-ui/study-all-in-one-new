@@ -20,6 +20,11 @@ const TOPIC_START_NUMBER: Record<McqTopic, number> = {
   'bank-math-exponent': 201,
   'math-logarithm': 201,
   'math-simple-equation': 201,
+  'math-percentage': 201,
+  'math-percentage-p2a': 201,
+  'math-exponent-p2a': 201,
+  'math-logarithm-p2a': 201,
+  'math-simple-equation-p2a': 201,
   'mental-coding': 201,
   'mental-blood': 201,
 };

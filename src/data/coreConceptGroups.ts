@@ -863,6 +863,194 @@ const CONCEPT_DEFINITIONS: CoreConceptDefinition[] = [
     shortcutTip: 'লিখিত সমীকরণে $\\frac{a}{x-p}+\\frac{b}{x-q}=\\frac{a+b}{x-r}$ দেখলেই ডানপাশ দুভাগ করে পক্ষান্তর করুন!',
   },
 
+  // ======================== MATH: শতকরা (PERCENTAGE · P2A) ========================
+  {
+    id: 'math-pct-part-total',
+    subject: 'math',
+    chapterId: 'math-percentage-p2a',
+    chapterLabel: 'Math · শতকরা (P2A)',
+    formulaTitle: '[P2A mr-1] অংশের শতকরা থেকে মোট/অবশিষ্ট ও ভ্যাট: $100\\% = A \\times \\frac{100}{x}$',
+    coreRule:
+      '১) অবশিষ্ট অংশ $= 100\\% - \\text{প্রদত্ত}\\%$। প্রদত্ত অংশের মান জানা থাকলে উল্টিয়ে গুণ করে এক লাইনে মোট ($100\\%$) বের করুন।\n২) "অবশিষ্টের $y\\%$" বললে পূর্বের অবশিষ্টের ওপর গুণ হবে (যেমন $60\\%$ এর $50\\% = 30\\%$)।\n৩) ভ্যাট $= \\text{মোট দাম} \\times \\frac{\\text{হার}}{100}$।',
+    shortcutTip: 'যার শতকরা মান দেয়া আছে, সেই সংখ্যাটিকে উল্টো ভগ্নাংশ $\\frac{100}{x}$ দিয়ে গুণ করলেই $100\\%$ মেলে!',
+  },
+  {
+    id: 'math-pct-of-compare',
+    subject: 'math',
+    chapterId: 'math-percentage-p2a',
+    chapterLabel: 'Math · শতকরা (P2A)',
+    formulaTitle: '[P2A mr-2] একটি সংখ্যা অপরটির কত% ($\\frac{a}{b} \\times 100\\%$) ও তুলনামূলক কম-বেশি',
+    coreRule:
+      '১) $a$, $b$-এর কত শতাংশ $= \\frac{a}{b} \\times 100\\%$ (যার সাথে "এর/চেয়ে/থেকে" থাকে সেটি হরে)।\n২) $A$, $B$-এর চেয়ে $x\\%$ বেশি হলে $B$, $A$-এর চেয়ে কম $= \\frac{x}{100+x} \\times 100\\%$।\n৩) দ্রুত রূপান্তর: $12.5\\% = \\frac{1}{8}$, $25\\% = \\frac{1}{4}$, $40\\% = \\frac{2}{5}$।',
+    shortcutTip: '"কার" কত% তা ধরতে "এর/থেকে" যুক্ত সংখ্যাটি নিচে (হরে) বসান—কখনো ভুল হবে না!',
+  },
+  {
+    id: 'math-pct-geometry-area',
+    subject: 'math',
+    chapterId: 'math-percentage-p2a',
+    chapterLabel: 'Math · শতকরা (P2A)',
+    formulaTitle: '[P2A mr-3] বাহু বা ব্যাসার্ধ পরিবর্তনে ক্ষেত্রফল: $2r \\pm \\frac{r^2}{100}\\%$ ও আয়ত $a+b+\\frac{ab}{100}\\%$',
+    coreRule:
+      '১) বর্গ বা বৃত্তের বাহু/ব্যাসার্ধ $r\\%$ বাড়লে ক্ষেত্রফল বাড়ে $= 2r + \\frac{r^2}{100}\\%$; কমলে কমে $= 2r - \\frac{r^2}{100}\\%$।\n২) আয়তক্ষেত্রে শুধু এক বাহু $r\\%$ বাড়লে ক্ষেত্রফল $r\\%$ বাড়ে; উভয় বাহু বদলালে $a + b + \\frac{ab}{100}\\%$।\n৩) বিপরীত (ক্ষেত্রফল → বাহু): $(100 + \\text{বৃদ্ধি})$-এর বর্গমূল নিয়ে ১০-এর সাথে তুলনা করুন ($169 \\to 13 \\Rightarrow +30\\%$)।',
+    shortcutTip: '$\\pm 10\\% \\to +21\\%/-19\\%$, $\\pm 20\\% \\to +44\\%/-36\\%$, $+30\\% \\to +69\\%$, $+40\\% \\to +96\\%$, $+50\\% \\to +125\\%$।',
+  },
+  {
+    id: 'math-pct-price-usage',
+    subject: 'math',
+    chapterId: 'math-percentage-p2a',
+    chapterLabel: 'Math · শতকরা (P2A)',
+    formulaTitle: '[P2A mr-4] মূল্য হ্রাস-বৃদ্ধিতে ব্যবহার ($\\frac{r}{100\\pm r} \\times 100\\%$) ও অতিরিক্ত পণ্য',
+    coreRule:
+      '১) ব্যয় অপরিবর্তিত রাখতে: দাম $r\\%$ বাড়লে ব্যবহার কম $= \\frac{r}{100+r} \\times 100\\%$; দাম $r\\%$ কমলে ব্যবহার বেশি $= \\frac{r}{100-r} \\times 100\\%$।\n২) $T$ টাকায় $n$টি পণ্য বেশি/কম পেলে বর্তমান ১টির দাম $= \\frac{T \\times r}{100 \\times n}$ টাকা।\n৩) পূর্বমূল্য $= \\text{বর্তমান দাম} \\times \\frac{100}{100 \\pm r}$।',
+    shortcutTip: 'বর্তমান দাম এক লাইনে: মোট টাকার $r\\%$ বের করে অতিরিক্ত পণ্যের সংখ্যা দিয়ে ভাগ করুন!',
+  },
+  {
+    id: 'math-pct-net-change',
+    subject: 'math',
+    chapterId: 'math-percentage-p2a',
+    chapterLabel: 'Math · শতকরা (P2A)',
+    formulaTitle: '[P2A mr-5] পরপর শতকরা হ্রাস-বৃদ্ধির নিট ফল ও ক্রমিক ছাড়: $a + b + \\frac{ab}{100}\\%$',
+    coreRule:
+      '১) পরপর পরিবর্তন হলে চিহ্নসহ মান বসান (বৃদ্ধি $+$, হ্রাস $-$): $a + b + \\frac{ab}{100}\\%$।\n২) সমান হারে $r\\%$ বৃদ্ধি ও $r\\%$ হ্রাস হলে নিট পরিবর্তন সর্বদা হ্রাস $= \\frac{r^2}{100}\\%$।\n৩) দুটি ক্রমিক ছাড় $a\\%$ ও $b\\%$ সমতুল্য একক ছাড় $= a + b - \\frac{ab}{100}\\%$।',
+    shortcutTip: 'সমান হারে $+r\\%$ ও $-r\\%$ দেখলেই নিট উত্তর সবসময় $\\frac{r^2}{100}\\%$ হ্রাস হবে!',
+  },
+  {
+    id: 'math-pct-venn-pass-fail',
+    subject: 'math',
+    chapterId: 'math-percentage-p2a',
+    chapterLabel: 'Math · শতকরা (P2A)',
+    formulaTitle: '[P2A ভেনচিত্র] দুই বিষয়ের পাস-ফেলের শতকরা: $100\\% - (P_1 + P_2 - \\text{Both})$',
+    coreRule:
+      '১) উভয় পাস বের করতে উভয় ফেলের হার বাদ দিন; যে কোনো এক বা উভয় বিষয়ে পাস $= P_1 + P_2 - \\text{Both Pass}$।\n২) উভয় বিষয়ে ফেল দেয়া থাকলে সব বিষয়কে ফেলে নিয়ে মোট ফেল $= F_1 + F_2 - \\text{Both Fail}$, অতঃপর উভয় পাস $= 100\\% - \\text{মোট ফেল}$।',
+    shortcutTip: '"উভয় বিষয়ে ফেল" দেয়া থাকলে প্রথমে দুটো বিষয়কেই ফেলে রূপান্তর করে যোগফল থেকে উভয় ফেল বিয়োগ করুন!',
+  },
+
+  // ======================== MATH: সূচক (EXPONENT · P2A) ========================
+  {
+    id: 'math-exp-p2a-same-base',
+    subject: 'math',
+    chapterId: 'math-exponent-p2a',
+    chapterLabel: 'Math · সূচক (P2A)',
+    formulaTitle: '[P2A mr-25] সম-ভিত্তি সূচকীয় সমীকরণ: $a^x = a^y \\Rightarrow x = y$',
+    coreRule:
+      '১) উভয় পাশকে একই মৌলিক ভিত্তিতে ($2, 3, 5, 7$) প্রকাশ করে ঘাত সমান ধরুন: $a^x = a^y \\Rightarrow x = y$ ($a > 0, a \\neq 1$)।\n২) বর্গমূল/মূলকে ভগ্নাংশ ঘাতে রূপান্তর করুন: $\\sqrt{a} = a^{1/2}$, $\\sqrt[n]{a} = a^{1/n}$।\n৩) সমান ঘাতে ভিত্তিও সমান হয়: $x^n = y^n \\Rightarrow x = y$ (ধনাত্মক ভিত্তি হলে)।',
+    shortcutTip: 'ভিত্তি ভিন্ন দেখলেই ছোট মৌলিক সংখ্যার ঘাতে ভাঙুন ($4=2^2,\\ 8=2^3,\\ 9=3^2,\\ 27=3^3,\\ 81=3^4,\\ 125=5^3$)।',
+  },
+  {
+    id: 'math-exp-p2a-quadratic',
+    subject: 'math',
+    chapterId: 'math-exponent-p2a',
+    chapterLabel: 'Math · সূচক (P2A)',
+    formulaTitle: '[P2A mr-25] দ্বিঘাত রূপান্তর: $a^x + a^{1-x} = k$ বা $a^{2x} - p \\cdot a^x + q = 0$',
+    coreRule:
+      '১) $a^{1-x} = \\frac{a}{a^x}$ এবং $a^{-x} = \\frac{1}{a^x}$ লিখে $a^x = p$ ধরুন।\n২) এতে একটি সরল দ্বিঘাত সমীকরণ তৈরি হয়, যেমন $p + \\frac{a}{p} = k \\Rightarrow p^2 - kp + a = 0$।\n৩) উৎপাদক করে $p$-এর মান বের করুন, তারপর $a^x = p$ থেকে $x$ নির্ণয় করুন (৪৩তম, ৩৮তম ও ৩৫তম লিখিত বিসিএস)।',
+    shortcutTip: 'MCQ-তে $a^x + a^{1-x} = k$ ধরনের প্রশ্নে অপশন সরাসরি বসিয়ে চেক করলে ১০ সেকেন্ডে উত্তর মেলে!',
+  },
+  {
+    id: 'math-exp-p2a-negative-inv',
+    subject: 'math',
+    chapterId: 'math-exponent-p2a',
+    chapterLabel: 'Math · সূচক (P2A)',
+    formulaTitle: '[P2A mr-25] ঋণাত্মক ঘাত ও বিপরীত সমীকরণ: $a^{-n} = \\frac{1}{a^n}$ ও $\\left(\\frac{a}{b}\\right)^{-n} = \\left(\\frac{b}{a}\\right)^n$',
+    coreRule:
+      '১) ঋণাত্মক ঘাত হরে নামলে ধনাত্মক হয়: $a^{-n} = \\frac{1}{a^n}$।\n২) ভগ্নাংশ উল্টালে ঘাতের চিহ্ন বদলায়: $\\left(\\frac{a}{b}\\right)^{-n} = \\left(\\frac{b}{a}\\right)^n$।\n৩) $a^{-1} + b^{-1} = \\frac{a+b}{ab}$ এবং $\\frac{1}{a^{-n}} = a^n$ সূত্রগুলো ৩৫তম, ৪৬তম লিখিত ও ৫১তম বিসিএসে এসেছে।',
+    shortcutTip: 'ভগ্নাংশের ঘাত ঋণাত্মক হলে আগে লব-হর উল্টিয়ে ঘাত ধনাত্মক করে নিন—চিহ্নের ভুল হবে না!',
+  },
+  {
+    id: 'math-exp-p2a-special-eq',
+    subject: 'math',
+    chapterId: 'math-exponent-p2a',
+    chapterLabel: 'Math · সূচক (P2A)',
+    formulaTitle: '[P2A mr-25] বিশেষ ও কমন সমীকরণ: কমন নেওয়া ও $a^{f(x)} = b^{f(x)} \\Rightarrow f(x) = 0$',
+    coreRule:
+      '১) যোগ/বিয়োগ থাকলে সবচেয়ে ছোট ঘাতটি কমন নিন: $2^{x+3} + 2^{x+1} = 2^{x+1}(2^2 + 1) = 5 \\cdot 2^{x+1}$।\n২) ভিন্ন ধনাত্মক ভিত্তি কিন্তু একই ঘাত হলে ($a^{f(x)} = b^{f(x)}$), অবশ্যই $f(x) = 0$ হবে।\n৩) চক্রাকার ঘাত ($a^x = b,\\ b^y = c,\\ c^z = a \\Rightarrow xyz = 1$) ও ৪১তম/৪০তম বিসিএসের বিশেষ সমীকরণে $a^0 = 1$ ব্যবহার করুন।',
+    shortcutTip: 'একই ঘাতযুক্ত ভিন্ন সংখ্যা সমান হলে ($3^{x-1} = 5^{x-1}$) সরাসরি ঘাত $= 0$ বসান!',
+  },
+  {
+    id: 'math-exp-p2a-power-simplify',
+    subject: 'math',
+    chapterId: 'math-exponent-p2a',
+    chapterLabel: 'Math · সূচক (P2A)',
+    formulaTitle: '[P2A mr-25] ঘাত ও মূল সরলীকরণ: $(a^m)^n = a^{mn}$, $a^m \\cdot a^n = a^{m+n}$, $a^0 = 1$',
+    coreRule:
+      '১) গুণ হলে ঘাত যোগ ($a^m \\cdot a^n = a^{m+n}$), ভাগ হলে ঘাত বিয়োগ ($\\frac{a^m}{a^n} = a^{m-n}$)।\n২) ঘাতের ওপর ঘাত থাকলে গুণ হয়: $(a^m)^n = a^{mn}$; তবে সাবধান: $(a^m)^n \\neq a^{(m^n)}$।\n৩) শূন্য নয় এমন যেকোনো সংখ্যার ঘাত শূন্য হলে মান $1$ ($a^0 = 1, a \\neq 0$)।',
+    shortcutTip: 'বড় সরলীকরণ অঙ্কে সব সংখ্যাকে আগে $2, 3, 5$-এর ঘাতে রূপান্তর করে ওপর-নিচে ঘাত যোগ-বিয়োগ করুন।',
+  },
+
+  // ======================== MATH: লগারিদম (LOGARITHM · P2A) ========================
+  {
+    id: 'math-log-p2a-base-unknown',
+    subject: 'math',
+    chapterId: 'math-logarithm-p2a',
+    chapterLabel: 'Math · লগারিদম (P2A)',
+    formulaTitle: '[P2A mr-26] ভিত্তি বা অজ্ঞাত রাশি নির্ণয়: $\\log_x a = b \\iff x^b = a$',
+    coreRule:
+      '১) লগারিদম থেকে সূচকে রূপান্তর করুন: $\\log_x a = b \\Rightarrow x^b = a$ ($x > 0, x \\neq 1, a > 0$)।\n২) ভিত্তি $x$ বের করতে $x = a^{1/b}$ করুন; ঋণাত্মক ঘাত হলে ভগ্নাংশ উল্টান ($x^{-2} = \\frac{1}{9} \\Rightarrow x^2 = 9 \\Rightarrow x = 3$)।\n৩) $\\log_{10} x = -n \\Rightarrow x = 10^{-n}$ (৫০তম, ৪৯তম, ৪৮তম, ৪৭তম, ৩৮তম ও ৩৭তম বিসিএস)।',
+    shortcutTip: 'লগের ভিত্তি কখনোই ঋণাত্মক বা $1$ হতে পারে না—তাই $x^2 = 4$ হলে উত্তর সবসময় $+2$।',
+  },
+  {
+    id: 'math-log-p2a-eval-laws',
+    subject: 'math',
+    chapterId: 'math-logarithm-p2a',
+    chapterLabel: 'Math · লগারিদম (P2A)',
+    formulaTitle: '[P2A mr-27] লগারিদমের মান ও সূত্র প্রয়োগ: $\\log(mn),\\ \\log(m/n),\\ \\log m^p$',
+    coreRule:
+      '১) গুণ → যোগ: $\\log(mn) = \\log m + \\log n$; ভাগ → বিয়োগ: $\\log\\left(\\frac{m}{n}\\right) = \\log m - \\log n$; ঘাত → সামনে: $\\log m^p = p\\log m$।\n২) $\\log_a 1 = 0$, $\\log_a a = 1$ (শর্ত: $a > 0, a \\neq 1$) এবং $a^{\\log_a M} = M$।\n৩) ৪৫তম, ৪৪তম, ৪৩তম, ৪১তম, ৪০তম, ৩৬তম ও ৩৫তম বিসিএসে এই সূত্রগুলো থেকে সরাসরি প্রশ্ন এসেছে।',
+    shortcutTip: 'সহগ থাকলে আগে ঘাতে তুলুন ($2\\log 5 = \\log 25$), তারপর যোগ-বিয়োগকে একক ভগ্নাংশে সাজিয়ে কাটাকাটি করুন।',
+  },
+  {
+    id: 'math-log-p2a-series-advanced',
+    subject: 'math',
+    chapterId: 'math-logarithm-p2a',
+    chapterLabel: 'Math · লগারিদম (P2A)',
+    formulaTitle: '[P2A লগ] উচ্চতর, ভিত্তি পরিবর্তন ও লগ ধারা',
+    coreRule:
+      '১) ভিত্তি পরিবর্তন সূত্র: $\\log_a b \\times \\log_b c = \\log_a c$ এবং $\\log_a b = \\frac{1}{\\log_b a}$।\n২) ধারা: $\\log 2 + \\log 4 + \\log 8 + \\dots$ এর $n$-তম পদ $= \\log 2^n$ (৪৮তম বিসিএস)।\n৩) একাধিক স্তরের (nested) লগ প্রশ্নে ভেতর থেকে বাইরে ধাপে ধাপে সরল করুন।',
+    shortcutTip: 'চক্রাকার গুণফল $\\log_a b \\times \\log_b c \\times \\log_c a = 1$ হয়।',
+  },
+
+  // ======================== MATH: সরল সমীকরণ (SIMPLE EQUATION · P2A) ========================
+  {
+    id: 'math-se-p2a-system',
+    subject: 'math',
+    chapterId: 'math-simple-equation-p2a',
+    chapterLabel: 'Math · সরল সমীকরণ (P2A)',
+    formulaTitle: '[P2A mr-28] দুই চলকের সহসমীকরণ: অপনয়ন, প্রতিস্থাপন ও অপশন যাচাই',
+    coreRule:
+      '১) সহগ সমান করে যোগ-বিয়োগে একটি চলক বাদ দিন (অপনয়ন পদ্ধতি)।\n২) $x^2 + y^2$ এবং $x - y$ দেওয়া থাকলে $2xy = (x^2+y^2) - (x-y)^2$ সূত্র থেকে $x + y$ বের করুন।\n৩) MCQ-তে বিকল্পের $(x, y)$ মান সরাসরি বসিয়ে যাচাই করা সবচেয়ে দ্রুত (৪৯তম, ৪৬তম ও ৩৬তম বিসিএস)।',
+    shortcutTip: 'দুটি সমীকরণের চলকের মান চেক করতে প্রথম সমীকরণের পাশাপাশি দ্বিতীয় সমীকরণেও অবশ্যই বসিয়ে মিলিয়ে নিন।',
+  },
+  {
+    id: 'math-se-p2a-digit-age',
+    subject: 'math',
+    chapterId: 'math-simple-equation-p2a',
+    chapterLabel: 'Math · সরল সমীকরণ (P2A)',
+    formulaTitle: '[P2A mr-29] অঙ্ক স্থান বিনিময় ও বয়সের সমস্যা: পার্থক্য $= 9(y-x)$, যোগফল $= 11(x+y)$',
+    coreRule:
+      '১) দুই অঙ্কের সংখ্যা $= 10x + y$, অঙ্ক স্থান বিনিময়ে $= 10y + x$।\n২) স্থান বিনিময় করলে পার্থক্য $= 9|y - x|$ এবং যোগফল $= 11(x + y)$।\n৩) বয়সের প্রশ্নে বর্তমান বয়স ধরে "আগে হলে বিয়োগ, পরে হলে যোগ" সমীকরণ সাজান (৫১তম, ৪৬তম ও ৩৭তম বিসিএস)।',
+    shortcutTip: 'সংখ্যাটি স্থান বিনিময়ে $D$ বাড়লে অঙ্ক দুটির পার্থক্য সরাসরি $\\frac{D}{9}$ হবে!',
+  },
+  {
+    id: 'math-se-p2a-fraction',
+    subject: 'math',
+    chapterId: 'math-simple-equation-p2a',
+    chapterLabel: 'Math · সরল সমীকরণ (P2A)',
+    formulaTitle: '[P2A mr-30] ভগ্নাংশযুক্ত এক চলকের সমীকরণ ও আড়গুণন শর্টকাট',
+    coreRule:
+      '১) হরগুলোর ল.সা.গু দিয়ে উভয় পাশ গুণ করে সরল সমীকরণ বানান।\n২) $\\frac{a}{x-p}+\\frac{b}{x-q}=\\frac{a+b}{x-r}$ আকারের প্রশ্নে ডানপাশ দুভাগ করে পক্ষান্তর করুন (৪৮তম ও ২৮তম লিখিত বিসিএস)।\n৩) যে মান বসালে হর শূন্য হয় সেটি কখনো সমাধান হতে পারবে না।',
+    shortcutTip: 'ভগ্নাংশের MCQ সমীকরণে সরাসরি অপশনগুলো $x$-এর জায়গায় বসালে ১০–১৫ সেকেন্ডে উত্তর মিলে যায়!',
+  },
+  {
+    id: 'math-se-p2a-extra',
+    subject: 'math',
+    chapterId: 'math-simple-equation-p2a',
+    chapterLabel: 'Math · সরল সমীকরণ (P2A)',
+    formulaTitle: '[P2A সমীকরণ] সহায়ক বিসিএস ও মৌলিক সমীকরণ সমাধান',
+    coreRule:
+      '১) এক চলকের রৈখিক সমীকরণে চলকগুলো এক পাশে ও ধ্রুবক অন্য পাশে নিয়ে সমাধান করুন।\n২) দ্বিঘাত সমীকরণ $x^2 - (p+q)x + pq = 0$-এর মূল সরাসরি $\\{p, q\\}$ (৫০তম বিসিএস)।\n৩) কথার অঙ্কে ধাপে ধাপে শর্ত অনুযায়ী সমীকরণ সাজান (৫১তম, ৩৪তম, ২৭তম, ১৫তম ও ১১তম বিসিএস)।',
+    shortcutTip: 'মিশ্রণ ও সংখ্যার প্রশ্নে ছোট রাশিটিকে $x$ ধরলে ভগ্নাংশ এড়ানো যায়।',
+  },
+
   // ======================== MENTAL ABILITY: CODING & BLOOD ========================
   {
     id: 'ma-coding-reverse',
@@ -1410,6 +1598,61 @@ function classifyMathSimpleEquation(item: StudyMcqItem): string {
   return 'math-se-practice-written';
 }
 
+function classifyMathPercentageP2a(item: StudyMcqItem): string {
+  const q = item.question;
+  if (q.includes('[P2A mr-1]')) return 'math-pct-part-total';
+  if (q.includes('[P2A mr-2]')) return 'math-pct-of-compare';
+  if (q.includes('[P2A mr-3]')) return 'math-pct-geometry-area';
+  if (q.includes('[P2A mr-4]')) return 'math-pct-price-usage';
+  if (q.includes('[P2A mr-5]')) return 'math-pct-net-change';
+  if (q.includes('[P2A ভেনচিত্র]')) return 'math-pct-venn-pass-fail';
+
+  const text = `${q} ${item.explanation || ''}`;
+  if (/বর্গ|আয়ত|আয়ত|বৃত্ত|বাহু|ব্যাসার্ধ|ক্ষেত্রফল/.test(text)) {
+    return 'math-pct-geometry-area';
+  }
+  if (/উভয়|উভয়|পাস করে.*ফেল|অকৃতকার্য|কথা বলতে পারেন/.test(text)) {
+    return 'math-pct-venn-pass-fail';
+  }
+  if (/নিট পরিবর্তন|বাড়ানো.*কমানো|বাড়ানো.*কমানো|কমানোর পর.*বাড়ানো|কমানোর পর.*বাড়ানো|কমেছে.*বেড়েছে|কমেছে.*বেড়েছে|ক্রমিক ছাড়|ছাড়/.test(text)) {
+    return 'math-pct-net-change';
+  }
+  if (/ব্যবহার.*খরচ|ব্যবহার.*ব্যয়|ব্যবহার.*ব্যয়|বেশি পাওয়া|বেশি পাওয়া|কম পাওয়া|কম পাওয়া/.test(text)) {
+    return 'math-pct-price-usage';
+  }
+  if (/কত শতাংশ|কত%|ভগ্নাংশ/.test(text)) {
+    return 'math-pct-of-compare';
+  }
+  return 'math-pct-part-total';
+}
+
+function classifyMathExponentP2a(item: StudyMcqItem): string {
+  const q = item.question;
+  if (q.includes('[P2A mr-25 · সম-ভিত্তি সমীকরণ]')) return 'math-exp-p2a-same-base';
+  if (q.includes('[P2A mr-25 · দ্বিঘাত রূপান্তর]')) return 'math-exp-p2a-quadratic';
+  if (q.includes('[P2A mr-25 · ঋণাত্মক ঘাত ও বিপরীত]')) return 'math-exp-p2a-negative-inv';
+  if (q.includes('[P2A mr-25 · বিশেষ ও কমন সমীকরণ]')) return 'math-exp-p2a-special-eq';
+  if (q.includes('[P2A mr-25 · ঘাত ও মূল সরলীকরণ]')) return 'math-exp-p2a-power-simplify';
+  return 'math-exp-p2a-same-base';
+}
+
+function classifyMathLogarithmP2a(item: StudyMcqItem): string {
+  const q = item.question;
+  if (q.includes('[P2A mr-26 · ভিত্তি ও অজ্ঞাত রাশি]')) return 'math-log-p2a-base-unknown';
+  if (q.includes('[P2A mr-27 · মান ও সূত্র প্রয়োগ]')) return 'math-log-p2a-eval-laws';
+  if (q.includes('[P2A লগ · উচ্চতর ও ধারা]')) return 'math-log-p2a-series-advanced';
+  return 'math-log-p2a-eval-laws';
+}
+
+function classifyMathSimpleEquationP2a(item: StudyMcqItem): string {
+  const q = item.question;
+  if (q.includes('[P2A mr-28 · দুই চলকের সহসমীকরণ]')) return 'math-se-p2a-system';
+  if (q.includes('[P2A mr-29 · অঙ্ক ও বয়সের সমস্যা]')) return 'math-se-p2a-digit-age';
+  if (q.includes('[P2A mr-30 · ভগ্নাংশযুক্ত এক চলকের সমীকরণ]')) return 'math-se-p2a-fraction';
+  if (q.includes('[P2A সমীকরণ · সহায়ক বিসিএস ও খাইরুলস]')) return 'math-se-p2a-extra';
+  return 'math-se-p2a-extra';
+}
+
 function classifyNounDeterminerArticleNumber(item: StudyMcqItem): string {
   const n = item.number;
   if (n >= 1 && n <= 20) return 'en-ndan-noun-kinds';
@@ -1470,6 +1713,15 @@ function classifyItem(item: StudyMcqItem): string {
       return classifyMathLogarithm(item);
     case 'math-simple-equation':
       return classifyMathSimpleEquation(item);
+    case 'math-percentage':
+    case 'math-percentage-p2a':
+      return classifyMathPercentageP2a(item);
+    case 'math-exponent-p2a':
+      return classifyMathExponentP2a(item);
+    case 'math-logarithm-p2a':
+      return classifyMathLogarithmP2a(item);
+    case 'math-simple-equation-p2a':
+      return classifyMathSimpleEquationP2a(item);
     case 'mental-coding':
     case 'mental-blood':
       return classifyMentalAbility(item);
@@ -1514,6 +1766,11 @@ const SUBJECT_CHAPTERS: Record<CoreConceptSubject, Array<{ id: string; label: st
     { id: 'math-exponent', label: 'Math · সূচক' },
     { id: 'math-logarithm', label: 'Math · লগারিদম' },
     { id: 'math-simple-equation', label: 'Math · সরল সমীকরণ' },
+    { id: 'math-percentage', label: 'Math · শতকরা' },
+    { id: 'math-percentage-p2a', label: 'Math · শতকরা (P2A)' },
+    { id: 'math-exponent-p2a', label: 'Math · সূচক (P2A)' },
+    { id: 'math-logarithm-p2a', label: 'Math · লগারিদম (P2A)' },
+    { id: 'math-simple-equation-p2a', label: 'Math · সরল সমীকরণ (P2A)' },
     { id: 'bank-math-exponent', label: 'Bank Math · Exponent' },
   ],
   'mental-ability': [
@@ -1601,7 +1858,12 @@ export function getTopicConceptSummary(topic: McqTopic): TopicConceptSummary {
       : topic === 'math-exponent' ||
           topic === 'bank-math-exponent' ||
           topic === 'math-logarithm' ||
-          topic === 'math-simple-equation'
+          topic === 'math-simple-equation' ||
+          topic === 'math-percentage' ||
+          topic === 'math-percentage-p2a' ||
+          topic === 'math-exponent-p2a' ||
+          topic === 'math-logarithm-p2a' ||
+          topic === 'math-simple-equation-p2a'
         ? 'math'
         : topic === 'mental-coding' || topic === 'mental-blood'
           ? 'mental-ability'

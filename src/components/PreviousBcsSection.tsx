@@ -52,6 +52,11 @@ const TOPIC_DISPLAY_LABELS: Record<string, string> = {
   'bank-math-exponent': 'Bank Math · Exponent',
   'math-logarithm': 'লগারিদম',
   'math-simple-equation': 'সরল সমীকরণ',
+  'math-percentage': 'শতকরা',
+  'math-percentage-p2a': 'শতকরা (P2A)',
+  'math-exponent-p2a': 'সূচক (P2A)',
+  'math-logarithm-p2a': 'লগারিদম (P2A)',
+  'math-simple-equation-p2a': 'সরল সমীকরণ (P2A)',
   'mental-coding': 'Coding & Decoding',
   'mental-blood': 'Blood Relation',
 };

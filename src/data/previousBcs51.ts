@@ -1492,6 +1492,7 @@ export const PREVIOUS_BCS_51: PreviousBcsExam = {
     {
       number: 172,
       subject: 'Math',
+      chapterTopic: 'math-percentage-p2a',
       question: 'একটি ওষুধের দাম প্রথমে ২০% বাড়ানো হলো, পরবর্তীতে ২৫% কমানো হলো। ওষুধটির দামের নিট পরিবর্তন কত?',
       options: ['৫% হ্রাস', '৫% বৃদ্ধি', '১০% হ্রাস', 'কোন পরিবর্তন নেই'],
       correctIndex: 2,

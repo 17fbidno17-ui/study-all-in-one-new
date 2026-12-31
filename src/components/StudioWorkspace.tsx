@@ -26,6 +26,7 @@ import {
   BANGLA_BEKORON_MODULES,
   ENGLISH_GRAMMAR_MODULES,
   MATH_MODULES,
+  MATH_P2A_MODULES,
   MENTAL_ABILITY_MODULES,
   QuizId,
   QuizModuleMeta,
@@ -68,7 +69,12 @@ export type StudioActiveViewer =
         | 'math-exponent'
         | 'bank-math-exponent'
         | 'math-logarithm'
-        | 'math-simple-equation';
+        | 'math-simple-equation'
+        | 'math-percentage'
+        | 'math-percentage-p2a'
+        | 'math-exponent-p2a'
+        | 'math-logarithm-p2a'
+        | 'math-simple-equation-p2a';
     }
   | { kind: 'book-2012' }
   | { kind: 'sahitto-shortcut' };
@@ -199,7 +205,12 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = ({
         mod.id === 'math-exponent' ||
         mod.id === 'bank-math-exponent' ||
         mod.id === 'math-logarithm' ||
-        mod.id === 'math-simple-equation'
+        mod.id === 'math-simple-equation' ||
+        mod.id === 'math-percentage' ||
+        mod.id === 'math-percentage-p2a' ||
+        mod.id === 'math-exponent-p2a' ||
+        mod.id === 'math-logarithm-p2a' ||
+        mod.id === 'math-simple-equation-p2a'
       ) {
         files.push({
           id: 'lecture',
@@ -216,7 +227,17 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = ({
                 ? '৯টি মূল সূত্র, প্রয়োজনীয় শর্তাবলি ও সমাধান কৌশল'
                 : mod.id === 'math-simple-equation'
                   ? 'আড়গুণন শর্টকাট, ভগ্নাংশের সমীকরণ, Practice ও লিখিত সমাধান'
-                  : 'Index laws, K-method, reciprocal identities & BIBM patterns',
+                  : mod.id === 'math-percentage'
+                    ? 'শতকরার সব সূত্র, ভগ্নাংশ চার্ট, ক্ষেত্রফল, মূল্য ও ভেনচিত্র সমাধান'
+                    : mod.id === 'math-percentage-p2a'
+                      ? 'P2A শতকরা সূত্র, ভগ্নাংশ চার্ট, ক্ষেত্রফল ও ভেনচিত্র সমাধান'
+                      : mod.id === 'math-exponent-p2a'
+                        ? 'P2A mr-25: সম-ভিত্তি, দ্বিঘাত রূপান্তর, ঋণাত্মক ঘাত ও বিসিএস সমাধান'
+                        : mod.id === 'math-logarithm-p2a'
+                          ? 'P2A mr-26, mr-27: ভিত্তি নির্ণয়, সূত্র প্রয়োগ ও বিসিএস সমাধান'
+                          : mod.id === 'math-simple-equation-p2a'
+                            ? 'P2A mr-28–30: সহসমীকরণ, অঙ্ক-বয়স, ভগ্নাংশ ও বিসিএস সমাধান'
+                            : 'Index laws, K-method, reciprocal identities & BIBM patterns',
           rightLabel: 'Lecture',
           onClick: () =>
             onOpenViewer({
@@ -225,7 +246,12 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = ({
                 | 'math-exponent'
                 | 'bank-math-exponent'
                 | 'math-logarithm'
-                | 'math-simple-equation',
+                | 'math-simple-equation'
+                | 'math-percentage'
+                | 'math-percentage-p2a'
+                | 'math-exponent-p2a'
+                | 'math-logarithm-p2a'
+                | 'math-simple-equation-p2a',
             }),
         });
       }
@@ -482,9 +508,11 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = ({
     }
 
     if (subject === 'math') {
-      const part = folderPath.part as null | 'math' | 'bank-math';
+      const part = folderPath.part as null | 'math' | 'math-usual' | 'math-p2a' | 'bank-math';
       const topic = folderPath.topic;
-      const generalTotal = MATH_MODULES.reduce((sum, m) => sum + m.totalQuestions, 0);
+      const usualTotal = MATH_MODULES.reduce((sum, m) => sum + m.totalQuestions, 0);
+      const p2aMathTotal = MATH_P2A_MODULES.reduce((sum, m) => sum + m.totalQuestions, 0);
+      const generalTotal = usualTotal + p2aMathTotal;
       const bankMod = BANK_MATH_MODULES[0];
       if (part === null) {
         return {
@@ -498,9 +526,9 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = ({
               kind: 'folder',
               icon: <Calculator className="h-4 w-4" />,
               title: 'Math (সাধারণ গণিত)',
-              subtitle: `সূচক, লগারিদম ও সরল সমীকরণ · ${generalTotal} Qs`,
-              rightLabel: `${MATH_MODULES.length} folders`,
-              progressPercent: pctForModules(MATH_MODULES),
+              subtitle: `নিয়মিত অধ্যায় (${usualTotal} Qs) ও P2A টপিকভিত্তিক (${p2aMathTotal} Qs)`,
+              rightLabel: `${generalTotal} Qs`,
+              progressPercent: pctForModules([...MATH_MODULES, ...MATH_P2A_MODULES]),
               onClick: () => onChangeFolder({ part: 'math', topic: null }),
             },
             {
@@ -516,9 +544,53 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = ({
           ],
         };
       }
-      const isGeneral = part === 'math';
-      const partModules = isGeneral ? MATH_MODULES : BANK_MATH_MODULES;
-      const partLabel = isGeneral ? 'সাধারণ গণিত' : 'Bank Math';
+      if (part === 'math') {
+        return {
+          eyebrow: 'SUBJECT 03 · সাধারণ গণিত',
+          heading: 'Math (সাধারণ গণিত)',
+          lead: '২টি অংশ: নিয়মিত অধ্যায়সমূহ এবং P2A টপিকভিত্তিক নির্বাচিত গণিত।',
+          breadcrumbs: [
+            { label: 'Math', onClick: () => onChangeFolder({ part: null, topic: null }) },
+            { label: 'সাধারণ গণিত' },
+          ],
+          onBack: () => onChangeFolder({ part: null, topic: null }),
+          entries: [
+            {
+              id: 'math-usual',
+              kind: 'folder',
+              icon: <Calculator className="h-4 w-4" />,
+              title: 'Regular Chapters (নিয়মিত অধ্যায়)',
+              subtitle: `সূচক, লগারিদম ও সরল সমীকরণ · ${usualTotal} Qs`,
+              rightLabel: `${MATH_MODULES.length} folders`,
+              progressPercent: pctForModules(MATH_MODULES),
+              onClick: () => onChangeFolder({ part: 'math-usual', topic: null }),
+            },
+            {
+              id: 'math-p2a',
+              kind: 'folder',
+              icon: <Calculator className="h-4 w-4" />,
+              title: 'P2A Topic-Wise (P2A টপিকভিত্তিক গণিত)',
+              subtitle: `শতকরা (P2A সিলেবাস অনুযায়ী নির্বাচিত অংশ) · ${p2aMathTotal} Qs`,
+              rightLabel: `${MATH_P2A_MODULES.length} folder`,
+              progressPercent: pctForModules(MATH_P2A_MODULES),
+              onClick: () => onChangeFolder({ part: 'math-p2a', topic: null }),
+            },
+          ],
+        };
+      }
+      const isGeneralSub = part === 'math-usual' || part === 'math-p2a';
+      const partModules =
+        part === 'math-p2a'
+          ? MATH_P2A_MODULES
+          : part === 'math-usual'
+            ? MATH_MODULES
+            : BANK_MATH_MODULES;
+      const partLabel =
+        part === 'math-p2a'
+          ? 'P2A টপিকভিত্তিক'
+          : part === 'math-usual'
+            ? 'নিয়মিত অধ্যায়'
+            : 'Bank Math';
       if (topic === null) {
         return {
           eyebrow: `SUBJECT 03 · ${partLabel.toUpperCase()}`,
@@ -526,20 +598,23 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = ({
           lead: 'Select a chapter folder to open lecture, MCQ study, core formulas, or quiz.',
           breadcrumbs: [
             { label: 'Math', onClick: () => onChangeFolder({ part: null, topic: null }) },
+            ...(isGeneralSub
+              ? [{ label: 'সাধারণ গণিত', onClick: () => onChangeFolder({ part: 'math', topic: null }) }]
+              : []),
             { label: partLabel },
           ],
-          onBack: () => onChangeFolder({ part: null, topic: null }),
+          onBack: () => onChangeFolder({ part: isGeneralSub ? 'math' : null, topic: null }),
           entries: partModules.map((m) => ({
             id: m.id,
             kind: 'folder',
-            icon: isGeneral ? (
+            icon: isGeneralSub ? (
               <Calculator className="h-4 w-4" />
             ) : (
               <Landmark className="h-4 w-4" />
             ),
             title: m.title,
             subtitle: `${m.source} · ${m.totalQuestions} Qs`,
-            rightLabel: '4 files',
+            rightLabel: '5 files',
             progressPercent: statsByQuiz[m.id].completion,
             onClick: () => onChangeFolder({ part, topic: m.id }),
           })),
@@ -552,6 +627,9 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = ({
         lead: activeMod.subtitle,
         breadcrumbs: [
           { label: 'Math', onClick: () => onChangeFolder({ part: null, topic: null }) },
+          ...(isGeneralSub
+            ? [{ label: 'সাধারণ গণিত', onClick: () => onChangeFolder({ part: 'math', topic: null }) }]
+            : []),
           { label: partLabel, onClick: () => onChangeFolder({ part, topic: null }) },
           { label: activeMod.shortTitle },
         ],
@@ -689,7 +767,17 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = ({
                 ? 'logarithm'
                 : activeViewer.quizId === 'math-simple-equation'
                   ? 'simple-equation'
-                  : 'bank-math'
+                  : activeViewer.quizId === 'math-percentage'
+                    ? 'percentage'
+                    : activeViewer.quizId === 'math-percentage-p2a'
+                      ? 'percentage-p2a'
+                      : activeViewer.quizId === 'math-exponent-p2a'
+                        ? 'exponent-p2a'
+                        : activeViewer.quizId === 'math-logarithm-p2a'
+                          ? 'logarithm-p2a'
+                          : activeViewer.quizId === 'math-simple-equation-p2a'
+                            ? 'simple-equation-p2a'
+                            : 'bank-math'
           }
           onBack={() => onOpenViewer(null)}
           onStartQuiz={() => {

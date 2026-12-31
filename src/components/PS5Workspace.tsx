@@ -34,6 +34,7 @@ import {
   BANGLA_BEKORON_MODULES,
   ENGLISH_GRAMMAR_MODULES,
   MATH_MODULES,
+  MATH_P2A_MODULES,
   MENTAL_ABILITY_MODULES,
   QuizId,
   QuizModuleMeta,
@@ -230,16 +231,17 @@ export const PS5Workspace: React.FC<PS5WorkspaceProps> = ({
         shortLabel: 'Math',
         title: 'Mathematics & Bank Math',
         subtitle:
-          'সূচকের ১৫টি মৌলিক সূত্র, লগারিদম, সরল সমীকরণ, Bank Math working tools এবং ধাপে ধাপে সমাধান।',
-        metaLabel: `${MATH_MODULES.length + BANK_MATH_MODULES.length} Modules · ${[
+          'নিয়মিত অধ্যায় (সূচক, লগারিদম, সরল সমীকরণ), P2A টপিকভিত্তিক শতকরা এবং Bank Math।',
+        metaLabel: `${MATH_MODULES.length + MATH_P2A_MODULES.length + BANK_MATH_MODULES.length} Modules · ${[
           ...MATH_MODULES,
+          ...MATH_P2A_MODULES,
           ...BANK_MATH_MODULES,
         ].reduce((s, m) => s + m.totalQuestions, 0)} Qs`,
         accentFrom: '#4338ca',
         accentTo: '#0ea5e9',
         spotlightColor: 'rgba(99, 102, 241, 0.28)',
         icon: Calculator,
-        modules: [...MATH_MODULES, ...BANK_MATH_MODULES],
+        modules: [...MATH_MODULES, ...MATH_P2A_MODULES, ...BANK_MATH_MODULES],
       },
       {
         id: 'mental',
@@ -458,13 +460,88 @@ export const PS5Workspace: React.FC<PS5WorkspaceProps> = ({
           return {
             id: m.id,
             subject: 'math',
-            badge: 'MATHEMATICS · সরল সমীকরণ',
+            badge: 'REGULAR MATH · সরল সমীকরণ',
             shortLabel: 'সরল সমীকরণ',
             title: m.title,
             subtitle: m.subtitle,
             accentFrom: '#2563eb',
             accentTo: '#22c55e',
             spotlightColor: 'rgba(34, 197, 94, 0.26)',
+            icon: Calculator,
+            moduleMeta: m,
+          };
+        }
+        if (m.id === 'math-percentage') {
+          return {
+            id: m.id,
+            subject: 'math',
+            badge: 'GENERAL MATH · শতকরা',
+            shortLabel: 'শতকরা',
+            title: m.title,
+            subtitle: m.subtitle,
+            accentFrom: '#047857',
+            accentTo: '#34d399',
+            spotlightColor: 'rgba(52, 211, 153, 0.28)',
+            icon: Calculator,
+            moduleMeta: m,
+          };
+        }
+        if (m.id === 'math-percentage-p2a') {
+          return {
+            id: m.id,
+            subject: 'math',
+            badge: 'P2A TOPIC-WISE · শতকরা',
+            shortLabel: 'শতকরা (P2A)',
+            title: m.title,
+            subtitle: m.subtitle,
+            accentFrom: '#0f766e',
+            accentTo: '#10b981',
+            spotlightColor: 'rgba(16, 185, 129, 0.28)',
+            icon: Calculator,
+            moduleMeta: m,
+          };
+        }
+        if (m.id === 'math-exponent-p2a') {
+          return {
+            id: m.id,
+            subject: 'math',
+            badge: 'P2A TOPIC-WISE · সূচক',
+            shortLabel: 'সূচক (P2A)',
+            title: m.title,
+            subtitle: m.subtitle,
+            accentFrom: '#0369a1',
+            accentTo: '#06b6d4',
+            spotlightColor: 'rgba(6, 182, 212, 0.28)',
+            icon: Calculator,
+            moduleMeta: m,
+          };
+        }
+        if (m.id === 'math-logarithm-p2a') {
+          return {
+            id: m.id,
+            subject: 'math',
+            badge: 'P2A TOPIC-WISE · লগারিদম',
+            shortLabel: 'লগারিদম (P2A)',
+            title: m.title,
+            subtitle: m.subtitle,
+            accentFrom: '#4338ca',
+            accentTo: '#6366f1',
+            spotlightColor: 'rgba(99, 102, 241, 0.28)',
+            icon: Calculator,
+            moduleMeta: m,
+          };
+        }
+        if (m.id === 'math-simple-equation-p2a') {
+          return {
+            id: m.id,
+            subject: 'math',
+            badge: 'P2A TOPIC-WISE · সরল সমীকরণ',
+            shortLabel: 'সরল সমীকরণ (P2A)',
+            title: m.title,
+            subtitle: m.subtitle,
+            accentFrom: '#0e7490',
+            accentTo: '#22d3ee',
+            spotlightColor: 'rgba(34, 211, 238, 0.28)',
             icon: Calculator,
             moduleMeta: m,
           };
@@ -698,7 +775,17 @@ export const PS5Workspace: React.FC<PS5WorkspaceProps> = ({
                 ? 'logarithm'
                 : activeViewer.quizId === 'math-simple-equation'
                   ? 'simple-equation'
-                  : 'bank-math'
+                  : activeViewer.quizId === 'math-percentage'
+                    ? 'percentage'
+                    : activeViewer.quizId === 'math-percentage-p2a'
+                      ? 'percentage-p2a'
+                      : activeViewer.quizId === 'math-exponent-p2a'
+                        ? 'exponent-p2a'
+                        : activeViewer.quizId === 'math-logarithm-p2a'
+                          ? 'logarithm-p2a'
+                          : activeViewer.quizId === 'math-simple-equation-p2a'
+                            ? 'simple-equation-p2a'
+                            : 'bank-math'
           }
           onBack={() => onOpenViewer(null)}
           onStartQuiz={() => {
@@ -857,7 +944,12 @@ export const PS5Workspace: React.FC<PS5WorkspaceProps> = ({
     focusedModMeta.id === 'math-exponent' ||
     focusedModMeta.id === 'bank-math-exponent' ||
     focusedModMeta.id === 'math-logarithm' ||
-    focusedModMeta.id === 'math-simple-equation';
+    focusedModMeta.id === 'math-simple-equation' ||
+    focusedModMeta.id === 'math-percentage' ||
+    focusedModMeta.id === 'math-percentage-p2a' ||
+    focusedModMeta.id === 'math-exponent-p2a' ||
+    focusedModMeta.id === 'math-logarithm-p2a' ||
+    focusedModMeta.id === 'math-simple-equation-p2a';
 
   const focusedSubTotalQ = focusedSubject.modules.reduce((s, m) => s + m.totalQuestions, 0);
   const focusedSubAnswered = focusedSubject.modules.reduce(
@@ -1457,7 +1549,12 @@ export const PS5Workspace: React.FC<PS5WorkspaceProps> = ({
                             | 'math-exponent'
                             | 'bank-math-exponent'
                             | 'math-logarithm'
-                            | 'math-simple-equation',
+                            | 'math-simple-equation'
+                            | 'math-percentage'
+                            | 'math-percentage-p2a'
+                            | 'math-exponent-p2a'
+                            | 'math-logarithm-p2a'
+                            | 'math-simple-equation-p2a',
                         })
                       }
                       className="ps5-glass inline-flex min-h-[46px] items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold text-slate-800 transition-transform hover:scale-[1.03] dark:text-white whitespace-nowrap shrink-0"

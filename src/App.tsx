@@ -124,6 +124,11 @@ function computeAllStats(): Record<QuizId, QuizProgressStats> {
     'bank-math-exponent': statsFor('bank-math-exponent'),
     'math-logarithm': statsFor('math-logarithm'),
     'math-simple-equation': statsFor('math-simple-equation'),
+    'math-percentage': statsFor('math-percentage'),
+    'math-percentage-p2a': statsFor('math-percentage-p2a'),
+    'math-exponent-p2a': statsFor('math-exponent-p2a'),
+    'math-logarithm-p2a': statsFor('math-logarithm-p2a'),
+    'math-simple-equation-p2a': statsFor('math-simple-equation-p2a'),
     'mental-coding': statsFor('mental-coding'),
     'mental-blood': statsFor('mental-blood'),
   };
@@ -388,7 +393,7 @@ export default function App() {
 
   const handleMathPart = useCallback(
     (next: MathPart) => {
-      if (next !== null && mathPart === null) {
+      if (next !== null && next !== mathPart) {
         pushBrowserNavStep(`mathPart:${next}`);
       }
       setMathPart(next);
@@ -556,9 +561,13 @@ export default function App() {
           return true;
         }
         if (cur.part !== null) {
+          const backPart =
+            auraScreen === 'math' && (cur.part === 'math-usual' || cur.part === 'math-p2a')
+              ? 'math'
+              : null;
           setStudioFolderBySubject((prev) => ({
             ...prev,
-            [auraScreen]: { part: null, topic: null },
+            [auraScreen]: { part: backPart, topic: null },
           }));
           return true;
         }
@@ -619,9 +628,13 @@ export default function App() {
           return true;
         }
         if (cur.part !== null) {
+          const backPart =
+            lumiaScreen === 'math' && (cur.part === 'math-usual' || cur.part === 'math-p2a')
+              ? 'math'
+              : null;
           setStudioFolderBySubject((prev) => ({
             ...prev,
-            [lumiaScreen]: { part: null, topic: null },
+            [lumiaScreen]: { part: backPart, topic: null },
           }));
           return true;
         }
@@ -682,9 +695,13 @@ export default function App() {
           return true;
         }
         if (cur.part !== null) {
+          const backPart =
+            matrixScreen === 'math' && (cur.part === 'math-usual' || cur.part === 'math-p2a')
+              ? 'math'
+              : null;
           setStudioFolderBySubject((prev) => ({
             ...prev,
-            [matrixScreen]: { part: null, topic: null },
+            [matrixScreen]: { part: backPart, topic: null },
           }));
           return true;
         }
@@ -745,9 +762,13 @@ export default function App() {
           return true;
         }
         if (cur.part !== null) {
+          const backPart =
+            nokia1100Screen === 'math' && (cur.part === 'math-usual' || cur.part === 'math-p2a')
+              ? 'math'
+              : null;
           setStudioFolderBySubject((prev) => ({
             ...prev,
-            [nokia1100Screen]: { part: null, topic: null },
+            [nokia1100Screen]: { part: backPart, topic: null },
           }));
           return true;
         }
@@ -808,9 +829,13 @@ export default function App() {
           return true;
         }
         if (cur.part !== null) {
+          const backPart =
+            nokiaScreen === 'math' && (cur.part === 'math-usual' || cur.part === 'math-p2a')
+              ? 'math'
+              : null;
           setStudioFolderBySubject((prev) => ({
             ...prev,
-            [nokiaScreen]: { part: null, topic: null },
+            [nokiaScreen]: { part: backPart, topic: null },
           }));
           return true;
         }
@@ -903,9 +928,13 @@ export default function App() {
           return true;
         }
         if (cur.part !== null) {
+          const backPart =
+            activeTab === 'math' && (cur.part === 'math-usual' || cur.part === 'math-p2a')
+              ? 'math'
+              : null;
           setStudioFolderBySubject((prev) => ({
             ...prev,
-            [activeTab]: { part: null, topic: null },
+            [activeTab]: { part: backPart, topic: null },
           }));
           return true;
         }
@@ -961,7 +990,7 @@ export default function App() {
         return true;
       }
       if (mathPart !== null) {
-        setMathPart(null);
+        setMathPart(mathPart === 'math-usual' || mathPart === 'math-p2a' ? 'math' : null);
         return true;
       }
       setActiveTab(tabHistoryRef.current.pop() ?? 'english');
@@ -1547,16 +1576,31 @@ export default function App() {
   const folderPathForQuiz = (id: QuizId): { subject: StudioSubject; path: StudioFolderPath } => {
     if (id === 'sandhi') return { subject: 'bangla', path: { part: 'bekoron', topic: 'sandhi' } };
     if (id === 'math-exponent') {
-      return { subject: 'math', path: { part: 'math', topic: 'math-exponent' } };
+      return { subject: 'math', path: { part: 'math-usual', topic: 'math-exponent' } };
     }
     if (id === 'bank-math-exponent') {
       return { subject: 'math', path: { part: 'bank-math', topic: 'bank-math-exponent' } };
     }
     if (id === 'math-logarithm') {
-      return { subject: 'math', path: { part: 'math', topic: 'math-logarithm' } };
+      return { subject: 'math', path: { part: 'math-usual', topic: 'math-logarithm' } };
     }
     if (id === 'math-simple-equation') {
-      return { subject: 'math', path: { part: 'math', topic: 'math-simple-equation' } };
+      return { subject: 'math', path: { part: 'math-usual', topic: 'math-simple-equation' } };
+    }
+    if (id === 'math-percentage') {
+      return { subject: 'math', path: { part: 'math-usual', topic: 'math-percentage' } };
+    }
+    if (id === 'math-percentage-p2a') {
+      return { subject: 'math', path: { part: 'math-p2a', topic: 'math-percentage-p2a' } };
+    }
+    if (id === 'math-exponent-p2a') {
+      return { subject: 'math', path: { part: 'math-p2a', topic: 'math-exponent-p2a' } };
+    }
+    if (id === 'math-logarithm-p2a') {
+      return { subject: 'math', path: { part: 'math-p2a', topic: 'math-logarithm-p2a' } };
+    }
+    if (id === 'math-simple-equation-p2a') {
+      return { subject: 'math', path: { part: 'math-p2a', topic: 'math-simple-equation-p2a' } };
     }
     if (id === 'mental-coding' || id === 'mental-blood') {
       return { subject: 'mental', path: { part: id, topic: id } };
@@ -1568,7 +1612,7 @@ export default function App() {
     (sub: StudioSubject, next: StudioFolderPath) => {
       const prevPath = studioFolderBySubject[sub];
       if (
-        (next.part !== null && prevPath.part === null) ||
+        (next.part !== null && next.part !== prevPath.part) ||
         (next.topic !== null && prevPath.topic === null)
       ) {
         pushBrowserNavStep(`studioFolder:${sub}`);
@@ -1774,7 +1818,7 @@ export default function App() {
         openBanglaSubView('sandhi-quiz');
       } else if (id === 'math-exponent') {
         openTab('math');
-        handleMathPart('math');
+        handleMathPart('math-usual');
         handleMathTopic('math-exponent');
         openMathSubView('math-quiz');
       } else if (id === 'bank-math-exponent') {
@@ -1784,14 +1828,39 @@ export default function App() {
         openMathSubView('bank-quiz');
       } else if (id === 'math-logarithm') {
         openTab('math');
-        handleMathPart('math');
+        handleMathPart('math-usual');
         handleMathTopic('math-logarithm');
         openMathSubView('log-quiz');
       } else if (id === 'math-simple-equation') {
         openTab('math');
-        handleMathPart('math');
+        handleMathPart('math-usual');
         handleMathTopic('math-simple-equation');
         openMathSubView('se-quiz');
+      } else if (id === 'math-percentage') {
+        openTab('math');
+        handleMathPart('math-usual');
+        handleMathTopic('math-percentage');
+        openMathSubView('pct-reg-quiz');
+      } else if (id === 'math-percentage-p2a') {
+        openTab('math');
+        handleMathPart('math-p2a');
+        handleMathTopic('math-percentage-p2a');
+        openMathSubView('pct-quiz');
+      } else if (id === 'math-exponent-p2a') {
+        openTab('math');
+        handleMathPart('math-p2a');
+        handleMathTopic('math-exponent-p2a');
+        openMathSubView('exp-p2a-quiz');
+      } else if (id === 'math-logarithm-p2a') {
+        openTab('math');
+        handleMathPart('math-p2a');
+        handleMathTopic('math-logarithm-p2a');
+        openMathSubView('log-p2a-quiz');
+      } else if (id === 'math-simple-equation-p2a') {
+        openTab('math');
+        handleMathPart('math-p2a');
+        handleMathTopic('math-simple-equation-p2a');
+        openMathSubView('se-p2a-quiz');
       } else if (id === 'mental-coding') {
         openTab('mental');
         handleMentalChapter('coding');

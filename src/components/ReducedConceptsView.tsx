@@ -240,7 +240,17 @@ export const ReducedConceptsView: React.FC<ReducedConceptsViewProps> = ({
         : subject === 'bangla'
           ? ['sandhi']
           : subject === 'math'
-            ? ['math-exponent', 'bank-math-exponent']
+            ? [
+                'math-exponent',
+                'math-logarithm',
+                'math-simple-equation',
+                'math-percentage',
+                'math-percentage-p2a',
+                'math-exponent-p2a',
+                'math-logarithm-p2a',
+                'math-simple-equation-p2a',
+                'bank-math-exponent',
+              ]
             : ['mental-coding', 'mental-blood'];
     const map: Partial<Record<McqTopic, Record<string, boolean>>> = {};
     for (const t of topics) {
@@ -284,7 +294,21 @@ export const ReducedConceptsView: React.FC<ReducedConceptsViewProps> = ({
             chapterLabel:
               chapterFilter === 'bank-math-exponent'
                 ? 'Bank Math · Exponent'
-                : 'Math · সূচক',
+                : chapterFilter === 'math-logarithm'
+                  ? 'Math · লগারিদম'
+                  : chapterFilter === 'math-simple-equation'
+                    ? 'Math · সরল সমীকরণ'
+                    : chapterFilter === 'math-percentage'
+                      ? 'Math · শতকরা'
+                      : chapterFilter === 'math-percentage-p2a'
+                        ? 'Math · শতকরা (P2A)'
+                        : chapterFilter === 'math-exponent-p2a'
+                          ? 'Math · সূচক (P2A)'
+                          : chapterFilter === 'math-logarithm-p2a'
+                            ? 'Math · লগারিদম (P2A)'
+                            : chapterFilter === 'math-simple-equation-p2a'
+                              ? 'Math · সরল সমীকরণ (P2A)'
+                              : 'Math · সূচক',
             primaryItem: allItems[0],
             similarItems: allItems.slice(1),
             totalCount: allItems.length,

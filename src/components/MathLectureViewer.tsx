@@ -18,11 +18,24 @@ import {
   MathBookChapterSection,
 } from '../data/mathLecture';
 import { MATH_SIMPLE_EQUATION_LECTURE } from '../data/simpleEquationLecture';
+import { MATH_PERCENTAGE_P2A_LECTURE } from '../data/percentageP2aLecture';
+import { MATH_EXPONENT_P2A_LECTURE } from '../data/exponentP2aLecture';
+import { MATH_LOGARITHM_P2A_LECTURE } from '../data/logarithmP2aLecture';
+import { MATH_SIMPLE_EQUATION_P2A_LECTURE } from '../data/simpleEquationP2aLecture';
 import { MathText } from './MathText';
 import { tryAutoFullscreen } from './QuizViewer';
 
 interface MathLectureViewerProps {
-  variant: 'math' | 'bank-math' | 'logarithm' | 'simple-equation';
+  variant:
+    | 'math'
+    | 'bank-math'
+    | 'logarithm'
+    | 'simple-equation'
+    | 'percentage'
+    | 'percentage-p2a'
+    | 'exponent-p2a'
+    | 'logarithm-p2a'
+    | 'simple-equation-p2a';
   onBack: () => void;
   onStartQuiz: () => void;
   isDarkActive?: boolean;
@@ -343,7 +356,20 @@ export const MathLectureViewer: React.FC<MathLectureViewerProps> = ({
 }) => {
   const isLogarithm = variant === 'logarithm';
   const isSimpleEquation = variant === 'simple-equation';
-  const isBangla = variant === 'math' || isLogarithm || isSimpleEquation;
+  const isPercentage = variant === 'percentage';
+  const isPercentageP2a = variant === 'percentage-p2a';
+  const isExponentP2a = variant === 'exponent-p2a';
+  const isLogarithmP2a = variant === 'logarithm-p2a';
+  const isSimpleEquationP2a = variant === 'simple-equation-p2a';
+  const isBangla =
+    variant === 'math' ||
+    isLogarithm ||
+    isSimpleEquation ||
+    isPercentage ||
+    isPercentageP2a ||
+    isExponentP2a ||
+    isLogarithmP2a ||
+    isSimpleEquationP2a;
   const sections: MathBookChapterSection[] =
     variant === 'math'
       ? MATH_EXPONENT_LECTURE
@@ -351,7 +377,15 @@ export const MathLectureViewer: React.FC<MathLectureViewerProps> = ({
         ? MATH_LOGARITHM_LECTURE
         : isSimpleEquation
           ? MATH_SIMPLE_EQUATION_LECTURE
-          : BANK_MATH_EXPONENT_LECTURE;
+          : isPercentage || isPercentageP2a
+            ? MATH_PERCENTAGE_P2A_LECTURE
+            : isExponentP2a
+              ? MATH_EXPONENT_P2A_LECTURE
+              : isLogarithmP2a
+                ? MATH_LOGARITHM_P2A_LECTURE
+                : isSimpleEquationP2a
+                  ? MATH_SIMPLE_EQUATION_P2A_LECTURE
+                  : BANK_MATH_EXPONENT_LECTURE;
 
   const [activeSectionId, setActiveSectionId] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -483,18 +517,22 @@ export const MathLectureViewer: React.FC<MathLectureViewerProps> = ({
               ? 'লগারিদম (Logarithm) · সমন্বিত লেকচার'
               : isSimpleEquation
                 ? 'সরল সমীকরণ (Simple Equations) · লেকচার'
-                : isBangla
-                  ? 'সূচক (Exponent) · সমন্বিত লেকচার'
-                  : 'Bank Math · Exponent Lecture'}
+                : isPercentageP2a
+                  ? 'শতকরা (Percentage · P2A) · লেকচার'
+                  : isBangla
+                    ? 'সূচক (Exponent) · সমন্বিত লেকচার'
+                    : 'Bank Math · Exponent Lecture'}
           </div>
           <div className="text-[11px] text-slate-500 truncate dark:text-slate-400">
             {isLogarithm
               ? "Khairul's Basic Math & Preceptors' Digest (Combined)"
               : isSimpleEquation
                 ? "Khairul's Basic Math · পৃষ্ঠা ৬১৬–৬৩৯ (Practice ও লিখিতসহ)"
-                : isBangla
-                  ? "Khairul's Basic Math & BCS Preliminary Analysis (Combined)"
-                  : 'Eminent 7 in 1 Bank Job Solution · Working Tools'}
+                : isPercentageP2a
+                  ? "Khairul's Basic Math · P2A নির্বাচিত অংশ (mr-1 থেকে mr-5 ও ভেনচিত্র)"
+                  : isBangla
+                    ? "Khairul's Basic Math & BCS Preliminary Analysis (Combined)"
+                    : 'Eminent 7 in 1 Bank Job Solution · Working Tools'}
           </div>
         </div>
 
@@ -612,9 +650,11 @@ export const MathLectureViewer: React.FC<MathLectureViewerProps> = ({
                       ? 'লগারিদম (Logarithm)'
                       : isSimpleEquation
                         ? 'সরল সমীকরণ (Simple Equations)'
-                        : isBangla
-                          ? 'সূচক (Exponent)'
-                          : 'Exponent'}
+                        : isPercentageP2a
+                          ? 'শতকরা (Percentage · P2A)'
+                          : isBangla
+                            ? 'সূচক (Exponent)'
+                            : 'Exponent'}
                   </span>
                 </div>
 

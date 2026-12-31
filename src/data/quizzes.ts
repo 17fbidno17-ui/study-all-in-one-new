@@ -7,6 +7,11 @@ import {
   MATH_LOGARITHM_MCQS,
 } from './mathMcqs';
 import { MATH_SIMPLE_EQUATION_MCQS } from './simpleEquationMcqs';
+import { MATH_PERCENTAGE_MCQS } from './percentageMcqs';
+import { MATH_PERCENTAGE_P2A_MCQS } from './percentageP2aMcqs';
+import { MATH_EXPONENT_P2A_MCQS } from './exponentP2aMcqs';
+import { MATH_LOGARITHM_P2A_MCQS } from './logarithmP2aMcqs';
+import { MATH_SIMPLE_EQUATION_P2A_MCQS } from './simpleEquationP2aMcqs';
 import { BLOOD_RELATION_MCQS, CODING_DECODING_MCQS } from './mentalAbilityMcqs';
 import { BCS_ADDITIONAL_MCQS } from './bcsAdditionalMcqs';
 import { PREVIOUS_BCS_CHAPTERWISE_MCQS } from './previousBcsChapterwise';
@@ -28,6 +33,11 @@ export type QuizId =
   | 'bank-math-exponent'
   | 'math-logarithm'
   | 'math-simple-equation'
+  | 'math-percentage'
+  | 'math-percentage-p2a'
+  | 'math-exponent-p2a'
+  | 'math-logarithm-p2a'
+  | 'math-simple-equation-p2a'
   | 'mental-coding'
   | 'mental-blood';
 
@@ -41,7 +51,7 @@ export interface QuizSessionRecord {
 export interface QuizModuleMeta {
   id: QuizId;
   subject: SubjectId;
-  subSection: 'grammar' | 'bekoron' | 'math' | 'bank-math' | 'coding' | 'blood-relation';
+  subSection: 'grammar' | 'bekoron' | 'math' | 'math-p2a' | 'bank-math' | 'coding' | 'blood-relation';
   kicker: string;
   title: string;
   shortTitle: string;
@@ -263,6 +273,109 @@ export const MATH_MODULES: QuizModuleMeta[] = [
       ...bcsExtraFor('math-simple-equation'),
     ].map((q) => q.correctIndex),
   },
+  {
+    id: 'math-percentage',
+    subject: 'math',
+    subSection: 'math',
+    kicker: 'Math · Chapter 04',
+    title: 'শতকরা (Percentage)',
+    shortTitle: 'শতকরা',
+    subtitle:
+      "Khairul's Basic Math (পৃষ্ঠা ২৭৪–৩১৩)-এর পূর্ণাঙ্গ ১৭৩টি অঙ্ক, সব সূত্র, ভগ্নাংশ চার্ট, লেকচার ও কুইজ (বিগত বিসিএসসহ)।",
+    source: "Khairul's Basic Math & BCS",
+    htmlPath: '',
+    storageKey: 'mathPercentageQuiz_v1',
+    totalQuestions:
+      MATH_PERCENTAGE_MCQS.length + bcsExtraFor('math-percentage').length,
+    hasLecture: true,
+    answerKey: [
+      ...MATH_PERCENTAGE_MCQS,
+      ...bcsExtraFor('math-percentage'),
+    ].map((q) => q.correctIndex),
+  },
+];
+
+export const MATH_P2A_MODULES: QuizModuleMeta[] = [
+  {
+    id: 'math-percentage-p2a',
+    subject: 'math',
+    subSection: 'math-p2a',
+    kicker: 'P2A টপিকভিত্তিক গণিত · টপিক ০১',
+    title: 'শতকরা (Percentage · P2A)',
+    shortTitle: 'শতকরা (P2A)',
+    subtitle:
+      "Khairul's Basic Math (পৃ. ২৭৪–৩২১) এবং ৫১তম, ৪৫তম, ৪১তম ও ৩৫তমসহ বিগত বিসিএস থেকে P2A সিলেবাসভুক্ত শতকরা অংশ (mr-1 থেকে mr-5 ও ভেনচিত্র) — সূত্র, লেকচার, নির্বাচিত MCQ ও কুইজ।",
+    source: "Khairul's Basic Math & BCS (P2A Selected)",
+    htmlPath: '',
+    storageKey: 'mathPercentageP2aQuiz_v1',
+    totalQuestions:
+      MATH_PERCENTAGE_P2A_MCQS.length + bcsExtraFor('math-percentage-p2a').length,
+    hasLecture: true,
+    answerKey: [
+      ...MATH_PERCENTAGE_P2A_MCQS,
+      ...bcsExtraFor('math-percentage-p2a'),
+    ].map((q) => q.correctIndex),
+  },
+  {
+    id: 'math-exponent-p2a',
+    subject: 'math',
+    subSection: 'math-p2a',
+    kicker: 'P2A টপিকভিত্তিক গণিত · টপিক ০২',
+    title: 'সূচক (Exponent · P2A)',
+    shortTitle: 'সূচক (P2A)',
+    subtitle:
+      "P2A সাজেশন (mr-25: সূচকীয় সমীকরণের সমাধান) এবং ৫১তম, ৪৬তম লিখিত, ৪৫তম, ৪৩তম, ৪১তম, ৪০তম, ৩৯তম, ৩৮তম, ৩৬তম, ৩৫তমসহ বিগত বিসিএস ও Khairul's Basic Math থেকে বাছাইকৃত সূচকের ৫৮টি MCQ, ৫টি কোর সূত্র, লেকচার ও কুইজ।",
+    source: "P2A mr-25 · Khairul's Basic Math & BCS",
+    htmlPath: '',
+    storageKey: 'mathExponentP2aQuiz_v1',
+    totalQuestions:
+      MATH_EXPONENT_P2A_MCQS.length + bcsExtraFor('math-exponent-p2a').length,
+    hasLecture: true,
+    answerKey: [
+      ...MATH_EXPONENT_P2A_MCQS,
+      ...bcsExtraFor('math-exponent-p2a'),
+    ].map((q) => q.correctIndex),
+  },
+  {
+    id: 'math-logarithm-p2a',
+    subject: 'math',
+    subSection: 'math-p2a',
+    kicker: 'P2A টপিকভিত্তিক গণিত · টপিক ০৩',
+    title: 'লগারিদম (Logarithm · P2A)',
+    shortTitle: 'লগারিদম (P2A)',
+    subtitle:
+      "P2A সাজেশন (mr-26: ভিত্তি ও অজ্ঞাত রাশি, mr-27: মান ও সূত্র প্রয়োগ) এবং ৫০তম, ৪৯তম, ৪৮তম, ৪৭তম, ৪৫তম, ৪৪তম, ৪৩তম, ৪১তম, ৪০তম, ৩৮তম, ৩৭তম, ৩৬তম, ৩৫তম বিসিএস ও Khairul's Basic Math থেকে বাছাইকৃত লগের MCQ, লেকচার ও কুইজ।",
+    source: "P2A mr-26, mr-27 · Khairul's Basic Math & BCS",
+    htmlPath: '',
+    storageKey: 'mathLogarithmP2aQuiz_v1',
+    totalQuestions:
+      MATH_LOGARITHM_P2A_MCQS.length + bcsExtraFor('math-logarithm-p2a').length,
+    hasLecture: true,
+    answerKey: [
+      ...MATH_LOGARITHM_P2A_MCQS,
+      ...bcsExtraFor('math-logarithm-p2a'),
+    ].map((q) => q.correctIndex),
+  },
+  {
+    id: 'math-simple-equation-p2a',
+    subject: 'math',
+    subSection: 'math-p2a',
+    kicker: 'P2A টপিকভিত্তিক গণিত · টপিক ০৪',
+    title: 'সরল সমীকরণ (Simple Equation · P2A)',
+    shortTitle: 'সরল সমীকরণ (P2A)',
+    subtitle:
+      "P2A সাজেশন (mr-28: দুই চলকের সহসমীকরণ, mr-29: অঙ্ক ও বয়স, mr-30: ভগ্নাংশযুক্ত সমীকরণ) এবং ৫১তম–১১তম বিসিএস ও Khairul's Basic Math থেকে বাছাইকৃত সমীকরণের MCQ, লেকচার ও কুইজ।",
+    source: "P2A mr-28–30 · Khairul's Basic Math & BCS",
+    htmlPath: '',
+    storageKey: 'mathSimpleEquationP2aQuiz_v1',
+    totalQuestions:
+      MATH_SIMPLE_EQUATION_P2A_MCQS.length + bcsExtraFor('math-simple-equation-p2a').length,
+    hasLecture: true,
+    answerKey: [
+      ...MATH_SIMPLE_EQUATION_P2A_MCQS,
+      ...bcsExtraFor('math-simple-equation-p2a'),
+    ].map((q) => q.correctIndex),
+  },
 ];
 
 export const BANK_MATH_MODULES: QuizModuleMeta[] = [
@@ -327,6 +440,7 @@ export const ALL_QUIZ_MODULES: QuizModuleMeta[] = [
   ...ENGLISH_GRAMMAR_MODULES,
   ...BANGLA_BEKORON_MODULES,
   ...MATH_MODULES,
+  ...MATH_P2A_MODULES,
   ...BANK_MATH_MODULES,
   ...MENTAL_ABILITY_MODULES,
 ];

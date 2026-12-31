@@ -258,6 +258,11 @@ export const McqStudyViewer: React.FC<McqStudyViewerProps> = ({
     topic === 'math-exponent' ||
     topic === 'math-logarithm' ||
     topic === 'math-simple-equation' ||
+    topic === 'math-percentage' ||
+    topic === 'math-percentage-p2a' ||
+    topic === 'math-exponent-p2a' ||
+    topic === 'math-logarithm-p2a' ||
+    topic === 'math-simple-equation-p2a' ||
     topic === 'mental-coding' ||
     topic === 'mental-blood';
 

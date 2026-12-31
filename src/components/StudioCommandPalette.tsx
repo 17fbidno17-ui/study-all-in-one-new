@@ -38,7 +38,12 @@ export type StudioActionTarget =
         | 'math-exponent'
         | 'bank-math-exponent'
         | 'math-logarithm'
-        | 'math-simple-equation';
+        | 'math-simple-equation'
+        | 'math-percentage'
+        | 'math-percentage-p2a'
+        | 'math-exponent-p2a'
+        | 'math-logarithm-p2a'
+        | 'math-simple-equation-p2a';
     }
   | { kind: 'book-2012' }
   | { kind: 'sahitto-shortcut' }
@@ -194,7 +199,9 @@ export const StudioCommandPalette: React.FC<StudioCommandPaletteProps> = ({
             : mod.subject === 'math'
               ? mod.subSection === 'bank-math'
                 ? 'Bank Math'
-                : 'Math'
+                : mod.subSection === 'math-p2a'
+                  ? 'Math · P2A Topic-Wise'
+                  : 'Math · Regular'
               : 'Mental Ability';
 
       if (
@@ -205,7 +212,12 @@ export const StudioCommandPalette: React.FC<StudioCommandPaletteProps> = ({
         mod.id === 'math-exponent' ||
         mod.id === 'bank-math-exponent' ||
         mod.id === 'math-logarithm' ||
-        mod.id === 'math-simple-equation'
+        mod.id === 'math-simple-equation' ||
+        mod.id === 'math-percentage' ||
+        mod.id === 'math-percentage-p2a' ||
+        mod.id === 'math-exponent-p2a' ||
+        mod.id === 'math-logarithm-p2a' ||
+        mod.id === 'math-simple-equation-p2a'
       ) {
         items.push({
           id: `${mod.id}-lecture`,

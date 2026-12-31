@@ -51,6 +51,7 @@ import {
   BANGLA_BEKORON_MODULES,
   ENGLISH_GRAMMAR_MODULES,
   MATH_MODULES,
+  MATH_P2A_MODULES,
   MENTAL_ABILITY_MODULES,
   QuizId,
   QuizModuleMeta,
@@ -212,7 +213,7 @@ export const LumiaWorkspace: React.FC<LumiaWorkspaceProps> = ({
     [statsByQuiz]
   );
   const mathStats = useMemo(
-    () => sumProgress([...MATH_MODULES, ...BANK_MATH_MODULES], statsByQuiz),
+    () => sumProgress([...MATH_MODULES, ...MATH_P2A_MODULES, ...BANK_MATH_MODULES], statsByQuiz),
     [statsByQuiz]
   );
   const mentalStats = useMemo(
@@ -327,7 +328,12 @@ export const LumiaWorkspace: React.FC<LumiaWorkspaceProps> = ({
         mod.id === 'math-exponent' ||
         mod.id === 'bank-math-exponent' ||
         mod.id === 'math-logarithm' ||
-        mod.id === 'math-simple-equation'
+        mod.id === 'math-simple-equation' ||
+        mod.id === 'math-percentage' ||
+        mod.id === 'math-percentage-p2a' ||
+        mod.id === 'math-exponent-p2a' ||
+        mod.id === 'math-logarithm-p2a' ||
+        mod.id === 'math-simple-equation-p2a'
       ) {
         const lectureQuizId = mod.id;
         list.unshift({
@@ -346,9 +352,19 @@ export const LumiaWorkspace: React.FC<LumiaWorkspaceProps> = ({
                     ? 'লগারিদমের সূত্র ও সমাধান'
                     : mod.id === 'math-simple-equation'
                       ? 'সরল সমীকরণ ও লিখিত সমাধান'
-                      : mod.id === 'bank-math-exponent'
-                        ? 'index laws, k-method & bibm patterns'
-                        : 'সূচকের নিয়মাবলি ও কৌশল',
+                      : mod.id === 'math-percentage'
+                        ? 'শতকরার সব সূত্র ও ভেনচিত্র সমাধান'
+                        : mod.id === 'math-percentage-p2a'
+                          ? 'P2A শতকরা সূত্র ও ভেনচিত্র সমাধান'
+                          : mod.id === 'math-exponent-p2a'
+                            ? 'P2A mr-25 সূচকীয় সমীকরণ ও বিসিএস সমাধান'
+                            : mod.id === 'math-logarithm-p2a'
+                              ? 'P2A mr-26, mr-27 লগারিদম ও বিসিএস সমাধান'
+                              : mod.id === 'math-simple-equation-p2a'
+                                ? 'P2A mr-28–30 সরল সমীকরণ ও বিসিএস সমাধান'
+                                : mod.id === 'bank-math-exponent'
+                                  ? 'index laws, k-method & bibm patterns'
+                                  : 'সূচকের নিয়মাবলি ও কৌশল',
           meta: 'guide',
           color: TILE_COLORS.lecture,
           icon: FileText,
@@ -583,7 +599,9 @@ export const LumiaWorkspace: React.FC<LumiaWorkspaceProps> = ({
     }
 
     if (activeScreen === 'math') {
-      const stdStats = sumProgress(MATH_MODULES, statsByQuiz);
+      const usualStats = sumProgress(MATH_MODULES, statsByQuiz);
+      const p2aMathStats = sumProgress(MATH_P2A_MODULES, statsByQuiz);
+      const generalStats = sumProgress([...MATH_MODULES, ...MATH_P2A_MODULES], statsByQuiz);
       const bankStats = sumProgress(BANK_MATH_MODULES, statsByQuiz);
 
       if (!folderPath.part) {
@@ -597,11 +615,11 @@ export const LumiaWorkspace: React.FC<LumiaWorkspaceProps> = ({
             {
               id: 'math',
               title: 'math (সাধারণ গণিত)',
-              subtitle: 'সূচক, লগারিদম ও সরল সমীকরণ',
-              meta: `${stdStats.completion}%`,
+              subtitle: `নিয়মিত অধ্যায় (${usualStats.total} Qs) ও P2A টপিকভিত্তিক (${p2aMathStats.total} Qs)`,
+              meta: `${generalStats.completion}%`,
               color: TILE_COLORS.math,
               icon: Calculator,
-              progressPercent: stdStats.completion,
+              progressPercent: generalStats.completion,
               onClick: () => onChangeFolder('math', { part: 'math', topic: null }),
             },
             {
@@ -618,20 +636,79 @@ export const LumiaWorkspace: React.FC<LumiaWorkspaceProps> = ({
         };
       }
 
-      const pool = folderPath.part === 'bank-math' ? BANK_MATH_MODULES : MATH_MODULES;
-      const partHeading = folderPath.part === 'bank-math' ? 'bank math' : 'সাধারণ গণিত';
-
-      if (!folderPath.topic) {
+      if (folderPath.part === 'math') {
         return {
-          accent: folderPath.part === 'bank-math' ? TILE_COLORS.p2a : TILE_COLORS.math,
-          heading: partHeading,
-          subtitle: `${pool.length} chapters · ${pool.reduce((s, m) => s + m.totalQuestions, 0)} questions`,
+          accent: TILE_COLORS.math,
+          heading: 'সাধারণ গণিত',
+          subtitle: '২টি অংশ: নিয়মিত অধ্যায়সমূহ ও P2A টপিকভিত্তিক গণিত',
           breadcrumbs: [
             { label: 'start', onClick: () => onChangeScreen('home') },
             { label: 'math', onClick: () => onChangeFolder('math', { part: null, topic: null }) },
-            { label: partHeading },
+            { label: 'সাধারণ গণিত' },
           ],
           onBack: () => onChangeFolder('math', { part: null, topic: null }),
+          items: [
+            {
+              id: 'math-usual',
+              title: 'regular chapters (নিয়মিত অধ্যায়)',
+              subtitle: `সূচক, লগারিদম ও সরল সমীকরণ · ${usualStats.total} Qs`,
+              meta: `${usualStats.completion}%`,
+              color: TILE_COLORS.math,
+              icon: Calculator,
+              progressPercent: usualStats.completion,
+              onClick: () => onChangeFolder('math', { part: 'math-usual', topic: null }),
+            },
+            {
+              id: 'math-p2a',
+              title: 'p2a topic-wise (টপিকভিত্তিক)',
+              subtitle: `শতকরা (P2A সিলেবাসভুক্ত অঙ্ক) · ${p2aMathStats.total} Qs`,
+              meta: `${p2aMathStats.completion}%`,
+              color: TILE_COLORS.p2a,
+              icon: Calculator,
+              progressPercent: p2aMathStats.completion,
+              onClick: () => onChangeFolder('math', { part: 'math-p2a', topic: null }),
+            },
+          ],
+        };
+      }
+
+      const isGeneralSub = folderPath.part === 'math-usual' || folderPath.part === 'math-p2a';
+      const pool =
+        folderPath.part === 'math-p2a'
+          ? MATH_P2A_MODULES
+          : folderPath.part === 'math-usual'
+            ? MATH_MODULES
+            : BANK_MATH_MODULES;
+      const partHeading =
+        folderPath.part === 'math-p2a'
+          ? 'p2a টপিকভিত্তিক'
+          : folderPath.part === 'math-usual'
+            ? 'নিয়মিত অধ্যায়'
+            : 'bank math';
+      const partColor =
+        folderPath.part === 'bank-math' || folderPath.part === 'math-p2a'
+          ? TILE_COLORS.p2a
+          : TILE_COLORS.math;
+
+      if (!folderPath.topic) {
+        return {
+          accent: partColor,
+          heading: partHeading,
+          subtitle: `${pool.length} ${pool.length === 1 ? 'chapter' : 'chapters'} · ${pool.reduce((s, m) => s + m.totalQuestions, 0)} questions`,
+          breadcrumbs: [
+            { label: 'start', onClick: () => onChangeScreen('home') },
+            { label: 'math', onClick: () => onChangeFolder('math', { part: null, topic: null }) },
+            ...(isGeneralSub
+              ? [
+                  {
+                    label: 'সাধারণ গণিত',
+                    onClick: () => onChangeFolder('math', { part: 'math', topic: null }),
+                  },
+                ]
+              : []),
+            { label: partHeading },
+          ],
+          onBack: () => onChangeFolder('math', { part: isGeneralSub ? 'math' : null, topic: null }),
           items: pool.map((mod) => {
             const s = statsByQuiz[mod.id];
             return {
@@ -639,8 +716,8 @@ export const LumiaWorkspace: React.FC<LumiaWorkspaceProps> = ({
               title: mod.title.toLowerCase(),
               subtitle: `${mod.source} · ${s.answered}/${mod.totalQuestions} done`,
               meta: `${s.completion}%`,
-              color: folderPath.part === 'bank-math' ? TILE_COLORS.p2a : TILE_COLORS.math,
-              icon: Calculator,
+              color: partColor,
+              icon: folderPath.part === 'bank-math' ? Landmark : Calculator,
               progressPercent: s.completion,
               onClick: () => onChangeFolder('math', { part: folderPath.part, topic: mod.id }),
             };
@@ -650,20 +727,27 @@ export const LumiaWorkspace: React.FC<LumiaWorkspaceProps> = ({
 
       const mod = pool.find((m) => m.id === folderPath.topic);
       if (mod) {
-        const topicAccent = folderPath.part === 'bank-math' ? TILE_COLORS.p2a : TILE_COLORS.math;
         return {
-          accent: topicAccent,
+          accent: partColor,
           heading: mod.shortTitle.toLowerCase(),
           subtitle: `${mod.title} · ${mod.source}`,
           breadcrumbs: [
             { label: 'start', onClick: () => onChangeScreen('home') },
             { label: 'math', onClick: () => onChangeFolder('math', { part: null, topic: null }) },
+            ...(isGeneralSub
+              ? [
+                  {
+                    label: 'সাধারণ গণিত',
+                    onClick: () => onChangeFolder('math', { part: 'math', topic: null }),
+                  },
+                ]
+              : []),
             { label: partHeading, onClick: () => onChangeFolder('math', { part: folderPath.part, topic: null }) },
             { label: mod.shortTitle.toLowerCase() },
           ],
           onBack: () => onChangeFolder('math', { part: folderPath.part, topic: null }),
           topicBanner: { mod, stats: statsByQuiz[mod.id] },
-          items: buildTopicActions(mod, topicAccent),
+          items: buildTopicActions(mod, partColor),
         };
       }
     }
@@ -834,6 +918,11 @@ export const LumiaWorkspace: React.FC<LumiaWorkspaceProps> = ({
         mod.id === 'math-exponent' ||
         mod.id === 'math-logarithm' ||
         mod.id === 'math-simple-equation' ||
+        mod.id === 'math-percentage' ||
+        mod.id === 'math-percentage-p2a' ||
+        mod.id === 'math-exponent-p2a' ||
+        mod.id === 'math-logarithm-p2a' ||
+        mod.id === 'math-simple-equation-p2a' ||
         mod.id === 'bank-math-exponent'
       ) {
         return (
@@ -845,7 +934,17 @@ export const LumiaWorkspace: React.FC<LumiaWorkspaceProps> = ({
                   ? 'logarithm'
                   : mod.id === 'math-simple-equation'
                     ? 'simple-equation'
-                    : 'bank-math'
+                    : mod.id === 'math-percentage'
+                      ? 'percentage'
+                      : mod.id === 'math-percentage-p2a'
+                        ? 'percentage-p2a'
+                        : mod.id === 'math-exponent-p2a'
+                          ? 'exponent-p2a'
+                          : mod.id === 'math-logarithm-p2a'
+                            ? 'logarithm-p2a'
+                            : mod.id === 'math-simple-equation-p2a'
+                              ? 'simple-equation-p2a'
+                              : 'bank-math'
             }
             onBack={() => {
               onSyncStats();

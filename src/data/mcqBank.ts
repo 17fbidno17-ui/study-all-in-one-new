@@ -3,6 +3,11 @@ import { NOUN_DETERMINER_ARTICLE_NUMBER_MCQS } from './nounDeterminerArticleNumb
 import { RIGHT_FORM_OF_VERB_MCQS } from './rightFormOfVerbMcqs';
 import { BANK_MATH_EXPONENT_MCQS, MATH_EXPONENT_MCQS, MATH_LOGARITHM_MCQS } from './mathMcqs';
 import { MATH_SIMPLE_EQUATION_MCQS } from './simpleEquationMcqs';
+import { MATH_PERCENTAGE_MCQS } from './percentageMcqs';
+import { MATH_PERCENTAGE_P2A_MCQS } from './percentageP2aMcqs';
+import { MATH_EXPONENT_P2A_MCQS } from './exponentP2aMcqs';
+import { MATH_LOGARITHM_P2A_MCQS } from './logarithmP2aMcqs';
+import { MATH_SIMPLE_EQUATION_P2A_MCQS } from './simpleEquationP2aMcqs';
 import { BLOOD_RELATION_MCQS, CODING_DECODING_MCQS } from './mentalAbilityMcqs';
 import { BCS_ADDITIONAL_MCQS } from './bcsAdditionalMcqs';
 import { PREVIOUS_BCS_CHAPTERWISE_MCQS } from './previousBcsChapterwise';
@@ -19,6 +24,11 @@ export type McqTopic =
   | 'bank-math-exponent'
   | 'math-logarithm'
   | 'math-simple-equation'
+  | 'math-percentage'
+  | 'math-percentage-p2a'
+  | 'math-exponent-p2a'
+  | 'math-logarithm-p2a'
+  | 'math-simple-equation-p2a'
   | 'mental-coding'
   | 'mental-blood';
 
@@ -10364,6 +10374,11 @@ export const MCQ_STUDY_BANK: StudyMcqItem[] = [
   ...BANK_MATH_EXPONENT_MCQS,
   ...MATH_LOGARITHM_MCQS,
   ...MATH_SIMPLE_EQUATION_MCQS,
+  ...MATH_PERCENTAGE_MCQS,
+  ...MATH_PERCENTAGE_P2A_MCQS,
+  ...MATH_EXPONENT_P2A_MCQS,
+  ...MATH_LOGARITHM_P2A_MCQS,
+  ...MATH_SIMPLE_EQUATION_P2A_MCQS,
   ...CODING_DECODING_MCQS,
   ...BLOOD_RELATION_MCQS,
   ...BCS_ADDITIONAL_MCQS,

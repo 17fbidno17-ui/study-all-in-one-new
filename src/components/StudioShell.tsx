@@ -21,6 +21,7 @@ import {
   BANK_MATH_MODULES,
   ENGLISH_GRAMMAR_MODULES,
   MATH_MODULES,
+  MATH_P2A_MODULES,
   MENTAL_ABILITY_MODULES,
   QuizId,
   QuizProgressStats,
@@ -113,7 +114,7 @@ export const StudioShell: React.FC<StudioShellProps> = ({
       id: 'math',
       code: '03',
       label: 'Math',
-      meta: pctFor([...MATH_MODULES, ...BANK_MATH_MODULES]),
+      meta: pctFor([...MATH_MODULES, ...MATH_P2A_MODULES, ...BANK_MATH_MODULES]),
       icon: Calculator,
     },
     {
