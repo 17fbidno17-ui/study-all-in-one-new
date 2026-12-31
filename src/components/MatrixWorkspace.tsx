@@ -56,6 +56,7 @@ import {
 import { useBackOverlay } from '../lib/backNavigation';
 import { countBcsQuestions } from '../lib/bcsFilter';
 import { BanglaBook2012Viewer } from './BanglaBook2012Viewer';
+import { BanglaSahittoLectureViewer } from './BanglaSahittoLectureViewer';
 import { DeveloperView, ThemeMode, UiMode } from './DeveloperView';
 import { GerundLectureViewer } from './GerundLectureViewer';
 import { MathLectureViewer } from './MathLectureViewer';
@@ -529,10 +530,10 @@ export const MatrixWorkspace: React.FC<MatrixWorkspaceProps> = ({
             },
             {
               id: 'sahitto',
-              kicker: 'প্রস্তুত শেলফ',
+              kicker: 'P2A বাংলা সাহিত্য',
               title: 'বাংলা সাহিত্য (Sahitto)',
-              subtitle: 'প্রাচীন, মধ্য ও আধুনিক যুগ',
-              meta: 'Empty',
+              subtitle: 'শর্টকাট টেকনিক, উৎসর্গ, জন্মস্থান ও সম-নাম',
+              meta: '1 Lecture',
               icon: BookText,
               onClick: () => onChangeFolder('bangla', { part: 'sahitto', topic: null }),
             },
@@ -543,7 +544,7 @@ export const MatrixWorkspace: React.FC<MatrixWorkspaceProps> = ({
         return {
           kicker: 'বাংলা · সাহিত্য',
           heading: 'বাংলা সাহিত্য',
-          lead: 'নতুন সাহিত্য অধ্যায় যোগ করার জন্য প্রস্তুত।',
+          lead: 'P2A বাংলা সাহিত্য সিলেবাস অনুযায়ী শর্টকাট টেকনিক ও মনে রাখার সূত্র।',
           breadcrumbs: [
             { label: 'Dashboard', onClick: () => onChangeScreen('home') },
             {
@@ -553,11 +554,17 @@ export const MatrixWorkspace: React.FC<MatrixWorkspaceProps> = ({
             { label: 'বাংলা সাহিত্য' },
           ],
           onBack: () => onChangeFolder('bangla', { part: null, topic: null }),
-          cards: [],
-          emptyState: {
-            title: 'বাংলা সাহিত্য শেলফ ফাঁকা',
-            body: 'এই ফোল্ডারে এখনো কোনো অধ্যায় যোগ করা হয়নি। বাংলা ব্যাকরণে সন্ধি ও বোর্ড বই প্রস্তুত আছে।',
-          },
+          cards: [
+            {
+              id: 'sahitto-shortcut',
+              kicker: 'P2A বাংলা সাহিত্য · PDF সূত্র',
+              title: 'শর্টকাট টেকনিক · P2A বাংলা সাহিত্য',
+              subtitle: 'রবীন্দ্রনাথ, নজরুল, শরৎ, দীনবন্ধু, মীর মশাররফ, জসীম, উৎসর্গ, জন্মস্থান ও প্রায় একই নাম',
+              meta: 'Lecture',
+              icon: BookText,
+              onClick: () => onOpenViewer({ kind: 'sahitto-shortcut' }),
+            },
+          ],
         };
       }
       if (topic === null) {
@@ -770,6 +777,14 @@ export const MatrixWorkspace: React.FC<MatrixWorkspaceProps> = ({
             onSyncStats();
             onOpenViewer(null);
           }}
+          isDarkActive={isDarkActive}
+          onToggleTheme={() => onChangeTheme(isDarkActive ? 'light' : 'dark')}
+        />
+      );
+    } else if (activeViewer.kind === 'sahitto-shortcut') {
+      viewerNode = (
+        <BanglaSahittoLectureViewer
+          onBack={() => onOpenViewer(null)}
           isDarkActive={isDarkActive}
           onToggleTheme={() => onChangeTheme(isDarkActive ? 'light' : 'dark')}
         />

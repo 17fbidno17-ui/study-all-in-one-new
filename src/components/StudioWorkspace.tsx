@@ -32,6 +32,7 @@ import {
   QuizProgressStats,
 } from '../data/quizzes';
 import { BanglaBook2012Viewer } from './BanglaBook2012Viewer';
+import { BanglaSahittoLectureViewer } from './BanglaSahittoLectureViewer';
 import { GerundLectureViewer } from './GerundLectureViewer';
 import { MathLectureViewer } from './MathLectureViewer';
 import { McqStudyViewer } from './McqStudyViewer';
@@ -69,7 +70,8 @@ export type StudioActiveViewer =
         | 'math-logarithm'
         | 'math-simple-equation';
     }
-  | { kind: 'book-2012' };
+  | { kind: 'book-2012' }
+  | { kind: 'sahitto-shortcut' };
 
 interface StudioWorkspaceProps {
   subject: StudioSubject;
@@ -410,8 +412,8 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = ({
               kind: 'folder',
               icon: <BookText className="h-4 w-4" />,
               title: 'বাংলা সাহিত্য (Bangla Sahitto)',
-              subtitle: 'প্রাচীন, মধ্য ও আধুনিক যুগ',
-              rightLabel: 'Empty',
+              subtitle: 'P2A বাংলা সাহিত্য · শর্টকাট টেকনিক, উৎসর্গ ও জন্মস্থান',
+              rightLabel: '1 file',
               onClick: () => onChangeFolder({ part: 'sahitto', topic: null }),
             },
           ],
@@ -421,18 +423,23 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = ({
         return {
           eyebrow: 'SUBJECT 02 · বাংলা সাহিত্য',
           heading: 'বাংলা সাহিত্য',
-          lead: 'সাহিত্য অধ্যায় ও প্রশ্ন যোগ করার জন্য প্রস্তুত।',
+          lead: 'P2A বাংলা সাহিত্য সিলেবাস অনুযায়ী শর্টকাট টেকনিক ও মনে রাখার সূত্র।',
           breadcrumbs: [
             { label: 'Bangla', onClick: () => onChangeFolder({ part: null, topic: null }) },
             { label: 'বাংলা সাহিত্য' },
           ],
           onBack: () => onChangeFolder({ part: null, topic: null }),
-          entries: [],
-          emptyShelf: {
-            title: 'বাংলা সাহিত্য শেলফ',
-            subtitle: '02 · বাংলা সাহিত্য',
-            body: 'এই ফোল্ডারে এখনো কোনো অধ্যায় যোগ করা হয়নি।',
-          },
+          entries: [
+            {
+              id: 'sahitto-shortcut',
+              kind: 'file',
+              icon: <BookText className="h-4 w-4" />,
+              title: 'শর্টকাট টেকনিক · P2A বাংলা সাহিত্য',
+              subtitle: 'রবীন্দ্রনাথ, নজরুল, শরৎ, দীনবন্ধু, মীর মশাররফ, জসীম, উৎসর্গ, জন্মস্থান ও সম-নাম',
+              rightLabel: 'Lecture',
+              onClick: () => onOpenViewer({ kind: 'sahitto-shortcut' }),
+            },
+          ],
         };
       }
       if (topic === null) {
@@ -599,6 +606,16 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = ({
             onSyncStats();
             onOpenViewer(null);
           }}
+          isDarkActive={isDarkActive}
+          onToggleTheme={onToggleTheme}
+        />
+      );
+    }
+
+    if (activeViewer.kind === 'sahitto-shortcut') {
+      return (
+        <BanglaSahittoLectureViewer
+          onBack={() => onOpenViewer(null)}
           isDarkActive={isDarkActive}
           onToggleTheme={onToggleTheme}
         />

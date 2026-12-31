@@ -41,6 +41,7 @@ import {
 } from '../data/quizzes';
 import { useBackOverlay } from '../lib/backNavigation';
 import { BanglaBook2012Viewer } from './BanglaBook2012Viewer';
+import { BanglaSahittoLectureViewer } from './BanglaSahittoLectureViewer';
 import { DeveloperView, ThemeMode, UiMode } from './DeveloperView';
 import { GerundLectureViewer } from './GerundLectureViewer';
 import { MathLectureViewer } from './MathLectureViewer';
@@ -614,6 +615,16 @@ export const PS5Workspace: React.FC<PS5WorkspaceProps> = ({
             onSyncStats();
             onOpenViewer(null);
           }}
+          isDarkActive={isDarkActive}
+          onToggleTheme={() => onChangeTheme(isDarkActive ? 'light' : 'dark')}
+        />
+      );
+    }
+
+    if (activeViewer.kind === 'sahitto-shortcut') {
+      return (
+        <BanglaSahittoLectureViewer
+          onBack={() => onOpenViewer(null)}
           isDarkActive={isDarkActive}
           onToggleTheme={() => onChangeTheme(isDarkActive ? 'light' : 'dark')}
         />
@@ -1463,14 +1474,24 @@ export const PS5Workspace: React.FC<PS5WorkspaceProps> = ({
                   )}
 
                   {focusedModMeta.id === 'sandhi' && (
-                    <button
-                      type="button"
-                      onClick={() => onOpenViewer({ kind: 'book-2012' })}
-                      className="ps5-glass inline-flex min-h-[46px] items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold text-slate-800 transition-transform hover:scale-[1.03] dark:text-white whitespace-nowrap shrink-0"
-                    >
-                      <BookOpen className="h-4 w-4" />
-                      <span>Book 2012</span>
-                    </button>
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => onOpenViewer({ kind: 'book-2012' })}
+                        className="ps5-glass inline-flex min-h-[46px] items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold text-slate-800 transition-transform hover:scale-[1.03] dark:text-white whitespace-nowrap shrink-0"
+                      >
+                        <BookOpen className="h-4 w-4" />
+                        <span>Book 2012</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onOpenViewer({ kind: 'sahitto-shortcut' })}
+                        className="ps5-glass inline-flex min-h-[46px] items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold text-slate-800 transition-transform hover:scale-[1.03] dark:text-white whitespace-nowrap shrink-0"
+                      >
+                        <BookText className="h-4 w-4" />
+                        <span>বাংলা সাহিত্য (P2A)</span>
+                      </button>
+                    </>
                   )}
                 </div>
               </div>

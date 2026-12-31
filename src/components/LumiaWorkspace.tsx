@@ -58,6 +58,7 @@ import {
 } from '../data/quizzes';
 import { useBackOverlay } from '../lib/backNavigation';
 import { BanglaBook2012Viewer } from './BanglaBook2012Viewer';
+import { BanglaSahittoLectureViewer } from './BanglaSahittoLectureViewer';
 import { DeveloperView, ThemeMode, UiMode } from './DeveloperView';
 import { GerundLectureViewer } from './GerundLectureViewer';
 import { MathLectureViewer } from './MathLectureViewer';
@@ -500,9 +501,9 @@ export const LumiaWorkspace: React.FC<LumiaWorkspaceProps> = ({
             {
               id: 'sahitto',
               title: 'সাহিত্য (sahitto)',
-              subtitle: 'বাংলা সাহিত্য অংশ (শীঘ্রই আসছে)',
-              meta: '0 qs',
-              color: TILE_COLORS.developer,
+              subtitle: 'P2A বাংলা সাহিত্য শর্টকাট টেকনিক',
+              meta: '1 lecture',
+              color: TILE_COLORS.bangla,
               icon: BookText,
               onClick: () => onChangeFolder('bangla', { part: 'sahitto', topic: null }),
             },
@@ -514,18 +515,24 @@ export const LumiaWorkspace: React.FC<LumiaWorkspaceProps> = ({
         return {
           accent: TILE_COLORS.bangla,
           heading: 'সাহিত্য',
-          subtitle: 'বাংলা সাহিত্য আর্কাইভ',
+          subtitle: 'P2A বাংলা সাহিত্য · শর্টকাট টেকনিক ও সূত্র',
           breadcrumbs: [
             { label: 'start', onClick: () => onChangeScreen('home') },
             { label: 'bangla', onClick: () => onChangeFolder('bangla', { part: null, topic: null }) },
             { label: 'সাহিত্য' },
           ],
           onBack: () => onChangeFolder('bangla', { part: null, topic: null }),
-          items: [],
-          emptyState: {
-            title: 'nothing pinned here yet',
-            body: 'সাহিত্য বিষয়ের অধ্যায়গুলো শীঘ্রই যুক্ত করা হবে।',
-          },
+          items: [
+            {
+              id: 'sahitto-shortcut',
+              title: 'শর্টকাট টেকনিক (P2A)',
+              subtitle: 'রবীন্দ্রনাথ, নজরুল, শরৎ, দীনবন্ধু, মীর মশাররফ, জসীম, উৎসর্গ, জন্মস্থান ও সম-নাম',
+              meta: 'lecture',
+              color: TILE_COLORS.bangla,
+              icon: BookText,
+              onClick: () => onOpenViewer({ kind: 'sahitto-shortcut' }),
+            },
+          ],
         };
       }
 
@@ -727,6 +734,16 @@ export const LumiaWorkspace: React.FC<LumiaWorkspaceProps> = ({
             onSyncStats();
             onOpenViewer(null);
           }}
+          isDarkActive={isDarkActive}
+          onToggleTheme={() => onChangeTheme(isDarkActive ? 'light' : 'dark')}
+        />
+      );
+    }
+
+    if (activeViewer.kind === 'sahitto-shortcut') {
+      return (
+        <BanglaSahittoLectureViewer
+          onBack={() => onOpenViewer(null)}
           isDarkActive={isDarkActive}
           onToggleTheme={() => onChangeTheme(isDarkActive ? 'light' : 'dark')}
         />

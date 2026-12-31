@@ -1669,6 +1669,20 @@ export default function App() {
         openStudioViewer({ kind: 'book-2012' });
         return;
       }
+      if (target.kind === 'sahitto-shortcut') {
+        navigateToSection('bangla');
+        setStudioFolderBySubject((prev) => ({
+          ...prev,
+          bangla: { part: 'sahitto', topic: null },
+        }));
+        if (uiMode === 'classic') {
+          handleBanglaPart('sahitto');
+          openBanglaSubView('sahitto-shortcut');
+        } else {
+          openStudioViewer({ kind: 'sahitto-shortcut' });
+        }
+        return;
+      }
       const { subject: sub, path } = folderPathForQuiz(target.quizId);
       navigateToSection(sub);
       setStudioFolderBySubject((prev) => ({ ...prev, [sub]: path }));

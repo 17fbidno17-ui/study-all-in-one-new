@@ -41,6 +41,7 @@ export type StudioActionTarget =
         | 'math-simple-equation';
     }
   | { kind: 'book-2012' }
+  | { kind: 'sahitto-shortcut' }
   | { kind: 'p2a-subject'; subjectId: string }
   | { kind: 'model-exam' }
   | { kind: 'prev-bcs' }
@@ -226,6 +227,15 @@ export const StudioCommandPalette: React.FC<StudioCommandPaletteProps> = ({
           keywords: 'bangla book 2012 sandhi বোর্ড বই সন্ধি অনুশীলনী',
           icon: 'book',
           target: { kind: 'book-2012' },
+        });
+        items.push({
+          id: 'bangla-sahitto-shortcut',
+          group: 'Bangla Sahitto',
+          title: 'বাংলা সাহিত্য — শর্টকাট টেকনিক (P2A)',
+          subtitle: 'রবীন্দ্রনাথ, নজরুল, শরৎ, দীনবন্ধু, মীর মশাররফ, জসীম, উৎসর্গ, জন্মস্থান ও সম-নাম',
+          keywords: 'bangla sahitto বাংলা সাহিত্য shortcut technique rabindranath nazrul p2a',
+          icon: 'lecture',
+          target: { kind: 'sahitto-shortcut' },
         });
       }
 

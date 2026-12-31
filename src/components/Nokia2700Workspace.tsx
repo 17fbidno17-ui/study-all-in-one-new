@@ -46,6 +46,7 @@ import {
 import { useBackOverlay } from '../lib/backNavigation';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import { BanglaBook2012Viewer } from './BanglaBook2012Viewer';
+import { BanglaSahittoLectureViewer } from './BanglaSahittoLectureViewer';
 import { DeveloperView, ThemeMode, UiMode } from './DeveloperView';
 import { GerundLectureViewer } from './GerundLectureViewer';
 import { MathLectureViewer } from './MathLectureViewer';
@@ -669,8 +670,8 @@ export const Nokia2700Workspace: React.FC<Nokia2700WorkspaceProps> = ({
             {
               id: 'sahitto',
               title: 'সাহিত্য (Sahitto)',
-              subtitle: 'বাংলা সাহিত্য অংশ (শীঘ্রই আসছে)',
-              meta: '0 Qs',
+              subtitle: 'P2A বাংলা সাহিত্য শর্টকাট টেকনিক',
+              meta: '1 Lecture',
               icon: BookText,
               onClick: () => onChangeFolder('bangla', { part: 'sahitto', topic: null }),
             },
@@ -681,7 +682,7 @@ export const Nokia2700Workspace: React.FC<Nokia2700WorkspaceProps> = ({
       if (folderPath.part === 'sahitto') {
         return {
           heading: 'সাহিত্য',
-          subtitle: 'বাংলা সাহিত্য আর্কাইভ',
+          subtitle: 'P2A বাংলা সাহিত্য · শর্টকাট টেকনিক',
           breadcrumbs: [
             { label: 'Menu', onClick: () => onChangeScreen('menu') },
             {
@@ -691,11 +692,16 @@ export const Nokia2700Workspace: React.FC<Nokia2700WorkspaceProps> = ({
             { label: 'সাহিত্য' },
           ],
           onBack: () => onChangeFolder('bangla', { part: null, topic: null }),
-          items: [],
-          emptyState: {
-            title: 'Folder is empty',
-            body: 'সাহিত্য বিষয়ের অধ্যায়গুলো শীঘ্রই যুক্ত করা হবে।',
-          },
+          items: [
+            {
+              id: 'sahitto-shortcut',
+              title: 'শর্টকাট টেকনিক · P2A বাংলা সাহিত্য',
+              subtitle: 'রবীন্দ্রনাথ, নজরুল, শরৎ, দীনবন্ধু, মীর মশাররফ, জসীম, উৎসর্গ, জন্মস্থান ও সম-নাম',
+              meta: 'Lecture',
+              icon: BookText,
+              onClick: () => onOpenViewer({ kind: 'sahitto-shortcut' }),
+            },
+          ],
         };
       }
 
@@ -913,6 +919,16 @@ export const Nokia2700Workspace: React.FC<Nokia2700WorkspaceProps> = ({
             onSyncStats();
             onOpenViewer(null);
           }}
+          isDarkActive={isDarkActive}
+          onToggleTheme={() => onChangeTheme(isDarkActive ? 'light' : 'dark')}
+        />
+      );
+    }
+
+    if (activeViewer.kind === 'sahitto-shortcut') {
+      return (
+        <BanglaSahittoLectureViewer
+          onBack={() => onOpenViewer(null)}
           isDarkActive={isDarkActive}
           onToggleTheme={() => onChangeTheme(isDarkActive ? 'light' : 'dark')}
         />

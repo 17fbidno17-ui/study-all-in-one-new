@@ -22,6 +22,7 @@ import {
 } from '../data/banglaBook2012';
 import { countBcsQuestions } from '../lib/bcsFilter';
 import { BanglaBook2012Viewer } from './BanglaBook2012Viewer';
+import { BanglaSahittoLectureViewer } from './BanglaSahittoLectureViewer';
 import { ExplorerBreadcrumb, ExplorerList, ExplorerRow } from './ExplorerList';
 import { McqStudyViewer } from './McqStudyViewer';
 import { NativeQuizViewer } from './NativeQuizViewer';
@@ -39,6 +40,7 @@ export type BanglaSubView =
   | 'sandhi-core'
   | 'sandhi-quiz'
   | 'book-2012-sandhi'
+  | 'sahitto-shortcut'
   | 'bcs-study'
   | 'bcs-quiz';
 
@@ -190,6 +192,16 @@ export const BanglaSection: React.FC<BanglaSectionProps> = ({
     );
   }
 
+  if (subView === 'sahitto-shortcut') {
+    return (
+      <BanglaSahittoLectureViewer
+        onBack={() => onChangeSubView('overview')}
+        isDarkActive={isDarkActive}
+        onToggleTheme={onToggleTheme}
+      />
+    );
+  }
+
   const sandhiCoreCount = getTopicConceptSummary('sandhi').totalConcepts;
 
   return (
@@ -226,8 +238,8 @@ export const BanglaSection: React.FC<BanglaSectionProps> = ({
             kind="folder"
             icon={<Folder className="h-4 w-4" />}
             title="Bangla Sahitto (বাংলা সাহিত্য)"
-            subtitle="প্রাচীন, মধ্য ও আধুনিক যুগ · লেকচার ও কুইজের জন্য প্রস্তুত"
-            rightLabel="0 items"
+            subtitle="P2A বাংলা সাহিত্য · শর্টকাট টেকনিক, উৎসর্গ, জন্মস্থান ও সম-নাম"
+            rightLabel="1 lecture"
             onClick={() => {
               onChangeTopic(null);
               onChangePart('sahitto');
@@ -243,24 +255,17 @@ export const BanglaSection: React.FC<BanglaSectionProps> = ({
             ]}
             onBack={() => onChangePart(null)}
           />
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-6 dark:border-[#262a34] dark:bg-[#1b1e24]">
-            <div className="flex items-start gap-4">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-500/12 text-amber-600 dark:bg-amber-400/15 dark:text-amber-300">
-                <BookText className="h-5 w-5" />
-              </div>
-              <div>
-                <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
-                  বাংলা সাহিত্য (Bangla Sahitto)
-                </h2>
-                <p className="mt-1 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                  প্রাচীন, মধ্য ও আধুনিক যুগের বাংলা সাহিত্য অংশটি লেকচার ও কুইজ আকারে যুক্ত করার জন্য প্রস্তুত।
-                </p>
-                <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-                  পরবর্তীতে সাহিত্যের ছবি বা নোট দিলে এখানে লেকচার ও কুইজ যোগ করা হবে।
-                </p>
-              </div>
-            </div>
-          </div>
+          <ExplorerList>
+            <ExplorerRow
+              index={1}
+              kind="file"
+              icon={<BookText className="h-4 w-4" />}
+              title="শর্টকাট টেকনিক · P2A বাংলা সাহিত্য"
+              subtitle="রবীন্দ্রনাথ, নজরুল, শরৎ, দীনবন্ধু, মীর মশাররফ, জসীম, উৎসর্গ, জন্মস্থান ও প্রায় একই নাম"
+              rightLabel="Lecture"
+              onClick={() => onChangeSubView('sahitto-shortcut')}
+            />
+          </ExplorerList>
         </div>
       ) : topic === 'sandhi' ? (
         /* Level 3: Inside সন্ধি (5 embedded items in list order) */
