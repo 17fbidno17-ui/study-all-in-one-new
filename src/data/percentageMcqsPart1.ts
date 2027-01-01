@@ -111,8 +111,8 @@ export const MATH_PERCENTAGE_PART_1: StudyMcqItem[] = [
     question: 'একটি দ্রব্যের বিক্রয়মূল্য ও ক্রয়মূল্যের অনুপাত $5:4$ হলে বিক্রয়মূল্য ক্রয়মূল্যের শতকরা কত অংশ?',
     options: ['১২০%', '১২৫%', '৩০%', '৪০%'],
     correctIndex: 1,
-    exams: ["Khairul's Basic Math পৃ. ২৭৭"],
-    repeatCount: 1,
+    exams: ["Khairul's Basic Math পৃ. ২৭৭", 'Recent Job Solution 2026 (p. 227)'],
+    repeatCount: 2,
     importance: 3,
     explanation:
       'সমাধান:\nবিক্রয়মূল্য ক্রয়মূল্যের $= \\frac{5}{4} \\times 100\\% = 125\\%$ (উত্তর: খ)',
@@ -153,8 +153,8 @@ export const MATH_PERCENTAGE_PART_1: StudyMcqItem[] = [
     question: 'একটি সংখ্যার $12\\%$ নিলে $96$ পাওয়া যায়, সংখ্যাটি কত?',
     options: ['৮০০', '৭২০', '৯৬০', '১২০০'],
     correctIndex: 0,
-    exams: ['বিভিন্ন মন্ত্রণালয়ে (ব্যক্তিগত কর্মকর্তা) নিয়োগ-২০১৮', "Khairul's Basic Math পৃ. ২৭৮"],
-    repeatCount: 1,
+    exams: ['বিভিন্ন মন্ত্রণালয়ে (ব্যক্তিগত কর্মকর্তা) নিয়োগ-২০১৮', "Khairul's Basic Math পৃ. ২৭৮", 'Recent Job Solution 2026 (p. 257)'],
+    repeatCount: 2,
     importance: 2,
     explanation:
       'সমাধান:\n$12\\% = 96 \\Rightarrow 1\\% = 8$\n$\\therefore$ সংখ্যাটি ($100\\%$) $= 8 \\times 100 = 800$ (উত্তর: ক)',

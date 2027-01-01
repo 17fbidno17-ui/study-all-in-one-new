@@ -29,6 +29,12 @@ const TOPIC_START_NUMBER: Record<McqTopic, number> = {
   'mental-blood': 201,
 };
 
+const RECENT_2026_BCS_REPEATS: Record<string, { exam: string; count: number }> = {
+  'prev-bcs-49th-19': { exam: 'Recent Job Solution 2026 (p. 4)', count: 1 },
+  'prev-bcs-48th-57': { exam: 'Recent Job Solution 2026 (p. 165)', count: 1 },
+  'prev-bcs-51st-109': { exam: 'Recent Job Solution 2026 (p. 721)', count: 1 },
+};
+
 function buildChapterwiseItems(): StudyMcqItem[] {
   const counters: Record<McqTopic, number> = { ...TOPIC_START_NUMBER };
   const items: StudyMcqItem[] = [];
@@ -38,16 +44,18 @@ function buildChapterwiseItems(): StudyMcqItem[] {
       if (!q.chapterTopic || q.correctIndex === null) continue;
       const topic = q.chapterTopic;
       const num = counters[topic]++;
+      const id = `prev-bcs-${exam.id}-${q.number}`;
+      const repeat2026 = RECENT_2026_BCS_REPEATS[id];
       items.push({
-        id: `prev-bcs-${exam.id}-${q.number}`,
+        id,
         topic,
         language: q.subject === 'English' ? 'english' : 'bangla',
         number: num,
         question: q.question,
         options: [...q.options],
         correctIndex: q.correctIndex,
-        exams: [exam.edition],
-        repeatCount: 1,
+        exams: repeat2026 ? [exam.edition, repeat2026.exam] : [exam.edition],
+        repeatCount: 1 + (repeat2026?.count ?? 0),
         importance: 3,
         explanation: q.explanation
           ? q.note

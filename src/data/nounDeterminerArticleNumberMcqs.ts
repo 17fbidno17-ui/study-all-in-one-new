@@ -73,8 +73,8 @@ export const NOUN_DETERMINER_ARTICLE_NUMBER_MCQS: StudyMcqItem[] = [
     question: "What kind of noun is 'Cattle'?",
     options: ['Proper noun', 'Common noun', 'Collective noun', 'Material noun'],
     correctIndex: 2,
-    exams: ['10th BCS', 'NSI', 'Primary', 'Preceptors’ Digest'],
-    repeatCount: 7,
+    exams: ['10th BCS', 'NSI', 'Primary', 'Preceptors’ Digest', 'Recent Job Solution 2026 (p. 180)'],
+    repeatCount: 8,
     importance: 3,
     explanation:
       'Cattle (গবাদিপশুর পাল) সমজাতীয় প্রাণীর সমষ্টি বোঝায় বলে এটি Collective Noun; তবে বাক্যে এটি সর্বদা Plural হিসেবে ব্যবহৃত হয় (Cattle are grazing)।',

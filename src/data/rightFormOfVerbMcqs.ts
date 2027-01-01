@@ -3125,8 +3125,8 @@ export const RIGHT_FORM_OF_VERB_MCQS: StudyMcqItem[] = [
     question: 'Each of the answer scripts ___ scrutinized carefully before result submission.',
     options: ['were', 'have been', 'has been', 'are'],
     correctIndex: 2,
-    exams: ['Combined 8 Banks (OG) 2026', 'Eminent p.278'],
-    repeatCount: 4,
+    exams: ['Combined 8 Banks (OG) 2026', 'Eminent p.278', 'Recent Job Solution 2026 (p. 117)'],
+    repeatCount: 5,
     importance: 3,
     explanation:
       '`Each of / One of / Either of / Neither of + Plural Noun`-এর পর সর্বদা Singular verb (`has been`) বসে।',
@@ -3409,8 +3409,8 @@ export const RIGHT_FORM_OF_VERB_MCQS: StudyMcqItem[] = [
     question: 'The jury insists that the criminal ___ hung by Saturday.',
     options: ['be', 'is', 'was', 'were'],
     correctIndex: 0,
-    exams: ['Combined 8 Banks (OG) 2026', 'Eminent p.277'],
-    repeatCount: 4,
+    exams: ['Combined 8 Banks (OG) 2026', 'Eminent p.277', 'Recent Job Solution 2026 (p. 117)'],
+    repeatCount: 5,
     importance: 3,
     explanation:
       '`insist that + Subject + (should) + be + V3` — Mandative Subjunctive Passive-এ সর্বদা Base form `be` বসে।',
@@ -3479,8 +3479,8 @@ export const RIGHT_FORM_OF_VERB_MCQS: StudyMcqItem[] = [
     question: 'Dr. Aminul ___ at the university since 1998 and has presented multiple papers at conferences.',
     options: ['teaches', 'has taught', 'taught', 'has been teaching'],
     correctIndex: 3,
-    exams: ['Combined 8 Banks (OG) 2026', 'Eminent p.278'],
-    repeatCount: 3,
+    exams: ['Combined 8 Banks (OG) 2026', 'Eminent p.278', 'Recent Job Solution 2026 (p. 117)'],
+    repeatCount: 4,
     importance: 3,
     explanation:
       '`since 1998` থেকে এখনো পড়িয়ে যাচ্ছেন এমন দীর্ঘ সময়ের চলমানতা বোঝাতে Present Perfect Continuous (`has been teaching`) সবচেয়ে উপযুক্ত।',

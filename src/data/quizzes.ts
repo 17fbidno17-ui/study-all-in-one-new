@@ -15,10 +15,12 @@ import { MATH_SIMPLE_EQUATION_P2A_MCQS } from './simpleEquationP2aMcqs';
 import { BLOOD_RELATION_MCQS, CODING_DECODING_MCQS } from './mentalAbilityMcqs';
 import { BCS_ADDITIONAL_MCQS } from './bcsAdditionalMcqs';
 import { PREVIOUS_BCS_CHAPTERWISE_MCQS } from './previousBcsChapterwise';
+import { RECENT_2026_MCQS } from './recent2026Mcqs';
 
 const bcsExtraFor = (topic: QuizId) => [
   ...BCS_ADDITIONAL_MCQS.filter((q) => q.topic === topic),
   ...PREVIOUS_BCS_CHAPTERWISE_MCQS.filter((q) => q.topic === topic),
+  ...RECENT_2026_MCQS.filter((q) => q.topic === topic),
 ];
 
 export type SubjectId = 'english' | 'bangla' | 'math' | 'mental-ability';

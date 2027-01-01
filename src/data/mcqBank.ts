@@ -11,6 +11,7 @@ import { MATH_SIMPLE_EQUATION_P2A_MCQS } from './simpleEquationP2aMcqs';
 import { BLOOD_RELATION_MCQS, CODING_DECODING_MCQS } from './mentalAbilityMcqs';
 import { BCS_ADDITIONAL_MCQS } from './bcsAdditionalMcqs';
 import { PREVIOUS_BCS_CHAPTERWISE_MCQS } from './previousBcsChapterwise';
+import { RECENT_2026_MCQS } from './recent2026Mcqs';
 
 export type McqLanguage = 'english' | 'bangla';
 export type McqTopic =
@@ -522,9 +523,10 @@ export const MCQ_STUDY_BANK: StudyMcqItem[] = [
     ],
     "correctIndex": 3,
     "exams": [
-      "Eminent 7 in 1 (Bank & Job)"
+      "Eminent 7 in 1 (Bank & Job)",
+      "Recent Job Solution 2026 (p. 117)"
     ],
-    "repeatCount": 1,
+    "repeatCount": 2,
     "importance": 2,
     "explanation": "Phrasal verb: 'bump into' means to meet someone unexpectedly by chance."
   },
@@ -1466,9 +1468,10 @@ export const MCQ_STUDY_BANK: StudyMcqItem[] = [
     ],
     "correctIndex": 2,
     "exams": [
-      "Eminent 7 in 1 (Bank & Job)"
+      "Eminent 7 in 1 (Bank & Job)",
+      "Recent Job Solution 2026 (p. 601)"
     ],
-    "repeatCount": 2,
+    "repeatCount": 3,
     "importance": 3,
     "explanation": "Material rule: 'made of' when original material remains visible (gold)."
   },
@@ -1546,9 +1549,10 @@ export const MCQ_STUDY_BANK: StudyMcqItem[] = [
     ],
     "correctIndex": 3,
     "exams": [
-      "Eminent 7 in 1 (Bank & Job)"
+      "Eminent 7 in 1 (Bank & Job)",
+      "Recent Job Solution 2026 (p. 315)"
     ],
-    "repeatCount": 2,
+    "repeatCount": 3,
     "importance": 3,
     "explanation": "Fixed collocation: 'good at' expresses skill in a subject or task."
   },
@@ -1566,9 +1570,10 @@ export const MCQ_STUDY_BANK: StudyMcqItem[] = [
     ],
     "correctIndex": 1,
     "exams": [
-      "Eminent 7 in 1 (Bank & Job)"
+      "Eminent 7 in 1 (Bank & Job)",
+      "Recent Job Solution 2026 (p. 360)"
     ],
-    "repeatCount": 1,
+    "repeatCount": 2,
     "importance": 3,
     "explanation": "Appropriate preposition: 'absolved of' (or from) blame, guilt, or a criminal case."
   },
@@ -10383,4 +10388,5 @@ export const MCQ_STUDY_BANK: StudyMcqItem[] = [
   ...BLOOD_RELATION_MCQS,
   ...BCS_ADDITIONAL_MCQS,
   ...PREVIOUS_BCS_CHAPTERWISE_MCQS,
+  ...RECENT_2026_MCQS,
 ];
