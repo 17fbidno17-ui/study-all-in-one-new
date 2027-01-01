@@ -158,6 +158,32 @@ export const Bcs52Browser: React.FC<Bcs52BrowserProps> = ({
     onBack?.();
   };
 
+  const normalizedSearch = search.trim().toLowerCase();
+
+  // Compute chapters to display when in search mode or inside a part
+  const chapterResults = useMemo(() => {
+    if (selectedPartId) {
+      const list = getBcs52ChaptersByPart(selectedPartId);
+      if (!normalizedSearch) return list;
+      return list.filter(
+        (c) =>
+          c.titleBn.toLowerCase().includes(normalizedSearch) ||
+          c.titleEn.toLowerCase().includes(normalizedSearch)
+      );
+    }
+    if (normalizedSearch) {
+      const pool = selectedSubjectId
+        ? BCS52_CHAPTERS.filter((c) => c.subjectId === selectedSubjectId)
+        : BCS52_CHAPTERS;
+      return pool.filter(
+        (c) =>
+          c.titleBn.toLowerCase().includes(normalizedSearch) ||
+          c.titleEn.toLowerCase().includes(normalizedSearch)
+      );
+    }
+    return [];
+  }, [selectedPartId, selectedSubjectId, normalizedSearch]);
+
   // Level 4: Active Chapter Viewer
   if (selectedChapter) {
     const questions = getBcs52QuestionsByChapter(selectedChapter.id);
@@ -209,32 +235,6 @@ export const Bcs52Browser: React.FC<Bcs52BrowserProps> = ({
       label: lockedPartId && rootLabel ? rootLabel : activePart.titleBn,
     });
   }
-
-  const normalizedSearch = search.trim().toLowerCase();
-
-  // Compute chapters to display when in search mode or inside a part
-  const chapterResults = useMemo(() => {
-    if (selectedPartId) {
-      const list = getBcs52ChaptersByPart(selectedPartId);
-      if (!normalizedSearch) return list;
-      return list.filter(
-        (c) =>
-          c.titleBn.toLowerCase().includes(normalizedSearch) ||
-          c.titleEn.toLowerCase().includes(normalizedSearch)
-      );
-    }
-    if (normalizedSearch) {
-      const pool = selectedSubjectId
-        ? BCS52_CHAPTERS.filter((c) => c.subjectId === selectedSubjectId)
-        : BCS52_CHAPTERS;
-      return pool.filter(
-        (c) =>
-          c.titleBn.toLowerCase().includes(normalizedSearch) ||
-          c.titleEn.toLowerCase().includes(normalizedSearch)
-      );
-    }
-    return [];
-  }, [selectedPartId, selectedSubjectId, normalizedSearch]);
 
   const showSearchInput = !selectedSubjectId || Boolean(selectedPartId) || Boolean(activeSubject && activeSubject.parts.length > 1);
 
