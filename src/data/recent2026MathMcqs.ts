@@ -150,7 +150,7 @@ export const RECENT_2026_MATH_MCQS: StudyMcqItem[] = [
   },
 
   // =========================================================
-  // math-logarithm (লগারিদম) — 6 new MCQs
+  // math-logarithm (লগারিদম) — 11 new MCQs
   // =========================================================
   {
     id: 'r26-log-1',
@@ -234,9 +234,83 @@ export const RECENT_2026_MATH_MCQS: StudyMcqItem[] = [
     explanation:
       '$\\log_2 [(x - 1)(x + 1)] = 3 \\Rightarrow x^2 - 1 = 2^3 = 8 \\Rightarrow x^2 = 9 \\therefore x = 3$ (ধনাত্মক মান)।',
   },
+  {
+    id: 'r26-log-8',
+    topic: 'math-logarithm',
+    language: 'bangla',
+    number: 73,
+    question: '$\\log_{\\sqrt{3}} 81 + \\log_5 5\\sqrt{5}$ এর মান কত?',
+    options: [
+      '$\\frac{19}{2}$',
+      '$\\frac{17}{\\sqrt{3}}$',
+      '$\\frac{19}{\\sqrt{2}}$',
+      '$\\frac{17}{\\sqrt{2}}$',
+    ],
+    correctIndex: 0,
+    exams: ['Recent Job Solution 2026 (p. 33)'],
+    repeatCount: 1,
+    importance: 3,
+    explanation:
+      '$\\log_{\\sqrt{3}} (\\sqrt{3})^8 = 8$ এবং $\\log_5 (5^{\\frac{3}{2}}) = \\frac{3}{2}$।\nসুতরাং যোগফল $= 8 + \\frac{3}{2} = \\frac{19}{2}$।',
+  },
+  {
+    id: 'r26-log-9',
+    topic: 'math-logarithm',
+    language: 'bangla',
+    number: 74,
+    question: 'যদি $\\log_{\\sqrt{8}} x = 5\\frac{1}{3}$ হয়, তবে $x$-এর মান কত?',
+    options: ['$64$', '$128$', '$256$', '$512$'],
+    correctIndex: 2,
+    exams: ['Recent Job Solution 2026 (p. 80)'],
+    repeatCount: 1,
+    importance: 3,
+    explanation:
+      '$x = (\\sqrt{8})^{\\frac{16}{3}} = (2^{\\frac{3}{2}})^{\\frac{16}{3}} = 2^8 = 256$।',
+  },
+  {
+    id: 'r26-log-10',
+    topic: 'math-logarithm',
+    language: 'bangla',
+    number: 75,
+    question: '$\\log_a 1$ এর মান কত?',
+    options: ['$0$', '$1$', '$a$', 'অসংজ্ঞায়িত'],
+    correctIndex: 0,
+    exams: ['Recent Job Solution 2026 (p. 397)'],
+    repeatCount: 1,
+    importance: 1,
+    explanation: 'যেকোনো বৈধ ভিত্তি $a > 0,\\ a \\neq 1$ এর জন্য $a^0 = 1$, তাই $\\log_a 1 = 0$।',
+  },
+  {
+    id: 'r26-log-11',
+    topic: 'math-logarithm',
+    language: 'bangla',
+    number: 76,
+    question: '$\\log_2 64 + \\log_3 81 =$ কত?',
+    options: ['$8$', '$10$', '$9$', '$12$', '$11$'],
+    correctIndex: 1,
+    exams: ['Recent Job Solution 2026 (p. 517)'],
+    repeatCount: 1,
+    importance: 2,
+    explanation:
+      '$\\log_2 2^6 + \\log_3 3^4 = 6 + 4 = 10$।',
+  },
+  {
+    id: 'r26-log-12',
+    topic: 'math-logarithm',
+    language: 'bangla',
+    number: 77,
+    question: '$\\log_{\\sqrt{5}} 125$ এর মান কত?',
+    options: ['$3$', '$5$', '$6$', '$8$'],
+    correctIndex: 2,
+    exams: ['Recent Job Solution 2026 (p. 569)'],
+    repeatCount: 1,
+    importance: 2,
+    explanation:
+      '$125 = 5^3 = (\\sqrt{5})^6 \\therefore \\log_{\\sqrt{5}} (\\sqrt{5})^6 = 6$।',
+  },
 
   // =========================================================
-  // math-simple-equation (সরল সমীকরণ) — 10 new MCQs
+  // math-simple-equation (সরল সমীকরণ) — 20 new MCQs
   // =========================================================
   {
     id: 'r26-se-1',
@@ -283,21 +357,6 @@ export const RECENT_2026_MATH_MCQS: StudyMcqItem[] = [
       'ধরি, ভগ্নাংশটি $\\frac{x}{y}$।\n$\\frac{x + 7}{y} = 2 \\Rightarrow x + 7 = 2y$ এবং $\\frac{x}{y - 2} = 1 \\Rightarrow x = y - 2$।\nমান বসিয়ে পাই: $(y - 2) + 7 = 2y \\Rightarrow y = 5$, এবং $x = 3$।\nসুতরাং ভগ্নাংশটি $= \\frac{3}{5}$।',
   },
   {
-    id: 'r26-se-4',
-    topic: 'math-simple-equation',
-    language: 'bangla',
-    number: 104,
-    question:
-      'কোনো একটি সংখ্যার অর্ধেকের সঙ্গে $6$ যোগ করলে যে ফল পাওয়া যায়, সংখ্যাটির দ্বিগুণ থেকে $21$ বিয়োগ করলে একই ফল পাওয়া যায়। সংখ্যাটি কত?',
-    options: ['$18$', '$20$', '$22$', '$24$'],
-    correctIndex: 0,
-    exams: ['Recent Job Solution 2026 (p. 103)'],
-    repeatCount: 1,
-    importance: 2,
-    explanation:
-      'প্রশ্নমতে, $\\frac{x}{2} + 6 = 2x - 21 \\Rightarrow 27 = \\frac{3x}{2} \\therefore x = 18$।',
-  },
-  {
     id: 'r26-se-5',
     topic: 'math-simple-equation',
     language: 'bangla',
@@ -311,19 +370,6 @@ export const RECENT_2026_MATH_MCQS: StudyMcqItem[] = [
     importance: 2,
     explanation:
       'প্রশ্নমতে, $\\frac{x}{3} + 5 = 2x - 20 \\Rightarrow 25 = \\frac{5x}{3} \\therefore x = 15$।',
-  },
-  {
-    id: 'r26-se-6',
-    topic: 'math-simple-equation',
-    language: 'bangla',
-    number: 106,
-    question: 'কোন সংখ্যার দ্বিগুণের সাথে $5$ যোগ করলে যোগফল সংখ্যাটি অপেক্ষা $7$ বেশি হবে?',
-    options: ['$1$', '$2$', '$3$', '$4$'],
-    correctIndex: 1,
-    exams: ['Recent Job Solution 2026 (p. 287)'],
-    repeatCount: 1,
-    importance: 1,
-    explanation: '$2x + 5 = x + 7 \\Rightarrow x = 2$।',
   },
   {
     id: 'r26-se-7',
@@ -380,9 +426,182 @@ export const RECENT_2026_MATH_MCQS: StudyMcqItem[] = [
     explanation:
       '$x = 3$ বসালে $2(3) + y = 12 \\Rightarrow y = 6$।\nসুতরাং $x - y = 3 - 6 = -3$।\n(নোট: মূল PDF-এ উত্তরটি ভুলক্রমে খ ছাপা হয়েছিল; সঠিক উত্তর ঘ, $-3$।)',
   },
+  {
+    id: 'r26-se-11',
+    topic: 'math-simple-equation',
+    language: 'bangla',
+    number: 111,
+    question:
+      'একটি কলম ও দুইটি পেন্সিলের একত্রিত মূল্য $68$ টাকা। যদি একটি কলমের মূল্য একটি পেন্সিলের মূল্যের চেয়ে $5$ টাকা বেশি হয়, তবে পেন্সিলের মূল্য কত?',
+    options: ['$18$ টাকা', '$20$ টাকা', '$21$ টাকা', 'কোনোটি নয়'],
+    correctIndex: 2,
+    exams: ['Recent Job Solution 2026 (p. 94)'],
+    repeatCount: 1,
+    importance: 2,
+    explanation:
+      'ধরি, একটি পেন্সিলের মূল্য $x$ টাকা। তাহলে কলমের মূল্য $(x + 5)$ টাকা।\nপ্রশ্নমতে, $(x + 5) + 2x = 68 \\Rightarrow 3x = 63 \\therefore x = 21$ টাকা।',
+  },
+  {
+    id: 'r26-se-12',
+    topic: 'math-simple-equation',
+    language: 'bangla',
+    number: 112,
+    question: 'দুই অংকবিশিষ্ট কোনো সংখ্যার অংকদ্বয়ের সমষ্টি $15$ এবং তাদের গুণফল $56$। সংখ্যাটি কত?',
+    options: ['$78$', '$96$', '$84$', '$69$'],
+    correctIndex: 0,
+    exams: ['Recent Job Solution 2026 (p. 101, 233, 366)'],
+    repeatCount: 3,
+    importance: 3,
+    explanation:
+      'অঙ্ক দুটি $7$ ও $8$ কারণ $7 + 8 = 15$ এবং $7 \\times 8 = 56$। প্রদত্ত অপশনে সঠিক সংখ্যাটি $78$।',
+  },
+  {
+    id: 'r26-se-13',
+    topic: 'math-simple-equation',
+    language: 'english',
+    number: 113,
+    question:
+      'For what value of $k$ does the system $2x + ky = 4$ and $kx + 8y = 8$ have infinitely many solutions?',
+    options: ['$k = -4$', '$k = 4$', '$k = 2$', '$k = -2$'],
+    correctIndex: 1,
+    exams: ['Recent Job Solution 2026 (p. 248)'],
+    repeatCount: 1,
+    importance: 3,
+    explanation:
+      'For infinitely many solutions: $\\frac{2}{k} = \\frac{k}{8} = \\frac{4}{8} = \\frac{1}{2}$।\nতাই $\\frac{2}{k} = \\frac{1}{2} \\Rightarrow k = 4$। (যাচাই: $\\frac{4}{8} = \\frac{1}{2}$ ✓)',
+  },
+  {
+    id: 'r26-se-14',
+    topic: 'math-simple-equation',
+    language: 'english',
+    number: 114,
+    question:
+      'A family swimming pool membership costs Tk. $450$ per month plus a one-time registration fee of Tk. $350$. If a family has paid a total of Tk. $3950$, how many months have they been members?',
+    options: ['$4$', '$5$', '$8$', '$10$'],
+    correctIndex: 2,
+    exams: ['Recent Job Solution 2026 (p. 248)'],
+    repeatCount: 1,
+    importance: 2,
+    explanation:
+      '$450m + 350 = 3950 \\Rightarrow 450m = 3600 \\therefore m = 8$ months।',
+  },
+  {
+    id: 'r26-se-15',
+    topic: 'math-simple-equation',
+    language: 'bangla',
+    number: 115,
+    question: 'একটি সংখ্যার দুই-তৃতীয়াংশ ঐ সংখ্যার তিন-পঞ্চমাংশের চেয়ে $10$ বেশি হলে সংখ্যাটি কত?',
+    options: ['$144$', '$150$', '$208$', '$224$'],
+    correctIndex: 1,
+    exams: ['Recent Job Solution 2026 (p. 310)'],
+    repeatCount: 1,
+    importance: 2,
+    explanation:
+      '$\\frac{2x}{3} - \\frac{3x}{5} = 10 \\Rightarrow \\frac{10x - 9x}{15} = 10 \\Rightarrow \\frac{x}{15} = 10 \\therefore x = 150$।',
+  },
+  {
+    id: 'r26-se-16',
+    topic: 'math-simple-equation',
+    language: 'bangla',
+    number: 116,
+    question: '$2x + 3y = 36$ এবং $2x + y = 16$ হলে $(x, y)$ এর মান কত?',
+    options: ['$(2, 10)$', '$(3, 10)$', '$(2, 6)$', '$(3, 5)$'],
+    correctIndex: 1,
+    exams: ['Recent Job Solution 2026 (p. 317)'],
+    repeatCount: 1,
+    importance: 2,
+    explanation:
+      '১ম সমীকরণ থেকে ২য় সমীকরণ বিয়োগ করে: $2y = 20 \\Rightarrow y = 10$।\n$2x + 10 = 16 \\Rightarrow 2x = 6 \\Rightarrow x = 3$।\n$\\therefore (x, y) = (3, 10)$।',
+  },
+  {
+    id: 'r26-se-17',
+    topic: 'math-simple-equation',
+    language: 'bangla',
+    number: 117,
+    question:
+      'একটি ভগ্নাংশের লব ও হরের সমষ্টি $11$। লব থেকে $2$ বিয়োগ করলে ও হরের সাথে $3$ যোগ করলে ভগ্নাংশটি $\\frac{1}{2}$ হয়। ভগ্নাংশটি কত?',
+    options: ['$\\frac{6}{5}$', '$\\frac{5}{6}$', '$\\frac{3}{4}$', '$\\frac{2}{3}$'],
+    correctIndex: 0,
+    exams: ['Recent Job Solution 2026 (p. 354)'],
+    repeatCount: 1,
+    importance: 3,
+    explanation:
+      'ধরি, লব $= x$, হর $= y$। $x + y = 11$।\nপ্রশ্নমতে, $\\frac{x - 2}{y + 3} = \\frac{1}{2} \\Rightarrow 2x - 4 = y + 3 \\Rightarrow 2x - y = 7$।\nসমীকরণ দুটি যোগ করে: $3x = 18 \\Rightarrow x = 6$, এবং $y = 5$। তাই ভগ্নাংশটি $= \\frac{6}{5}$।',
+  },
+  {
+    id: 'r26-se-18',
+    topic: 'math-simple-equation',
+    language: 'bangla',
+    number: 118,
+    question: 'দুইটি সংখ্যার যোগফল $20$ এবং বিয়োগফল $4$ হলে ছোট সংখ্যাটি কত?',
+    options: ['$6$', '$8$', '$10$', '$12$'],
+    correctIndex: 1,
+    exams: ['Recent Job Solution 2026 (p. 485)'],
+    repeatCount: 1,
+    importance: 1,
+    explanation:
+      'ছোট সংখ্যা = (যোগফল − বিয়োগফল) / $2 = \\frac{20 - 4}{2} = 8$।',
+  },
+  {
+    id: 'r26-se-19',
+    topic: 'math-simple-equation',
+    language: 'bangla',
+    number: 119,
+    question:
+      'দুই অঙ্কবিশিষ্ট একটি সংখ্যার অঙ্কদ্বয়ের সমষ্টি $9$; অঙ্ক দুইটি স্থান বিনিময় করলে যে সংখ্যা পাওয়া যাবে তা প্রদত্ত সংখ্যা হতে $45$ কম হবে। সংখ্যাটি কত?',
+    options: ['$63$', '$27$', '$36$', '$72$'],
+    correctIndex: 3,
+    exams: ['Recent Job Solution 2026 (p. 499)'],
+    repeatCount: 1,
+    importance: 3,
+    explanation:
+      'অপশন টেস্ট: $7 + 2 = 9$ এবং স্থান বিনিময় করলে $27$ হয়; $72 - 27 = 45$ ✓। তাই সংখ্যাটি $72$।',
+  },
+  {
+    id: 'r26-se-20',
+    topic: 'math-simple-equation',
+    language: 'bangla',
+    number: 120,
+    question:
+      'দুটি সংখ্যার অর্ধেকের যোগফল $40$। তাদের পার্থক্যের এক-চতুর্থাংশ সমান $18$ হলে, ছোট সংখ্যাটি কত?',
+    options: ['$10$', '$8$', '$12$', '$4$'],
+    correctIndex: 3,
+    exams: ['Recent Job Solution 2026 (p. 528)'],
+    repeatCount: 1,
+    importance: 3,
+    explanation:
+      '$\\frac{x + y}{2} = 40 \\Rightarrow x + y = 80$ এবং $\\frac{x - y}{4} = 18 \\Rightarrow x - y = 72$।\nবিয়োগ করে পাই: $2y = 8 \\therefore y = 4$ (ছোট সংখ্যা)।',
+  },
+  {
+    id: 'r26-se-21',
+    topic: 'math-simple-equation',
+    language: 'bangla',
+    number: 121,
+    question: 'কোনো সংখ্যার $\\frac{3}{5}$ অংশ $48$ হলে সংখ্যাটি কত?',
+    options: ['$50$', '$60$', '$70$', '$80$'],
+    correctIndex: 3,
+    exams: ['Recent Job Solution 2026 (p. 564)'],
+    repeatCount: 1,
+    importance: 1,
+    explanation:
+      '$\\frac{3}{5}x = 48 \\Rightarrow x = 48 \\times \\frac{5}{3} = 80$।',
+  },
+  {
+    id: 'r26-se-22',
+    topic: 'math-simple-equation',
+    language: 'bangla',
+    number: 122,
+    question: 'সরল সমীকরণের চলকের ঘাত কত?',
+    options: ['$1$', '$2$', '$3$', '$4$'],
+    correctIndex: 0,
+    exams: ['Recent Job Solution 2026 (p. 711)'],
+    repeatCount: 1,
+    importance: 1,
+    explanation: 'চলকের সর্বোচ্চ ঘাত $1$ বিশিষ্ট সমীকরণকে সরল সমীকরণ (linear equation) বলে।',
+  },
 
   // =========================================================
-  // math-percentage (শতকরা) — 33 new MCQs
+  // math-percentage (শতকরা) — 39 new MCQs
   // =========================================================
   {
     id: 'r26-pct-1',
@@ -851,5 +1070,98 @@ export const RECENT_2026_MATH_MCQS: StudyMcqItem[] = [
     importance: 2,
     explanation:
       'ক্ষেত্রফল বাহুর বর্গের সমানুপাতিক। তাই বৃদ্ধি $= 20 + 20 + \\frac{20 \\times 20}{100} = 44\\%$।',
+  },
+  {
+    id: 'r26-pct-34',
+    topic: 'math-percentage',
+    language: 'bangla',
+    number: 207,
+    question: 'একটি আয়তক্ষেত্রের দৈর্ঘ্য $20\\%$ বাড়ানো হলো এবং প্রস্থ $20\\%$ কমানো হলো। ক্ষেত্রফল—',
+    options: ['$4\\%$ কমবে', '$4\\%$ বাড়বে', '$2\\%$ কমবে', 'অপরিবর্তিত থাকবে'],
+    correctIndex: 0,
+    exams: ['Recent Job Solution 2026 (p. 90, 287, 310, 416, 691)'],
+    repeatCount: 5,
+    importance: 3,
+    explanation:
+      'নেট পরিবর্তন $= 20 - 20 + \\frac{(20)(-20)}{100} = -4\\%$, অর্থাৎ $4\\%$ কমবে।',
+  },
+  {
+    id: 'r26-pct-35',
+    topic: 'math-percentage',
+    language: 'english',
+    number: 208,
+    question:
+      'What is the percentage increase in the area of a rectangle, if each of its sides is increased by $25\\%$?',
+    options: ['$44.44\\%$', '$56.25\\%$', '$50.35\\%$', '$55.25\\%$'],
+    correctIndex: 1,
+    exams: ['Recent Job Solution 2026 (p. 112)'],
+    repeatCount: 1,
+    importance: 2,
+    explanation:
+      'Percentage increase $= 25 + 25 + \\frac{25 \\times 25}{100} = 50 + 6.25 = 56.25\\%$।',
+  },
+  {
+    id: 'r26-pct-36',
+    topic: 'math-percentage',
+    language: 'bangla',
+    number: 209,
+    question:
+      'কোনো কর্মকর্তা পরীক্ষাসংক্রান্ত কাজের সম্মানী বাবদ $15,500$ টাকা পেলেন। $10\\%$ হারে তাঁর উৎসে কর কর্তন কত টাকা হবে?',
+    options: ['$1520$ টাকা', '$1525$ টাকা', '$1550$ টাকা', '$1575$ টাকা'],
+    correctIndex: 2,
+    exams: ['Recent Job Solution 2026 (p. 197)'],
+    repeatCount: 1,
+    importance: 2,
+    explanation:
+      'উৎসে কর কর্তন $= 15,500 \\times \\frac{10}{100} = 1,550$ টাকা।\n(নোট: মূল PDF-এ মুদ্রণজনিত কারণে $10\\%$ হারটি স্পষ্টভাবে ছাপা ছিল না; প্রদত্ত উত্তর $1550$ টাকা $10\\%$ হারে হিসাবকৃত।)',
+  },
+  {
+    id: 'r26-pct-37',
+    topic: 'math-percentage',
+    language: 'bangla',
+    number: 210,
+    question:
+      'আহসানের বেতন $5\\%$ বৃদ্ধি পাওয়ায় তার বেতন $6000$ টাকা বৃদ্ধি পেল। আহসানের বেতন আগে কত ছিল?',
+    options: ['$1,30,000$ টাকা', '$1,20,000$ টাকা', '$1,50,000$ টাকা', '$1,40,000$ টাকা'],
+    correctIndex: 1,
+    exams: ['Recent Job Solution 2026 (p. 437)'],
+    repeatCount: 1,
+    importance: 2,
+    explanation:
+      '$5\\% = 6,000 \\Rightarrow 100\\% = \\frac{6,000 \\times 100}{5} = 1,20,000$ টাকা।',
+  },
+  {
+    id: 'r26-pct-38',
+    topic: 'math-percentage',
+    language: 'bangla',
+    number: 211,
+    question: 'একটি বৃত্তের ব্যাস $20\\%$ বাড়ানো হলে ক্ষেত্রফল কত বৃদ্ধি পাবে?',
+    options: ['$10\\%$', '$24\\%$', '$20\\%$', '$44\\%$'],
+    correctIndex: 3,
+    exams: ['Recent Job Solution 2026 (p. 444)'],
+    repeatCount: 1,
+    importance: 2,
+    explanation:
+      'ব্যাস $20\\%$ বাড়লে ব্যাসার্ধও $20\\%$ বাড়ে। ক্ষেত্রফল বৃদ্ধি $= 20 + 20 + \\frac{20 \\times 20}{100} = 44\\%$।',
+  },
+  {
+    id: 'r26-pct-39',
+    topic: 'math-percentage',
+    language: 'bangla',
+    number: 212,
+    question:
+      'একটি আয়তক্ষেত্রের দৈর্ঘ্য $10\\%$ বৃদ্ধি এবং প্রস্থ $10\\%$ হ্রাস পেলে আয়তক্ষেত্রের ক্ষেত্রফল কীভাবে পরিবর্তিত হবে?',
+    options: [
+      'ক্ষেত্রফল $1\\%$ হ্রাস পায়',
+      'ক্ষেত্রফল $10\\%$ বৃদ্ধি পায়',
+      'ক্ষেত্রফল $1\\%$ বৃদ্ধি পায়',
+      'ক্ষেত্রফল $10\\%$ হ্রাস পায়',
+    ],
+    correctIndex: 0,
+    exams: ['Recent Job Solution 2026 (p. 711)'],
+    repeatCount: 1,
+    importance: 2,
+    explanation:
+      'নেট পরিবর্তন $= 10 - 10 + \\frac{(10)(-10)}{100} = -1\\%$, অর্থাৎ ক্ষেত্রফল $1\\%$ হ্রাস পায়।',
   },
 ];

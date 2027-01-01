@@ -251,8 +251,8 @@ export const MATH_PERCENTAGE_PART_2: StudyMcqItem[] = [
     question: 'একটি বর্গক্ষেত্রের ক্ষেত্রফল $100$ বর্গমিটার। এই ক্ষেত্রের প্রতিটি বাহু $10\\%$ বৃদ্ধি করা হলে ক্ষেত্রফল শতকরা কত ভাগ বৃদ্ধি পাবে?',
     options: ['২১%', '২২%', '২৫%', '২৬%'],
     correctIndex: 0,
-    exams: ['স্বরাষ্ট্র মন্ত্রণ: কারা তত্ত্বা:-১০', "Khairul's Basic Math পৃ. ২৯৬", 'Recent Job Solution 2026 (p. 105)'],
-    repeatCount: 3,
+    exams: ['স্বরাষ্ট্র মন্ত্রণ: কারা তত্ত্বা:-১০', "Khairul's Basic Math পৃ. ২৯৬", 'Recent Job Solution 2026 (p. 105, 118, 284)'],
+    repeatCount: 5,
     importance: 3,
     explanation:
       'সমাধান:\n$10 + 10 + \\frac{10 \\times 10}{100} = 21\\%$ (উত্তর: ক)',
@@ -825,8 +825,8 @@ export const MATH_PERCENTAGE_PART_2: StudyMcqItem[] = [
     question: 'একটি গণিতের বই কিনতে $15\\%$ কমিশন দেয়। বইটির প্রকৃত (কভারে লিখিত দাম) $120$ টাকা। বইটি কিনতে কত টাকা লাগবে?',
     options: ['১০০', '১০২', '১০৫', '১১০'],
     correctIndex: 1,
-    exams: ['ডেসকো (সহ: অফি:)-২০১৯', "Khairul's Basic Math পৃ. ৩০৬"],
-    repeatCount: 2,
+    exams: ['ডেসকো (সহ: অফি:)-২০১৯', "Khairul's Basic Math পৃ. ৩০৬", 'Recent Job Solution 2026 (p. 712)'],
+    repeatCount: 3,
     importance: 3,
     explanation:
       'সমাধান:\nকিনতে লাগবে $= 120$ এর $(100 - 15)\\% = 120 \\times \\frac{85}{100} = 102$ টাকা (উত্তর: খ)',

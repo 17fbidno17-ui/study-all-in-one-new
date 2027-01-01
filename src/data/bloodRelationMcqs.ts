@@ -437,8 +437,8 @@ export const BLOOD_RELATION_MCQS: StudyMcqItem[] = [
     question: "A is B's sister ; C is B's mother; D is C's father ; E is D's mother. Then, how is A related to D?",
     options: ['Grandmother', 'Grand daughter', 'Grand father', 'Daughter'],
     correctIndex: 1,
-    exams: ['Comilla Uni: (C unit) 2015-2016'],
-    repeatCount: 1,
+    exams: ['Comilla Uni: (C unit) 2015-2016', 'Recent Job Solution 2026 (p. 642, 646)'],
+    repeatCount: 3,
     importance: 2,
     explanation:
       'A ও B পরস্পর বোন। B এর মা C হলে A এর ও মা হবে C। C এর বাবা D। সুতরাং A এবং B এর নানা হলো D। সুতরাং D এর নাতনি হবে A।',

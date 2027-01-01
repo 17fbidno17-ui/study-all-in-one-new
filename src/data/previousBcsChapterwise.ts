@@ -32,6 +32,7 @@ const TOPIC_START_NUMBER: Record<McqTopic, number> = {
 const RECENT_2026_BCS_REPEATS: Record<string, { exam: string; count: number }> = {
   'prev-bcs-49th-19': { exam: 'Recent Job Solution 2026 (p. 4)', count: 1 },
   'prev-bcs-48th-57': { exam: 'Recent Job Solution 2026 (p. 165)', count: 1 },
+  'prev-bcs-48th-97': { exam: 'Recent Job Solution 2026 (p. 338, 447)', count: 2 },
   'prev-bcs-51st-109': { exam: 'Recent Job Solution 2026 (p. 721)', count: 1 },
 };
 
