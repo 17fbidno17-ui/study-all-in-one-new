@@ -25,6 +25,17 @@ import { NounLectureViewer } from './NounLectureViewer';
 import { ProgressRing } from './ProgressRing';
 import { QuizViewer } from './QuizViewer';
 import { RightFormOfVerbLectureViewer } from './RightFormOfVerbLectureViewer';
+import {
+  countBcs52QuestionsByPart,
+  countBcs52QuestionsForTopic,
+  getBcs52QuestionsByMappedTopic,
+  getBcs52QuestionsByPart,
+  readBcs52Progress,
+  summarizeBcs52Questions,
+} from '../data/bcs52';
+import type { McqTopic } from '../data/mcqBank';
+import { Bcs52Browser } from './Bcs52Browser';
+import { Bcs52ChapterViewer } from './Bcs52ChapterViewer';
 import { TopicCoreRulesViewer } from './TopicCoreRulesViewer';
 
 export type EnglishPart = 'grammar' | 'literature' | null;
@@ -86,6 +97,21 @@ export const EnglishSection: React.FC<EnglishSectionProps> = ({
 }) => {
   const [adjective, setAdjective] = React.useState<'folder' | 'rules' | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
+  const [bcs52View, setBcs52View] = useState<
+    | null
+    | { kind: 'part'; partId: 'english-grammar' | 'english-literature' }
+    | { kind: 'topic'; topic: McqTopic; title: string }
+  >(null);
+  const [bcs52Tick, setBcs52Tick] = useState(0);
+
+  const bcs52GrammarStats = useMemo(() => {
+    void bcs52Tick;
+    return summarizeBcs52Questions(getBcs52QuestionsByPart('english-grammar'), readBcs52Progress());
+  }, [bcs52Tick]);
+  const bcs52LitStats = useMemo(() => {
+    void bcs52Tick;
+    return summarizeBcs52Questions(getBcs52QuestionsByPart('english-literature'), readBcs52Progress());
+  }, [bcs52Tick]);
 
   const totalQuestions = ENGLISH_GRAMMAR_MODULES.reduce(
     (sum, mod) => sum + mod.totalQuestions,
@@ -119,6 +145,43 @@ export const EnglishSection: React.FC<EnglishSectionProps> = ({
       );
     });
   }, [searchQuery]);
+
+  if (bcs52View?.kind === 'topic') {
+    const qs = getBcs52QuestionsByMappedTopic(bcs52View.topic);
+    return (
+      <Bcs52ChapterViewer
+        title={`BCS 52 · ${bcs52View.title}`}
+        subtitle="BCS 52 Question Bank · 35th–50th BCS"
+        questions={qs}
+        onBack={() => {
+          setBcs52View(null);
+          setBcs52Tick((v) => v + 1);
+        }}
+        isDarkActive={isDarkActive}
+        onToggleTheme={onToggleTheme}
+        onProgressChange={() => setBcs52Tick((v) => v + 1)}
+      />
+    );
+  }
+
+  if (bcs52View?.kind === 'part') {
+    return (
+      <Bcs52Browser
+        lockedPartId={bcs52View.partId}
+        rootLabel={
+          bcs52View.partId === 'english-literature'
+            ? 'BCS 52 · English Literature'
+            : 'BCS 52 · English Grammar'
+        }
+        onBack={() => {
+          setBcs52View(null);
+          setBcs52Tick((v) => v + 1);
+        }}
+        isDarkActive={isDarkActive}
+        onToggleTheme={onToggleTheme}
+      />
+    );
+  }
 
   if (subView === 'bcs-study' && topic) {
     const mod = ENGLISH_GRAMMAR_MODULES.find((m) => m.id === topic)!;
@@ -494,8 +557,9 @@ export const EnglishSection: React.FC<EnglishSectionProps> = ({
             kind="folder"
             icon={<Folder className="h-4 w-4" />}
             title="English Literature"
-            subtitle="Periods, authors & literary works · Ready for lectures & quizzes"
-            rightLabel="0 items"
+            subtitle={`8 chapters · ${countBcs52QuestionsByPart('english-literature')} Qs · BCS 52 Question Bank (35th–50th BCS)`}
+            rightLabel={`${bcs52LitStats.total} Qs`}
+            progressPercent={bcs52LitStats.percent}
             onClick={() => {
               onChangeTopic(null);
               onChangePart('literature');
@@ -503,33 +567,17 @@ export const EnglishSection: React.FC<EnglishSectionProps> = ({
           />
         </ExplorerList>
       ) : part === 'literature' ? (
-        <div>
-          <ExplorerBreadcrumb
-            segments={[
-              { label: 'English', onClick: () => onChangePart(null) },
-              { label: 'English Literature' },
-            ]}
-            onBack={() => onChangePart(null)}
-          />
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-6 dark:border-[#262a34] dark:bg-[#1b1e24]">
-            <div className="flex items-start gap-4">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-500/12 text-amber-600 dark:bg-amber-400/15 dark:text-amber-300">
-                <BookText className="h-5 w-5" />
-              </div>
-              <div>
-                <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
-                  English Literature
-                </h2>
-                <p className="mt-1 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                  This folder is organized for English Literature lectures (periods, authors, literary works) and MCQ quizzes.
-                </p>
-                <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-                  Upload or add literature materials anytime to populate items here.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
+        <Bcs52Browser
+          lockedPartId="english-literature"
+          rootLabel="English Literature"
+          hideHeader
+          onBack={() => {
+            onChangePart(null);
+            setBcs52Tick((v) => v + 1);
+          }}
+          isDarkActive={isDarkActive}
+          onToggleTheme={onToggleTheme}
+        />
       ) : part === 'grammar' && adjective ? (
         <div>
           <ExplorerBreadcrumb
@@ -696,6 +744,23 @@ export const EnglishSection: React.FC<EnglishSectionProps> = ({
                   rightLabel="BCS Only"
                   onClick={() => onChangeSubView('bcs-study')}
                 />
+                {countBcs52QuestionsForTopic(selectedTopicMeta.id) > 0 && (
+                  <ExplorerRow
+                    index={rowNumber++}
+                    kind="file"
+                    icon={<Award className="h-4 w-4" />}
+                    title={`BCS 52 Questions (${countBcs52QuestionsForTopic(selectedTopicMeta.id)} Qs)`}
+                    subtitle="BCS 52 Question Bank · 35th–50th BCS"
+                    rightLabel="BCS 52"
+                    onClick={() =>
+                      setBcs52View({
+                        kind: 'topic',
+                        topic: selectedTopicMeta.id,
+                        title: selectedTopicMeta.title,
+                      })
+                    }
+                  />
+                )}
                 <ExplorerRow
                   index={rowNumber++}
                   kind="file"
@@ -795,6 +860,16 @@ export const EnglishSection: React.FC<EnglishSectionProps> = ({
                   />
                 );
               })}
+              <ExplorerRow
+                index={filteredModules.length + 2}
+                kind="folder"
+                icon={<Award className="h-4 w-4" />}
+                title="BCS 52 · English Grammar"
+                subtitle={`15 chapters · ${countBcs52QuestionsByPart('english-grammar')} Qs · 35th–50th BCS`}
+                rightLabel={`${bcs52GrammarStats.total} Qs`}
+                progressPercent={bcs52GrammarStats.percent}
+                onClick={() => setBcs52View({ kind: 'part', partId: 'english-grammar' })}
+              />
             </ExplorerList>
           )}
         </div>

@@ -19,6 +19,16 @@ import { ExplorerBreadcrumb, ExplorerList, ExplorerRow } from './ExplorerList';
 import { McqStudyViewer } from './McqStudyViewer';
 import { NativeQuizViewer } from './NativeQuizViewer';
 import { ProgressRing } from './ProgressRing';
+import {
+  countBcs52QuestionsByPart,
+  countBcs52QuestionsForTopic,
+  getBcs52QuestionsByMappedTopic,
+  getBcs52QuestionsByPart,
+  readBcs52Progress,
+  summarizeBcs52Questions,
+} from '../data/bcs52';
+import { Bcs52Browser } from './Bcs52Browser';
+import { Bcs52ChapterViewer } from './Bcs52ChapterViewer';
 import { TopicCoreRulesViewer } from './TopicCoreRulesViewer';
 
 export type MentalChapterId = 'coding' | 'blood-relation' | null;
@@ -55,6 +65,17 @@ export const MentalAbilitySection: React.FC<MentalAbilitySectionProps> = ({
   onToggleTheme,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
+  const [bcs52View, setBcs52View] = useState<
+    | null
+    | { kind: 'part' }
+    | { kind: 'topic'; topic: 'mental-coding' | 'mental-blood'; title: string }
+  >(null);
+  const [bcs52Tick, setBcs52Tick] = useState(0);
+
+  const bcs52PartStats = useMemo(() => {
+    void bcs52Tick;
+    return summarizeBcs52Questions(getBcs52QuestionsByPart('mental-ability'), readBcs52Progress());
+  }, [bcs52Tick]);
 
   const codingMeta = MENTAL_ABILITY_MODULES[0];
   const bloodMeta = MENTAL_ABILITY_MODULES[1];
@@ -81,6 +102,38 @@ export const MentalAbilitySection: React.FC<MentalAbilitySectionProps> = ({
       );
     });
   }, [searchQuery]);
+
+  if (bcs52View?.kind === 'topic') {
+    return (
+      <Bcs52ChapterViewer
+        title={`BCS 52 · ${bcs52View.title}`}
+        subtitle="৫২তম বিসিএস প্রশ্নব্যাংক · ৩৫তম–৫০তম বিসিএস"
+        questions={getBcs52QuestionsByMappedTopic(bcs52View.topic)}
+        onBack={() => {
+          setBcs52View(null);
+          setBcs52Tick((v) => v + 1);
+        }}
+        isDarkActive={isDarkActive}
+        onToggleTheme={onToggleTheme}
+        onProgressChange={() => setBcs52Tick((v) => v + 1)}
+      />
+    );
+  }
+
+  if (bcs52View?.kind === 'part') {
+    return (
+      <Bcs52Browser
+        lockedPartId="mental-ability"
+        rootLabel="BCS 52 · বুদ্ধিমত্তা টেস্ট"
+        onBack={() => {
+          setBcs52View(null);
+          setBcs52Tick((v) => v + 1);
+        }}
+        isDarkActive={isDarkActive}
+        onToggleTheme={onToggleTheme}
+      />
+    );
+  }
 
   if (subView === 'bcs-study' && selectedChapter) {
     const mod = selectedChapter === 'coding' ? codingMeta : bloodMeta;
@@ -317,8 +370,25 @@ export const MentalAbilitySection: React.FC<MentalAbilitySectionProps> = ({
                   rightLabel="BCS Only"
                   onClick={() => onChangeSubView('bcs-study')}
                 />
+                {countBcs52QuestionsForTopic(activeChapterMeta.id) > 0 && (
+                  <ExplorerRow
+                    index={4}
+                    kind="file"
+                    icon={<Award className="h-4 w-4" />}
+                    title={`BCS 52 Questions (${countBcs52QuestionsForTopic(activeChapterMeta.id)} Qs)`}
+                    subtitle="৫২তম বিসিএস প্রশ্নব্যাংক · ৩৫তম–৫০তম বিসিএস"
+                    rightLabel="BCS 52"
+                    onClick={() =>
+                      setBcs52View({
+                        kind: 'topic',
+                        topic: isCoding ? 'mental-coding' : 'mental-blood',
+                        title: activeChapterMeta.title,
+                      })
+                    }
+                  />
+                )}
                 <ExplorerRow
-                  index={4}
+                  index={countBcs52QuestionsForTopic(activeChapterMeta.id) > 0 ? 5 : 4}
                   kind="file"
                   icon={<CheckSquare className="h-4 w-4" />}
                   title={`MCQ Quiz (${activeChapterMeta.totalQuestions} Qs)`}
@@ -395,6 +465,16 @@ export const MentalAbilitySection: React.FC<MentalAbilitySectionProps> = ({
                   />
                 );
               })}
+              <ExplorerRow
+                index={visibleModules.length + 1}
+                kind="folder"
+                icon={<Award className="h-4 w-4" />}
+                title="BCS 52 · বুদ্ধিমত্তা টেস্ট"
+                subtitle={`১৪টি অধ্যায় · ${countBcs52QuestionsByPart('mental-ability')} Qs · ৩৫তম–৫০তম বিসিএস`}
+                rightLabel={`${bcs52PartStats.total} Qs`}
+                progressPercent={bcs52PartStats.percent}
+                onClick={() => setBcs52View({ kind: 'part' })}
+              />
             </ExplorerList>
           )}
         </div>

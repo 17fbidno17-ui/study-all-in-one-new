@@ -26,6 +26,12 @@ import {
   writePreviousBcsProgress,
 } from '../data/previousBcsQuestions';
 import { useBackOverlay } from '../lib/backNavigation';
+import {
+  BCS52_CHAPTERS,
+  BCS52_EDITION_RANGE,
+  BCS52_TOTAL_QUESTIONS,
+} from '../data/bcs52';
+import { Bcs52Browser } from './Bcs52Browser';
 import { MathText } from './MathText';
 
 interface PreviousBcsSectionProps {
@@ -98,6 +104,8 @@ export const PreviousBcsSection: React.FC<PreviousBcsSectionProps> = ({
   const [query, setQuery] = useState('');
   const [showPdfModal, setShowPdfModal] = useState(false);
   useBackOverlay(showPdfModal, () => setShowPdfModal(false));
+  const [showBcs52, setShowBcs52] = useState(false);
+  useBackOverlay(showBcs52, () => setShowBcs52(false));
   const [summaryVersion, setSummaryVersion] = useState(0);
 
   useEffect(() => {
@@ -212,6 +220,17 @@ export const PreviousBcsSection: React.FC<PreviousBcsSectionProps> = ({
     [summaryVersion, selectedExamId]
   );
 
+  // ── Full BCS 52 Topicwise Question Bank ─────────────────────────────────
+  if (showBcs52) {
+    return (
+      <Bcs52Browser
+        onBack={() => setShowBcs52(false)}
+        isDarkActive={isDarkActive}
+        onToggleTheme={onToggleTheme}
+      />
+    );
+  }
+
   // ── Overview: List all Previous BCS papers ──────────────────────────────
   if (!selectedExam) {
     const totalMapped = overviewStats.reduce((s, x) => s + x.chapterMappedCount, 0);
@@ -249,6 +268,29 @@ export const PreviousBcsSection: React.FC<PreviousBcsSectionProps> = ({
             )}
           </button>
         </div>
+
+        {/* Featured BCS 52 Topicwise Question Bank Entry */}
+        <button
+          type="button"
+          onClick={() => setShowBcs52(true)}
+          className="group mb-5 flex w-full flex-col gap-3 rounded-2xl border border-[#0099FF]/30 bg-gradient-to-br from-[#0099FF]/[0.07] via-white to-emerald-500/[0.06] p-5 text-left shadow-xs transition-all hover:border-[#0099FF]/60 hover:shadow-md dark:border-[#38BDF8]/30 dark:from-[#38BDF8]/[0.1] dark:via-[#1b1e24] dark:to-emerald-500/[0.08] dark:hover:border-[#38BDF8]/60 sm:flex-row sm:items-center sm:justify-between"
+        >
+          <div className="min-w-0">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#0077CC] dark:text-[#38BDF8]">
+              BCS 52 Question Bank · {BCS52_EDITION_RANGE}
+            </p>
+            <h2 className="mt-1 font-display text-lg font-extrabold text-slate-900 group-hover:text-[#0077CC] dark:text-white dark:group-hover:text-[#38BDF8] sm:text-xl">
+              ৫২তম বিসিএস টপিকভিত্তিক প্রশ্নব্যাংক
+            </h2>
+            <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+              {BCS52_TOTAL_QUESTIONS}টি প্রশ্ন · ৬টি বিষয় · {BCS52_CHAPTERS.length}টি অধ্যায় — বাংলা (500), ইংরেজি (498), বাংলাদেশ বিষয়াবলি (433), আন্তর্জাতিক বিষয়াবলি (325), গণিত (246), বুদ্ধিমত্তা (192)
+            </p>
+          </div>
+          <span className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-xl bg-[#0099FF] px-4 py-2 text-xs font-bold text-white transition-colors group-hover:bg-[#0077CC] dark:bg-[#38BDF8] dark:text-slate-950 dark:group-hover:bg-sky-300 sm:self-center">
+            <span>Browse Subjects</span>
+            <ChevronRight className="h-4 w-4" />
+          </span>
+        </button>
 
         <div className="grid gap-4 sm:grid-cols-2">
           {overviewStats.map(({ exam, stats, chapterMappedCount }) => {

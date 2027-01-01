@@ -24,6 +24,17 @@ import { McqStudyViewer } from './McqStudyViewer';
 import { NativeQuizViewer } from './NativeQuizViewer';
 import { ProgressRing } from './ProgressRing';
 import { TopicCoreRulesViewer } from './TopicCoreRulesViewer';
+import {
+  countBcs52QuestionsByPart,
+  countBcs52QuestionsForTopic,
+  getBcs52QuestionsByMappedTopic,
+  getBcs52QuestionsByPart,
+  readBcs52Progress,
+  summarizeBcs52Questions,
+} from '../data/bcs52';
+import type { McqTopic } from '../data/mcqBank';
+import { Bcs52Browser } from './Bcs52Browser';
+import { Bcs52ChapterViewer } from './Bcs52ChapterViewer';
 
 export type MathPart = 'math' | 'math-usual' | 'math-p2a' | 'bank-math' | null;
 export type MathTopicId =
@@ -104,6 +115,20 @@ export const MathSection: React.FC<MathSectionProps> = ({
   onToggleTheme,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
+  const [bcs52View, setBcs52View] = useState<
+    | null
+    | { kind: 'part' }
+    | { kind: 'topic'; topic: McqTopic; title: string }
+  >(null);
+  const [bcs52Tick, setBcs52Tick] = useState(0);
+
+  const bcs52PartStats = useMemo(() => {
+    void bcs52Tick;
+    return summarizeBcs52Questions(
+      getBcs52QuestionsByPart('math-logic'),
+      readBcs52Progress()
+    );
+  }, [bcs52Tick]);
 
   const mathMeta = MATH_MODULES[0];
   const mathStats = statsByQuiz['math-exponent'];
@@ -252,6 +277,42 @@ export const MathSection: React.FC<MathSectionProps> = ({
       );
     });
   }, [part, searchQuery]);
+
+  if (bcs52View?.kind === 'topic') {
+    const questions = getBcs52QuestionsByMappedTopic(bcs52View.topic);
+    return (
+      <Bcs52ChapterViewer
+        title={bcs52View.title}
+        subtitle={`৩৫তম–৫০তম বিসিএস · BCS 52 প্রশ্নব্যাংক · ${questions.length}টি প্রশ্ন`}
+        questions={questions}
+        onBack={() => {
+          setBcs52View(null);
+          setBcs52Tick((t) => t + 1);
+        }}
+        onProgressChange={() => setBcs52Tick((t) => t + 1)}
+        isDarkActive={isDarkActive}
+        onToggleTheme={onToggleTheme}
+      />
+    );
+  }
+
+  if (bcs52View?.kind === 'part') {
+    return (
+      <section className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 py-4 sm:px-6 lg:py-6">
+        <Bcs52Browser
+          lockedPartId="math-logic"
+          rootLabel="BCS 52 · গাণিতিক যুক্তি"
+          backLabel="Math"
+          onBack={() => {
+            setBcs52View(null);
+            setBcs52Tick((t) => t + 1);
+          }}
+          isDarkActive={isDarkActive}
+          onToggleTheme={onToggleTheme}
+        />
+      </section>
+    );
+  }
 
   if (subView === 'bcs-study') {
     const bcsCount = countBcsQuestions(activeMeta.id);
@@ -891,12 +952,14 @@ export const MathSection: React.FC<MathSectionProps> = ({
                     ? seP2aCoreCount
                     : bankCoreCount;
 
+  const activeBcs52Count = countBcs52QuestionsForTopic(activeMeta.id as McqTopic);
+
   return (
     <section className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 py-4 sm:px-6 lg:py-6">
       {/* Header */}
       <div className="pb-4">
         <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-          Math · 2 parts · Math ({generalTotalQ} Qs) &amp; Bank Math ({bankMeta.totalQuestions} Qs) · {totalMathAll} Unique Qs
+          Math · 3 parts · Math ({generalTotalQ} Qs), Bank Math ({bankMeta.totalQuestions} Qs) &amp; BCS 52 ({bcs52PartStats.total} Qs) · {totalMathAll} Unique Qs
         </p>
         <h1 className="mt-0.5 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-slate-100 [text-wrap:balance]">
           Math
@@ -933,6 +996,16 @@ export const MathSection: React.FC<MathSectionProps> = ({
               onChangeTopic(null);
               onChangePart('bank-math');
             }}
+          />
+          <ExplorerRow
+            index={3}
+            kind="folder"
+            icon={<Folder className="h-4 w-4" />}
+            title="BCS 52 · গাণিতিক যুক্তি"
+            subtitle={`১৬টি অধ্যায় · ${countBcs52QuestionsByPart('math-logic')} Qs · ৩৫তম–৫০তম বিসিএস`}
+            rightLabel={`${bcs52PartStats.total} Qs`}
+            progressPercent={bcs52PartStats.percent}
+            onClick={() => setBcs52View({ kind: 'part' })}
           />
         </ExplorerList>
       ) : topic !== null ? (
@@ -1109,8 +1182,25 @@ export const MathSection: React.FC<MathSectionProps> = ({
               rightLabel="BCS Only"
               onClick={() => onChangeSubView('bcs-study')}
             />
+            {activeBcs52Count > 0 && (
+              <ExplorerRow
+                index={5}
+                kind="file"
+                icon={<Award className="h-4 w-4" />}
+                title={`BCS 52 Questions (${activeBcs52Count} Qs)`}
+                subtitle="৩৫তম–৫০তম বিসিএস · BCS 52 প্রশ্নব্যাংক (অধ্যায়ভিত্তিক)"
+                rightLabel="BCS 52"
+                onClick={() =>
+                  setBcs52View({
+                    kind: 'topic',
+                    topic: activeMeta.id as McqTopic,
+                    title: `${activeMeta.title} · BCS 52`,
+                  })
+                }
+              />
+            )}
             <ExplorerRow
-              index={5}
+              index={activeBcs52Count > 0 ? 6 : 5}
               kind="file"
               icon={<CheckSquare className="h-4 w-4" />}
               title={
@@ -1267,6 +1357,7 @@ export const MathSection: React.FC<MathSectionProps> = ({
               {filteredPartModules.map((mod, idx) => {
                 const modStats = statsByQuiz[mod.id];
                 const coreCount = getTopicConceptSummary(mod.id).totalConcepts;
+                const modBcs52Count = countBcs52QuestionsForTopic(mod.id as McqTopic);
                 return (
                   <ExplorerRow
                     key={mod.id}
@@ -1274,7 +1365,7 @@ export const MathSection: React.FC<MathSectionProps> = ({
                     kind="folder"
                     icon={<Folder className="h-4 w-4" />}
                     title={mod.title}
-                    subtitle={`${mod.source} · ${mod.totalQuestions} Qs · ${coreCount} core formulas · 5 items inside`}
+                    subtitle={`${mod.source} · ${mod.totalQuestions} Qs · ${coreCount} core formulas · ${modBcs52Count > 0 ? 6 : 5} items inside`}
                     rightLabel={`${modStats.remaining} left`}
                     progressPercent={modStats.completion}
                     onClick={() => {

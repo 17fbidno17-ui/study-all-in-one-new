@@ -29,6 +29,15 @@ import { NativeQuizViewer } from './NativeQuizViewer';
 import { ProgressRing } from './ProgressRing';
 import { QuizViewer } from './QuizViewer';
 import { SandhiLectureViewer } from './SandhiLectureViewer';
+import {
+  countBcs52QuestionsByPart,
+  getBcs52QuestionsByMappedTopic,
+  getBcs52QuestionsByPart,
+  readBcs52Progress,
+  summarizeBcs52Questions,
+} from '../data/bcs52';
+import { Bcs52Browser } from './Bcs52Browser';
+import { Bcs52ChapterViewer } from './Bcs52ChapterViewer';
 import { TopicCoreRulesViewer } from './TopicCoreRulesViewer';
 
 export type BanglaPart = 'bekoron' | 'sahitto' | null;
@@ -70,8 +79,20 @@ export const BanglaSection: React.FC<BanglaSectionProps> = ({
   onToggleTheme,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
+  const [bcs52View, setBcs52View] = useState<'none' | 'part-lang' | 'part-lit' | 'chapter-sandhi'>('none');
+  const [bcs52Tick, setBcs52Tick] = useState(0);
   const sandhiMeta = BANGLA_BEKORON_MODULES[0];
   const sandhiStats = statsByQuiz.sandhi;
+
+  const bcs52SandhiQuestions = useMemo(() => getBcs52QuestionsByMappedTopic('sandhi'), []);
+  const bcs52LangStats = useMemo(() => {
+    void bcs52Tick;
+    return summarizeBcs52Questions(getBcs52QuestionsByPart('bangla-language'), readBcs52Progress());
+  }, [bcs52Tick]);
+  const bcs52LitStats = useMemo(() => {
+    void bcs52Tick;
+    return summarizeBcs52Questions(getBcs52QuestionsByPart('bangla-literature'), readBcs52Progress());
+  }, [bcs52Tick]);
 
   const matchesSearch = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -86,6 +107,39 @@ export const BanglaSection: React.FC<BanglaSectionProps> = ({
       'sandhi স্বরসন্ধি ব্যঞ্জনসন্ধি বিসর্গ book 2012 class 9-10 বোর্ড বই অনুশীলনী'.toLowerCase().includes(q)
     );
   }, [sandhiMeta, searchQuery]);
+
+  if (bcs52View === 'chapter-sandhi') {
+    return (
+      <Bcs52ChapterViewer
+        title="BCS 52 · সন্ধি"
+        subtitle="৫২তম বিসিএস প্রশ্নব্যাংক · ৩৫তম–৫০তম বিসিএস"
+        questions={bcs52SandhiQuestions}
+        onBack={() => {
+          setBcs52View('none');
+          setBcs52Tick((v) => v + 1);
+        }}
+        isDarkActive={isDarkActive}
+        onToggleTheme={onToggleTheme}
+        onProgressChange={() => setBcs52Tick((v) => v + 1)}
+      />
+    );
+  }
+
+  if (bcs52View === 'part-lang' || bcs52View === 'part-lit') {
+    const isLit = bcs52View === 'part-lit';
+    return (
+      <Bcs52Browser
+        lockedPartId={isLit ? 'bangla-literature' : 'bangla-language'}
+        rootLabel={isLit ? 'BCS 52 · বাংলা সাহিত্য' : 'BCS 52 · বাংলা ভাষা'}
+        onBack={() => {
+          setBcs52View('none');
+          setBcs52Tick((v) => v + 1);
+        }}
+        isDarkActive={isDarkActive}
+        onToggleTheme={onToggleTheme}
+      />
+    );
+  }
 
   if (subView === 'bcs-study') {
     const bcsCount = countBcsQuestions('sandhi');
@@ -265,6 +319,16 @@ export const BanglaSection: React.FC<BanglaSectionProps> = ({
               rightLabel="Lecture"
               onClick={() => onChangeSubView('sahitto-shortcut')}
             />
+            <ExplorerRow
+              index={2}
+              kind="folder"
+              icon={<Award className="h-4 w-4" />}
+              title="BCS 52 · বাংলা সাহিত্য"
+              subtitle={`১৫টি অধ্যায় · ${countBcs52QuestionsByPart('bangla-literature')} Qs · ৩৫তম–৫০তম বিসিএস`}
+              rightLabel={`${bcs52LitStats.total} Qs`}
+              progressPercent={bcs52LitStats.percent}
+              onClick={() => setBcs52View('part-lit')}
+            />
           </ExplorerList>
         </div>
       ) : topic === 'sandhi' ? (
@@ -358,6 +422,15 @@ export const BanglaSection: React.FC<BanglaSectionProps> = ({
             <ExplorerRow
               index={6}
               kind="file"
+              icon={<Award className="h-4 w-4" />}
+              title={`BCS 52 · সন্ধি (${bcs52SandhiQuestions.length} Qs)`}
+              subtitle="৫২তম বিসিএস প্রশ্নব্যাংক · ৩৫তম–৫০তম বিসিএস"
+              rightLabel="BCS 52"
+              onClick={() => setBcs52View('chapter-sandhi')}
+            />
+            <ExplorerRow
+              index={7}
+              kind="file"
               icon={<CheckSquare className="h-4 w-4" />}
               title={`Quiz · অনুশীলন (${sandhiMeta.totalQuestions} Qs)`}
               subtitle={
@@ -418,13 +491,23 @@ export const BanglaSection: React.FC<BanglaSectionProps> = ({
                 kind="folder"
                 icon={<Folder className="h-4 w-4" />}
                 title={sandhiMeta.title}
-                subtitle={`${sandhiMeta.source} · ${sandhiMeta.totalQuestions} Qs · ${sandhiCoreCount} সূত্র · 5 items inside`}
+                subtitle={`${sandhiMeta.source} · ${sandhiMeta.totalQuestions} Qs · ${sandhiCoreCount} সূত্র · 6 items inside`}
                 rightLabel={`${sandhiStats.remaining} left`}
                 progressPercent={sandhiStats.completion}
                 onClick={() => {
                   onSyncStats();
                   onChangeTopic('sandhi');
                 }}
+              />
+              <ExplorerRow
+                index={2}
+                kind="folder"
+                icon={<Award className="h-4 w-4" />}
+                title="BCS 52 · বাংলা ভাষা"
+                subtitle={`১৫টি অধ্যায় · ${countBcs52QuestionsByPart('bangla-language')} Qs · ৩৫তম–৫০তম বিসিএস`}
+                rightLabel={`${bcs52LangStats.total} Qs`}
+                progressPercent={bcs52LangStats.percent}
+                onClick={() => setBcs52View('part-lang')}
               />
             </ExplorerList>
           )}
