@@ -10,6 +10,8 @@ import { BCS52_INTL_AFFAIRS_1 } from './internationalAffairs1';
 import { BCS52_INTL_AFFAIRS_2 } from './internationalAffairs2';
 import { BCS52_MATH_1 } from './math1';
 import { BCS52_MATH_2 } from './math2';
+import { BCS52_MATH_EXPLANATIONS_1 } from './mathExplanations1';
+import { BCS52_MATH_EXPLANATIONS_2 } from './mathExplanations2';
 import { BCS52_MENTAL_1 } from './mentalAbility1';
 import { BCS52_MENTAL_2 } from './mentalAbility2';
 import type {
@@ -33,8 +35,15 @@ export {
   BCS52_INTL_AFFAIRS_2,
   BCS52_MATH_1,
   BCS52_MATH_2,
+  BCS52_MATH_EXPLANATIONS_1,
+  BCS52_MATH_EXPLANATIONS_2,
   BCS52_MENTAL_1,
   BCS52_MENTAL_2,
+};
+
+export const BCS52_MATH_EXPLANATIONS: Record<string, string> = {
+  ...BCS52_MATH_EXPLANATIONS_1,
+  ...BCS52_MATH_EXPLANATIONS_2,
 };
 
 export const BCS52_TOTAL_QUESTIONS = 2194;
@@ -260,7 +269,10 @@ export const BCS52_ALL_QUESTIONS: Bcs52Question[] = [
   ...BCS52_MATH_2,
   ...BCS52_MENTAL_1,
   ...BCS52_MENTAL_2,
-];
+].map((q) => {
+  const explanation = BCS52_MATH_EXPLANATIONS[q.id];
+  return explanation ? { ...q, explanation } : q;
+});
 
 const TOPIC_ALIAS_MAP: Partial<Record<McqTopic, McqTopic>> = {
   'math-percentage-p2a': 'math-percentage',

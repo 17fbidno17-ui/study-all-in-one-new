@@ -33,6 +33,57 @@ const SYMBOL_MAP: Record<string, string> = {
   cdots: '⋯',
   quad: '  ',
   qquad: '    ',
+  pi: 'π',
+  theta: 'θ',
+  alpha: 'α',
+  beta: 'β',
+  gamma: 'γ',
+  delta: 'δ',
+  Delta: 'Δ',
+  Sigma: 'Σ',
+  Omega: 'Ω',
+  angle: '∠',
+  triangle: '△',
+  parallel: '∥',
+  perp: '⊥',
+  cup: '∪',
+  cap: '∩',
+  in: '∈',
+  notin: '∉',
+  subset: '⊂',
+  subseteq: '⊆',
+  varnothing: '∅',
+  emptyset: '∅',
+  mp: '∓',
+  sim: '∼',
+  cong: '≅',
+  propto: '∝',
+  mid: ' | ',
+  lfloor: '⌊',
+  rfloor: '⌋',
+  lceil: '⌈',
+  rceil: '⌉',
+  forall: '∀',
+  exists: '∃',
+  log: 'log',
+  ln: 'ln',
+  sin: 'sin',
+  cos: 'cos',
+  tan: 'tan',
+  cot: 'cot',
+  sec: 'sec',
+  csc: 'csc',
+  lim: 'lim',
+  max: 'max',
+  min: 'min',
+};
+
+const BLACKBOARD_MAP: Record<string, string> = {
+  N: 'ℕ',
+  Z: 'ℤ',
+  Q: 'ℚ',
+  R: 'ℝ',
+  C: 'ℂ',
 };
 
 function readBraced(src: string, pos: number): { content: string; nextPos: number } {
@@ -167,7 +218,7 @@ function renderLatexNodes(expr: string, keyPrefix: string): React.ReactNode[] {
         continue;
       }
 
-      if (cmd === 'text' || cmd === 'mathrm') {
+      if (cmd === 'text' || cmd === 'mathrm' || cmd === 'operatorname') {
         flushBuf();
         while (j < expr.length && expr[j] === ' ') j++;
         const body = readBraced(expr, j);
@@ -187,6 +238,83 @@ function renderLatexNodes(expr: string, keyPrefix: string): React.ReactNode[] {
         nodes.push(
           <span key={`${keyPrefix}-mod-${k++}`} className="ml-1 font-normal">
             (mod {renderLatexNodes(body.content, `${keyPrefix}-modc-${k}`)})
+          </span>
+        );
+        i = body.nextPos;
+        continue;
+      }
+
+      if (cmd === '') {
+        const nextChar = expr[i + 1];
+        if (nextChar === '{' || nextChar === '}' || nextChar === '%' || nextChar === '$') {
+          buf += nextChar;
+          i += 2;
+          continue;
+        }
+        if (nextChar === ' ' || nextChar === ';') {
+          buf += ' ';
+          i += 2;
+          continue;
+        }
+        if (nextChar === ',') {
+          buf += '\u2009';
+          i += 2;
+          continue;
+        }
+        if (nextChar === '!') {
+          i += 2;
+          continue;
+        }
+        if (nextChar !== undefined) {
+          buf += nextChar;
+          i += 2;
+          continue;
+        }
+        i++;
+        continue;
+      }
+
+      if (cmd === 'mathbb') {
+        flushBuf();
+        while (j < expr.length && expr[j] === ' ') j++;
+        const body = readBraced(expr, j);
+        const mapped = body.content
+          .split('')
+          .map((c) => BLACKBOARD_MAP[c] ?? c)
+          .join('');
+        nodes.push(
+          <span key={`${keyPrefix}-bb-${k++}`} className="font-normal">
+            {mapped}
+          </span>
+        );
+        i = body.nextPos;
+        continue;
+      }
+
+      if (cmd === 'overline' || cmd === 'bar') {
+        flushBuf();
+        while (j < expr.length && expr[j] === ' ') j++;
+        const body = readBraced(expr, j);
+        nodes.push(
+          <span
+            key={`${keyPrefix}-ol-${k++}`}
+            className="border-t border-current px-[1px]"
+          >
+            {renderLatexNodes(body.content, `${keyPrefix}-olc-${k}`)}
+          </span>
+        );
+        i = body.nextPos;
+        continue;
+      }
+
+      if (cmd === 'dot') {
+        flushBuf();
+        while (j < expr.length && expr[j] === ' ') j++;
+        const body = readBraced(expr, j);
+        nodes.push(
+          <span key={`${keyPrefix}-dot-${k++}`} className="font-normal">
+            {body.content}
+            {'\u0307'}
           </span>
         );
         i = body.nextPos;

@@ -63,4 +63,5 @@ export interface Bcs52Question {
   cancelled?: boolean;
   figureNote?: string;
   mappedTopic?: McqTopic;
+  explanation?: string;
 }

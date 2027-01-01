@@ -13,6 +13,7 @@ import {
   XCircle,
   AlertTriangle,
   BookOpen,
+  Calculator,
   ClipboardCheck,
 } from 'lucide-react';
 import {
@@ -168,7 +169,7 @@ export const Bcs52ChapterViewer: React.FC<Bcs52ChapterViewerProps> = ({
       if (statusFilter === 'bookmarked' && !progress.bookmarks[q.id]) return false;
       if (statusFilter === 'cancelled' && !q.cancelled) return false;
       if (!term) return true;
-      const haystack = `${q.number} ${q.question} ${q.options.join(' ')} ${q.edition}`.toLowerCase();
+      const haystack = `${q.number} ${q.question} ${q.options.join(' ')} ${q.edition} ${q.explanation ?? ''}`.toLowerCase();
       return haystack.includes(term);
     });
   }, [questions, editionFilter, statusFilter, search, progress]);
@@ -390,6 +391,11 @@ export const Bcs52ChapterViewer: React.FC<Bcs52ChapterViewerProps> = ({
               const isRevealed =
                 !q.cancelled &&
                 ((mode === 'study' && (revealAll || revealedIds[q.id])) || isAnswered);
+              const showExplanation =
+                Boolean(q.explanation) &&
+                (q.cancelled
+                  ? (mode === 'study' && revealAll) || Boolean(revealedIds[q.id])
+                  : isRevealed);
 
               return (
                 <li
@@ -422,6 +428,16 @@ export const Bcs52ChapterViewer: React.FC<Bcs52ChapterViewerProps> = ({
                         >
                           {isRevealed ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                           <span>{isRevealed ? 'লুকান' : 'উত্তর'}</span>
+                        </button>
+                      )}
+                      {q.cancelled && q.explanation && !(mode === 'study' && revealAll) && (
+                        <button
+                          type="button"
+                          onClick={() => handleToggleReveal(q.id)}
+                          className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-sky-700 transition-colors hover:bg-sky-50 dark:text-sky-300 dark:hover:bg-sky-950/50"
+                        >
+                          {showExplanation ? <EyeOff className="h-3.5 w-3.5" /> : <Calculator className="h-3.5 w-3.5" />}
+                          <span>{showExplanation ? 'লুকান' : 'ব্যাখ্যা'}</span>
                         </button>
                       )}
                       <button
@@ -521,6 +537,19 @@ export const Bcs52ChapterViewer: React.FC<Bcs52ChapterViewerProps> = ({
                         সঠিক উত্তর: {OPTION_LABELS[q.correctIndex]}.{' '}
                         <MathText text={q.options[q.correctIndex]} />
                       </span>
+                    </div>
+                  )}
+
+                  {/* Step-by-step Explanation & Calculation */}
+                  {showExplanation && q.explanation && (
+                    <div className="mt-3 rounded-xl border border-sky-200/80 bg-sky-50/70 p-3 dark:border-sky-900/50 dark:bg-sky-950/30">
+                      <div className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-sky-800 dark:text-sky-300">
+                        <Calculator className="h-3.5 w-3.5 shrink-0" />
+                        <span>ব্যাখ্যা ও হিসাব</span>
+                      </div>
+                      <div className="whitespace-pre-line text-xs leading-relaxed text-slate-700 dark:text-slate-200 sm:text-[13px]">
+                        <MathText text={q.explanation} />
+                      </div>
                     </div>
                   )}
                 </li>

@@ -213,7 +213,7 @@ export const BCS52_MATH_1: Bcs52Question[] = [
     subjectId: 'math',
     partId: 'math-logic',
     number: 18,
-    question: '$x^x (x\\sqrt{x}) = (x\\sqrt{x})^x$ হলে, $x$ এর মান কত?',
+    question: '$x^{x\\sqrt{x}} = (x\\sqrt{x})^x$ হলে, $x$ এর মান কত?',
     options: ['$3/2$', '$4/9$', '$9/4$', '$2/3$'],
     correctIndex: 2,
     edition: '40তম বিসিএস',
